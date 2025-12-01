@@ -32,7 +32,7 @@ logs/
 ref-projects/
 
 # Pre-commit
-.secrets.baseline
+# Note: .secrets.baseline should be committed to share false positive whitelist
 .pre-commit-hooks.yaml
 
 # Agent memory (state, not configuration)

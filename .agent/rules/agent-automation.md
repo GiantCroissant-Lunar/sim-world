@@ -838,6 +838,323 @@ git commit -F .git/AGENT_COMMIT_MSG
 git commit -F .git/AGENT_COMMIT_MSG
 ```
 
+## Security Hook Handling (CRITICAL - NEVER BYPASS)
+
+**⚠️ SECURITY RULE: NEVER DISABLE OR BYPASS SECURITY HOOKS**
+
+Agents MUST:
+
+1. ✅ **NEVER** disable security hooks (detect-secrets, security scanners, etc.)
+2. ✅ **NEVER** skip pre-commit hooks with `--no-verify`
+3. ✅ **ALWAYS** investigate security failures properly
+4. ✅ **DISTINGUISH** between real secrets and false positives
+5. ✅ **UPDATE** `.secrets.baseline` for legitimate false positives
+6. ❌ **NEVER** disable hooks to "get the commit through"
+
+### Why This Rule Exists
+
+**Security > Speed > Convenience**
+
+- Disabling security hooks can allow real secrets to be committed
+- Real secrets in git history are extremely dangerous and difficult to remove
+- False positives can be handled properly without disabling hooks
+- Professional development requires security-first thinking
+
+### Handling detect-secrets Failures
+
+When `detect-secrets` hook fails:
+
+```bash
+# Step 1: Commit fails with detect-secrets error
+git commit -F .git/AGENT_COMMIT_MSG
+
+# Output:
+# [detect-secrets] Potential secrets detected!
+# [detect-secrets] Location: build/nuke/build.ps1:70
+# [detect-secrets] Type: Secret Keyword
+# [detect-secrets] String: --password $env:NUKE_ENTERPRISE_TOKEN
+```
+
+**Agent MUST investigate:**
+
+```bash
+# Step 2: Agent reads the file to examine the "secret"
+# Uses Read tool to examine build/nuke/build.ps1 line 70
+
+# Step 3: Agent determines if it's a real secret or false positive
+
+# Real Secret Example:
+# password = "hardcoded_password_123"  ← REAL SECRET - MUST FIX
+
+# False Positive Example:
+# --password "$NUKE_ENTERPRISE_TOKEN"  ← ENV VAR REFERENCE - FALSE POSITIVE
+```
+
+### Handling Real Secrets
+
+**If agent finds a REAL hardcoded secret:**
+
+```bash
+# 1. STOP - Do not commit
+# 2. Remove the hardcoded secret from the file
+# 3. Replace with environment variable or secure configuration
+# 4. Document the change
+# 5. Retry commit
+
+# Example fix:
+# Before: password = "hardcoded_secret"
+# After:  password = Environment.GetEnvironmentVariable("DB_PASSWORD")
+```
+
+### Handling False Positives
+
+**If agent confirms it's a false positive:**
+
+```bash
+# Step 1: Update .secrets.baseline to whitelist the false positive
+detect-secrets scan --baseline .secrets.baseline
+
+# This updates .secrets.baseline with current findings
+
+# Step 2: Stage the updated baseline
+git add .secrets.baseline
+
+# Step 3: Retry commit
+git commit -F .git/AGENT_COMMIT_MSG
+
+# Step 4: Clean up
+rm .git/AGENT_COMMIT_MSG
+```
+
+### Common False Positives
+
+**Environment Variable References** (NOT real secrets):
+
+```bash
+# These are FALSE POSITIVES (safe):
+--password "$ENV_VAR"
+--password $env:TOKEN
+password = os.getenv("PASSWORD")
+password: ${DB_PASSWORD}
+```
+
+**Password Parameters** (NOT real secrets):
+
+```python
+# These are FALSE POSITIVES (safe):
+def connect(username, password):  # Parameter name
+    ...
+
+# Configuration schemas
+{
+  "type": "object",
+  "properties": {
+    "password": { "type": "string" }  # Schema definition
+  }
+}
+```
+
+**Real Secrets** (DANGEROUS - must fix):
+
+```bash
+# These are REAL SECRETS (unsafe):
+password = "admin123"
+api_key = "sk-1234567890abcdef"
+token = "ghp_hardcoded_github_token"
+AWS_SECRET = "AKIAIOSFODNN7EXAMPLE"
+```
+
+### Complete detect-secrets Workflow
+
+```bash
+# Attempt 1: Initial commit
+git commit -F .git/AGENT_COMMIT_MSG
+
+# detect-secrets fails
+# Output: Potential secrets detected in build/nuke/build.ps1:70
+
+# Agent Investigation:
+# 1. Read the file
+Read tool: build/nuke/build.ps1
+
+# 2. Examine line 70:
+# --password $env:NUKE_ENTERPRISE_TOKEN
+
+# 3. Analyze:
+# - Is this a hardcoded secret? NO
+# - Is this an environment variable reference? YES
+# - Verdict: FALSE POSITIVE
+
+# 4. Update baseline to whitelist
+detect-secrets scan --baseline .secrets.baseline
+
+# 5. Stage baseline
+git add .secrets.baseline
+
+# 6. Retry commit
+git commit -F .git/AGENT_COMMIT_MSG
+
+# 7. Success! Clean up
+rm .git/AGENT_COMMIT_MSG
+```
+
+### ✅ CORRECT: Agent Handles False Positive
+
+```
+Agent: Committing changes...
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
+
+Agent: Pre-commit hook detect-secrets failed. Investigating...
+Agent: Reading build/nuke/build.ps1 to examine the detected secret...
+
+Agent: Found at line 70: "--password $env:NUKE_ENTERPRISE_TOKEN"
+Agent: Analysis: This is an environment variable reference, not a hardcoded secret.
+Agent: This is a false positive. Updating .secrets.baseline to whitelist...
+
+Agent: [Runs: detect-secrets scan --baseline .secrets.baseline]
+Agent: [Runs: git add .secrets.baseline]
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
+
+Agent: Commit successful! Cleaning up...
+Agent: [Runs: rm .git/AGENT_COMMIT_MSG]
+```
+
+### ✅ CORRECT: Agent Handles Real Secret
+
+```
+Agent: Committing changes...
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
+
+Agent: Pre-commit hook detect-secrets failed. Investigating...
+Agent: Reading src/config.ts to examine the detected secret...
+
+Agent: Found at line 15: "const API_KEY = 'sk-1234567890abcdef'"
+Agent: ⚠️ CRITICAL: This is a REAL hardcoded secret!
+
+Agent: Removing hardcoded secret and replacing with environment variable...
+Agent: [Uses Edit tool to replace hardcoded secret]
+
+Agent: Updated code:
+const API_KEY = process.env.API_KEY || throw new Error('API_KEY not set')
+
+Agent: Staging fix...
+Agent: [Runs: git add src/config.ts]
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
+
+Agent: Commit successful! Cleaning up...
+Agent: [Runs: rm .git/AGENT_COMMIT_MSG]
+```
+
+### ❌ INCORRECT: Agent Disables Security Hook
+
+```
+Agent: Committing changes...
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
+
+Agent: Pre-commit hook detect-secrets failed.
+Agent: To bypass this, I'll disable the hook...
+Agent: [Edits .pre-commit-config.yaml to comment out detect-secrets]
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
+
+Agent: Commit successful!
+```
+
+**Why this is CRITICALLY WRONG:**
+
+- **Security Risk**: Real secrets could be committed
+- **Defeats Purpose**: Security hooks exist to protect the repository
+- **Unprofessional**: Never bypass security for convenience
+- **Dangerous Precedent**: Once disabled, hooks may stay disabled
+- **Hard to Fix**: Secrets in git history require complex cleanup
+
+### ❌ INCORRECT: Agent Uses --no-verify
+
+```bash
+# NEVER DO THIS
+git commit --no-verify -F .git/AGENT_COMMIT_MSG
+```
+
+**Why this is wrong**: Bypasses ALL pre-commit hooks, including security scanning.
+
+### Security Checklist for Agents
+
+When detect-secrets fails:
+
+- [ ] Read the file to examine the detected "secret"
+- [ ] Determine if it's a real secret or false positive
+- [ ] If real secret: Remove it, use env var, retry commit
+- [ ] If false positive: Update `.secrets.baseline`, stage it, retry
+- [ ] NEVER disable the detect-secrets hook
+- [ ] NEVER use `--no-verify` flag
+
+### Other Security Hooks
+
+Similar principles apply to other security hooks:
+
+- **npm audit**: Check for vulnerable dependencies
+- **safety** (Python): Check for security vulnerabilities
+- **bandit** (Python): Security linter
+- **semgrep**: Static analysis for security issues
+
+**Agent should:**
+
+1. Investigate the security warning
+2. Fix the actual security issue if it's real
+3. Update configuration if it's a false positive
+4. Never disable the security check
+
+### .secrets.baseline File
+
+The `.secrets.baseline` file tracks known false positives:
+
+```json
+{
+  "version": "1.4.0",
+  "filters_used": [...],
+  "results": {
+    "build/nuke/build.ps1": [
+      {
+        "type": "Secret Keyword",
+        "filename": "build/nuke/build.ps1",
+        "hashed_secret": "...",
+        "line_number": 70,
+        "is_verified": false
+      }
+    ]
+  }
+}
+```
+
+**When to update:**
+
+- ✅ Confirmed false positives (env var references, parameter names)
+- ✅ Test data or example configurations
+- ✅ Documentation examples
+- ❌ Real secrets (never whitelist these!)
+
+### Emergency Procedures
+
+**If a real secret was committed:**
+
+1. **DO NOT** push to remote if not already pushed
+2. **Immediately** remove the secret from the file
+3. **Rotate** the secret (invalidate old one, generate new one)
+4. **Amend** the commit if not pushed: `git commit --amend`
+5. **If already pushed**: Contact security team, use `git-filter-repo` or BFG
+
+**If in doubt**: Treat it as a real secret until proven otherwise.
+
+### Priority Order
+
+**When pre-commit hooks fail:**
+
+1. **Security hooks** (detect-secrets, etc.) - HIGHEST PRIORITY
+2. **Build verification** (compilation, tests)
+3. **Code quality** (linters, formatters)
+4. **Documentation** (spell check, link check)
+
+**Always fix security issues first.**
+
 ## Related Documents
 
 - **[DEVELOPMENT_WORKFLOW.md](../DEVELOPMENT_WORKFLOW.md)** - Complete workflow with automation rules
@@ -845,4 +1162,8 @@ git commit -F .git/AGENT_COMMIT_MSG
 
 ---
 
-**Remember**: Automation saves time, prevents errors, and maintains quality. Always automate what can be automated.
+**Remember**:
+
+- **Security > Speed > Convenience** - Never compromise security for convenience
+- Automation saves time, prevents errors, and maintains quality
+- Always automate what can be automated, but never bypass security

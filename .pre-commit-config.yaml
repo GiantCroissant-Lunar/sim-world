@@ -111,14 +111,12 @@ repos:
         pass_filenames: false
 
   # === Security ===
-  # NOTE: detect-secrets temporarily disabled (baseline file missing)
-  # Run: detect-secrets scan > .secrets.baseline to enable
-  # - repo: https://github.com/Yelp/detect-secrets
-  #   rev: v1.4.0
-  #   hooks:
-  #     - id: detect-secrets
-  #       args: [--baseline, .secrets.baseline]
-  #       exclude: '\.env\.example$'
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: [--baseline, .secrets.baseline]
+        exclude: '\.env\.example$'
 
 # Configuration
 default_stages: [commit]
