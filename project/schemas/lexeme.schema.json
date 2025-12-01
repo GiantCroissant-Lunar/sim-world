@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/lexeme.schema.json",
+  "title": "Lexeme",
+  "description": "Abstract language-independent word meaning with phonological form",
+  "type": "object",
+  "required": [
+    "id",
+    "languageId",
+    "gloss",
+    "semanticField",
+    "partOfSpeech",
+    "protoForm",
+    "createdTick"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier (e.g., lex_river_001)"
+    },
+    "languageId": {
+      "type": "string",
+      "description": "ID of the language this lexeme belongs to"
+    },
+    "gloss": {
+      "type": "string",
+      "description": "English translation/meaning (e.g., 'river')"
+    },
+    "semanticField": {
+      "type": "string",
+      "enum": [
+        "WATER",
+        "EARTH",
+        "FIRE",
+        "AIR",
+        "LIFE",
+        "DEATH",
+        "PERSON",
+        "ANIMAL",
+        "PLANT",
+        "BODY",
+        "FOOD",
+        "TOOL",
+        "WEAPON",
+        "BUILDING",
+        "ABSTRACT",
+        "EMOTION",
+        "ACTION",
+        "QUANTITY",
+        "QUALITY",
+        "TIME",
+        "SPACE",
+        "SOCIETY",
+        "RELIGION",
+        "MAGIC"
+      ],
+      "description": "Semantic category for radical selection"
+    },
+    "partOfSpeech": {
+      "type": "string",
+      "enum": [
+        "NOUN",
+        "VERB",
+        "ADJECTIVE",
+        "ADVERB",
+        "PRONOUN",
+        "PREPOSITION",
+        "CONJUNCTION",
+        "INTERJECTION",
+        "DETERMINER",
+        "NUMERAL",
+        "PARTICLE"
+      ],
+      "description": "Grammatical category"
+    },
+    "protoForm": {
+      "type": "string",
+      "description": "Underlying phonological form (e.g., 'lin')"
+    },
+    "etymologyId": {
+      "type": ["string", "null"],
+      "description": "ID of parent lexeme this was derived from"
+    },
+    "createdTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Simulation tick when lexeme was created"
+    },
+    "derivationHistory": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of sound change rule IDs that have been applied"
+    },
+    "orthFormIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs of Latin-style orthographic forms"
+    },
+    "glyphIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs of CJK-style glyph forms"
+    },
+    "compoundParts": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "string"
+      },
+      "description": "For compound words, IDs of component lexemes"
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Additional notes about this lexeme"
+    }
+  },
+  "additionalProperties": false
+}

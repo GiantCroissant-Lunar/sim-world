@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/world-event.schema.json",
+  "title": "WorldEvent",
+  "description": "Immutable record of a world change. Hash-chained for integrity.",
+  "type": "object",
+  "required": [
+    "id",
+    "worldId",
+    "tick",
+    "recordedAt",
+    "eventType",
+    "domainLayer",
+    "entityType",
+    "entityId",
+    "payload",
+    "hash"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for this event"
+    },
+    "worldId": {
+      "type": "string",
+      "description": "ID of the world this event belongs to"
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Simulation tick when this event occurred"
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Real-world timestamp when event was recorded"
+    },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "Genesis",
+        "EpochStart",
+        "EpochEnd",
+        "PlateUplift",
+        "PlateCollision",
+        "Erosion",
+        "Deposition",
+        "Volcanism",
+        "SeaLevelChange",
+        "IceAge",
+        "Warming",
+        "MonsoonShift",
+        "DesertExpansion",
+        "Speciation",
+        "Mutation",
+        "Extinction",
+        "Migration",
+        "Hybridization",
+        "LanguageSplit",
+        "SoundShift",
+        "SemanticDrift",
+        "Borrowing",
+        "ScriptReform",
+        "CultureSplit",
+        "TraitAdoption",
+        "SettlementFounded",
+        "SettlementAbandoned",
+        "StateFormed",
+        "StateCollapsed",
+        "WarDeclared",
+        "TreatySigned",
+        "DynastyChange",
+        "Conquest",
+        "Cataclysm",
+        "DivineIntervention"
+      ],
+      "description": "Type of world event"
+    },
+    "domainLayer": {
+      "type": "string",
+      "enum": [
+        "World",
+        "Geology",
+        "Climate",
+        "Hydrology",
+        "Species",
+        "Language",
+        "Culture",
+        "Political",
+        "History"
+      ],
+      "description": "Domain layer this event affects"
+    },
+    "entityType": {
+      "type": "string",
+      "description": "Type of entity affected (e.g., Species, Language, Region)"
+    },
+    "entityId": {
+      "type": "string",
+      "description": "ID of the affected entity"
+    },
+    "payload": {
+      "type": "object",
+      "description": "Event-specific data",
+      "additionalProperties": true
+    },
+    "previousHash": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA256 hash of the previous event (null for genesis)"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA256 hash of this event's canonical form"
+    },
+    "causalEventId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "ID of the event that caused this event"
+    },
+    "causalChainId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "ID grouping related causal events"
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Human-readable summary of the event"
+    },
+    "significanceScore": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Importance score (1-10) for filtering"
+    }
+  },
+  "additionalProperties": false
+}

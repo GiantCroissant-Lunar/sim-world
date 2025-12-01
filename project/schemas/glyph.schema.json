@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/glyph.schema.json",
+  "title": "Glyph",
+  "description": "CJK-style symbolic character representation of a lexeme",
+  "type": "object",
+  "required": [
+    "id",
+    "lexemeId",
+    "scriptId",
+    "radical",
+    "glyphCode",
+    "strokeCount",
+    "style",
+    "createdTick"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier (e.g., glyph_river_cjk_001)"
+    },
+    "lexemeId": {
+      "type": "string",
+      "description": "ID of the lexeme this glyph represents"
+    },
+    "scriptId": {
+      "type": "string",
+      "description": "ID of the script system (e.g., 'cjk_elvish')"
+    },
+    "radical": {
+      "type": "string",
+      "description": "Semantic radical name (e.g., 'WATER')"
+    },
+    "phoneticComponent": {
+      "type": ["string", "null"],
+      "description": "Phonetic indicator component (e.g., 'LIN')"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of component IDs making up this glyph"
+    },
+    "glyphCode": {
+      "type": "string",
+      "pattern": "^U\\+[0-9A-F]{4,5}$",
+      "description": "Unicode code point (PUA: U+E000-U+F8FF)"
+    },
+    "strokeCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64,
+      "description": "Number of strokes in the character"
+    },
+    "style": {
+      "type": "string",
+      "enum": [
+        "Oracle",
+        "Seal",
+        "Clerical",
+        "Regular",
+        "Running",
+        "Cursive",
+        "Simplified"
+      ],
+      "description": "Script style/era"
+    },
+    "simplifiedFrom": {
+      "type": ["string", "null"],
+      "description": "ID of pre-reform glyph this was simplified from"
+    },
+    "createdTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Simulation tick when glyph was created"
+    },
+    "radicalPosition": {
+      "type": "string",
+      "enum": ["Left", "Right", "Top", "Bottom", "Enclosure", "Inside"],
+      "description": "Position of the radical in the character"
+    },
+    "variants": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "properties": {
+          "variantType": {
+            "type": "string",
+            "enum": ["Regional", "Historical", "Stylistic"]
+          },
+          "glyphCode": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Alternative forms of this glyph"
+    }
+  },
+  "additionalProperties": false
+}
