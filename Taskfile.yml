@@ -1,0 +1,346 @@
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  PROJECT_DIR: '{{.ROOT_DIR}}/project'
+  SOLUTION: '{{.PROJECT_DIR}}/SimWorld.sln'
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+      - task --list
+
+  # === Setup ===
+
+  setup:
+    desc: Set up development environment
+    cmds:
+      - task: setup:docker
+      - task: setup:dotnet
+
+  setup:docker:
+    desc: Start all services via Docker Compose (ArangoDB, PostgreSQL+PostGIS, Letta)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - docker compose up -d
+    status:
+      - docker compose ps | grep -q simworld-arangodb
+
+  setup:docker:stop:
+    desc: Stop all Docker services
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - docker compose down
+
+  setup:docker:logs:
+    desc: View logs from all services
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - docker compose logs -f
+
+  setup:docker:status:
+    desc: Check status of all services
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - docker compose ps
+
+  setup:env:
+    desc: Check if .env file exists (required for Letta)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - |
+        if [ ! -f .env ]; then
+          echo "❌ .env file not found!"
+          echo "📝 Run: cp .env.example .env"
+          echo "✏️  Then edit .env and add your OPENAI_API_KEY"
+          exit 1
+        else
+          echo "✅ .env file found"
+          if grep -q "sk-proj-" .env || grep -q "sk-" .env; then
+            echo "✅ OPENAI_API_KEY appears to be set"
+          else
+            echo "⚠️  OPENAI_API_KEY may not be set correctly"
+          fi
+        fi
+
+  setup:dotnet:
+    desc: Restore .NET packages
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet restore
+
+  # === Build ===
+
+  build:
+    desc: Build the solution
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet build {{.SOLUTION}}
+
+  build:release:
+    desc: Build in Release mode
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet build {{.SOLUTION}} -c Release
+
+  clean:
+    desc: Clean build artifacts
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet clean {{.SOLUTION}}
+
+  # === Test ===
+
+  test:
+    desc: Run all tests
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet test {{.SOLUTION}}
+
+  test:unit:
+    desc: Run unit tests only
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet test tests/SimWorld.Tests.Unit
+
+  test:integration:
+    desc: Run integration tests
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet test tests/SimWorld.Tests.Integration
+
+  test:coverage:
+    desc: Run tests with coverage
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet test {{.SOLUTION}} --collect:"XPlat Code Coverage"
+
+  # === Code Generation ===
+
+  generate:
+    desc: Generate all code artifacts
+    cmds:
+      - task: generate:dtos
+      - task: generate:openapi
+
+  generate:dtos:
+    desc: Generate DTOs from JSON schemas
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - pwsh scripts/generate-dtos.ps1
+
+  generate:openapi:
+    desc: Generate OpenAPI SDK
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - pwsh scripts/generate-openapi-sdk.ps1
+
+  # === Schema Validation ===
+
+  validate:schemas:
+    desc: Validate JSON schemas
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - pwsh scripts/validate-schemas.ps1
+
+  # === Database ===
+
+  db:setup:
+    desc: Initialize ArangoDB collections and indexes
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - pwsh scripts/setup-arangodb.ps1
+
+  db:reset:
+    desc: Reset ArangoDB (drop and recreate)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - pwsh scripts/setup-arangodb.ps1 -Reset
+
+  db:shell:
+    desc: Open ArangoDB shell
+    cmds:
+      - docker exec -it simworld-arangodb arangosh --server.password simworld_dev
+
+  # === Run Applications ===
+
+  run:api:
+    desc: Run the API server
+    dir: '{{.PROJECT_DIR}}/hosts/SimWorld.Api'
+    cmds:
+      - dotnet run
+
+  run:cli:
+    desc: Run the CLI application
+    dir: '{{.PROJECT_DIR}}/hosts/SimWorld.Cli'
+    cmds:
+      - dotnet run -- {{.CLI_ARGS}}
+
+  # === Documentation ===
+
+  docs:serve:
+    desc: Serve documentation locally
+    dir: '{{.ROOT_DIR}}/docs'
+    cmds:
+      - npx serve .
+
+  # === Deployment (Mac Mini) ===
+
+  deploy:
+    desc: Deploy to Mac Mini (run this ON Mac Mini after git pull)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - task: deploy:check-env
+      - task: deploy:pull-images
+      - task: deploy:up
+
+  deploy:check-env:
+    desc: Verify environment is ready for deployment
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - |
+        echo "🔍 Checking deployment environment..."
+
+        # Check .env file
+        if [ ! -f .env ]; then
+          echo "❌ .env file not found!"
+          echo "📝 Run: cp .env.example .env"
+          echo "✏️  Edit .env and add OPENAI_API_KEY"
+          exit 1
+        fi
+
+        # Check Docker
+        if ! command -v docker &> /dev/null; then
+          echo "❌ Docker not found!"
+          exit 1
+        fi
+
+        echo "✅ Environment checks passed"
+
+  deploy:pull-images:
+    desc: Pull latest Docker images
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - echo "📥 Pulling latest Docker images..."
+      - docker compose pull
+
+  deploy:up:
+    desc: Start services with docker compose
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - echo "🚀 Starting services..."
+      - docker compose up -d
+      - echo "⏳ Waiting for services to be healthy..."
+      - sleep 5
+      - docker compose ps
+      - echo "✅ Deployment complete!"
+      - echo ""
+      - echo "📍 Service URLs:"
+      - echo "  - ArangoDB: http://localhost:8529 (root/simworld_dev)"
+      - echo "  - Letta API: http://localhost:8283"
+      - echo "  - PostgreSQL: postgresql://letta:letta_dev@localhost:5432/letta"
+
+  deploy:restart:
+    desc: Restart all services
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - docker compose restart
+      - echo "✅ Services restarted"
+
+  deploy:down:
+    desc: Stop all services (keeps data)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - docker compose down
+      - echo "✅ Services stopped (data preserved)"
+
+  deploy:reset:
+    desc: Stop services and remove ALL data (WARNING!)
+    dir: '{{.ROOT_DIR}}'
+    prompt: This will delete all databases. Are you sure?
+    cmds:
+      - docker compose down -v
+      - echo "✅ Services stopped and data removed"
+
+  # === Git Workflow ===
+
+  git:push:
+    desc: Push changes to origin (run on Windows before deploying)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - git add .
+      - git status
+      - |
+        echo ""
+        echo "📝 Commit message:"
+        read -r message
+        git commit -m "$message"
+      - git push
+      - echo "✅ Pushed to origin"
+      - echo "📡 Next: SSH to Mac Mini and run 'task git:pull deploy'"
+
+  git:pull:
+    desc: Pull latest changes from origin (run on Mac Mini)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - git pull
+      - echo "✅ Pulled latest changes"
+      - echo "🚀 Next: Run 'task deploy' to update services"
+
+  # === Remote Management (from Windows) ===
+
+  remote:deploy:
+    desc: Deploy to Mac Mini remotely via SSH
+    vars:
+      MAC_MINI_HOST: juis-mac-mini
+      REPO_PATH: /path/to/sim-world
+    cmds:
+      - echo "🔄 Deploying to Mac Mini..."
+      - ssh {{.MAC_MINI_HOST}} "cd {{.REPO_PATH}} && git pull && task deploy"
+      - echo "✅ Remote deployment complete!"
+
+  remote:status:
+    desc: Check service status on Mac Mini
+    vars:
+      MAC_MINI_HOST: juis-mac-mini
+      REPO_PATH: /path/to/sim-world
+    cmds:
+      - ssh {{.MAC_MINI_HOST}} "cd {{.REPO_PATH}} && docker compose ps"
+
+  remote:logs:
+    desc: View logs from Mac Mini services
+    vars:
+      MAC_MINI_HOST: juis-mac-mini
+      REPO_PATH: /path/to/sim-world
+    cmds:
+      - ssh {{.MAC_MINI_HOST}} "cd {{.REPO_PATH}} && docker compose logs -f"
+
+  remote:restart:
+    desc: Restart services on Mac Mini
+    vars:
+      MAC_MINI_HOST: juis-mac-mini
+      REPO_PATH: /path/to/sim-world
+    cmds:
+      - ssh {{.MAC_MINI_HOST}} "cd {{.REPO_PATH}} && docker compose restart"
+
+  # === Utilities ===
+
+  format:
+    desc: Format code
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet format {{.SOLUTION}}
+
+  lint:
+    desc: Run linting
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet format {{.SOLUTION}} --verify-no-changes
+
+  watch:
+    desc: Watch and rebuild on changes
+    dir: '{{.PROJECT_DIR}}'
+    cmds:
+      - dotnet watch build
