@@ -2,6 +2,57 @@
 
 Standard workflow for working on sim-world.
 
+## 🤖 AGENT AUTOMATION RULE (CRITICAL)
+
+**FOR ALL AI AGENTS: YOU MUST FOLLOW THIS RULE WITHOUT EXCEPTION**
+
+> **Complete automation rules**: See [`rules/agent-automation.md`](rules/agent-automation.md)
+
+After making ANY code changes to .NET projects:
+
+1. **AGENT MUST RUN BUILD AUTOMATICALLY**: Execute `dotnet build` from the correct directory
+2. **AGENT MUST RUN TESTS AUTOMATICALLY**: Execute `dotnet test` after successful build
+3. **AGENT MUST NEVER ASK USER TO RUN THESE MANUALLY**: Do not say "please run dotnet build" - just run it
+4. **AGENT MUST FIX ERRORS BEFORE PROCEEDING**: If build/test fails, fix immediately, do not move to next task
+
+**WHY THIS RULE EXISTS:**
+- Ensures code correctness before proceeding
+- Prevents cascading errors from bad code
+- Saves user time and improves efficiency
+- Catches compilation and type errors immediately
+
+**CORRECT BEHAVIOR:**
+```
+✅ Agent: "I've updated the code. Now running dotnet build to verify..."
+✅ Agent: [Runs dotnet build automatically]
+✅ Agent: "Build successful. Running tests..."
+✅ Agent: [Runs dotnet test automatically]
+✅ Agent: "All tests passed. Moving to next task."
+```
+
+**INCORRECT BEHAVIOR:**
+```
+❌ Agent: "I've updated the code. Please run dotnet build to verify."
+❌ Agent: "Changes complete. You should test this by running dotnet test."
+❌ Agent: "From project/, please re-run: dotnet build SimWorld.sln"
+```
+
+**EXECUTION DETAILS:**
+- Always run from the correct directory (usually `D:\lunar-snake\personal-work\plate-projects\sim-world\project`)
+- Use full solution path if needed: `dotnet build SimWorld.sln`
+- Parse output to detect errors
+- If errors occur, read error messages and fix them
+- Re-run build after fixes until successful
+
+**GIT COMMIT EXECUTION:**
+- Create temp file for commit message: `.git/COMMIT_MSG_TEMP`
+- Use `git commit -F .git/COMMIT_MSG_TEMP` (NOT heredoc)
+- Remove temp file after commit: `rm .git/COMMIT_MSG_TEMP`
+- Run git commands SEQUENTIALLY, never chain with `&&`
+- **Pre-commit hook failures**: Read error output, fix issues automatically, retry commit
+- **Never ask user** to fix pre-commit validation errors
+- See complete rules: [rules/agent-automation.md](rules/agent-automation.md#git-commit-automation-critical)
+
 ## Workflow Steps
 
 ```bash
@@ -28,21 +79,26 @@ dotnet test
 
 ## ⚠️ .NET Verification Rule
 
-**MANDATORY**: After completing ANY .NET code changes, IMMEDIATELY verify before proceeding:
+**MANDATORY FOR AGENTS**: After completing ANY .NET code changes, AGENT MUST AUTOMATICALLY:
 
-1. **Build the solution**: `dotnet build`
+1. **Run build**: Execute `dotnet build` from project directory
    - Ensures no compilation errors
    - Verifies all references are correct
    - Catches syntax and type errors
+   - **AGENT RUNS THIS - NOT USER**
 
-2. **Run tests**: `dotnet test`
+2. **Run tests**: Execute `dotnet test` after successful build
    - Verifies existing functionality still works
    - Catches breaking changes
    - Ensures code quality standards
+   - **AGENT RUNS THIS - NOT USER**
 
-**CRITICAL**: Do NOT proceed with commits, additional changes, or PRs until build and tests pass successfully.
+**CRITICAL**:
+- Agent does NOT proceed with commits, additional changes, or PRs until build and tests pass
+- Agent does NOT ask user to run these commands
+- Agent MUST run these commands automatically using the Bash tool
 
-**If build or tests fail**: Fix issues immediately before continuing.
+**If build or tests fail**: Agent fixes issues immediately before continuing.
 
 ## Checklists
 

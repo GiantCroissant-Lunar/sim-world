@@ -39,10 +39,11 @@ Sim-world inherits rules from the parent pigeon-pea project:
 
 See [`rules/`](rules/) for sim-world-specific guidance:
 
-- **Event Sourcing & Hash Chains**: Core patterns for immutable event recording
-- **Schema Management**: JSON Schema and QuickType usage for events and entities
-- **Graph Modeling**: ArangoDB patterns for evolutionary trees and relationships
-- **Domain Modeling**: DDD patterns adapted for event-sourced simulation
+- **🤖 Agent Automation** (CRITICAL): [`rules/agent-automation.md`](rules/agent-automation.md) - Build/test automation rules
+- **Event Sourcing & Hash Chains**: [`rules/event-sourcing.md`](rules/event-sourcing.md) - Immutable event recording
+- **Schema Management**: [`rules/schema-management.md`](rules/schema-management.md) - JSON Schema + QuickType
+- **Graph Modeling**: [`rules/graph-modeling.md`](rules/graph-modeling.md) - ArangoDB patterns
+- **Domain Modeling**: [`rules/domain-modeling.md`](rules/domain-modeling.md) - DDD for event sourcing
 
 ## External Integrations
 
@@ -78,10 +79,13 @@ Common development workflows (see [`workflows/`](workflows/)):
 
 When working on sim-world:
 
-1. **Read parent rules first** - Git, code quality, .NET architecture all apply
-2. **Check sim-world rules** - Event sourcing, schema management, graph modeling
-3. **Use commands** - Don't manually run QuickType or validation scripts
-4. **Follow workflows** - Structured processes for event types, schema changes, etc.
+1. **🤖 READ AUTOMATION RULES FIRST** - [`rules/agent-automation.md`](rules/agent-automation.md) - **MANDATORY**
+2. **Read parent rules** - Git, code quality, .NET architecture all apply
+3. **Check sim-world rules** - Event sourcing, schema management, graph modeling
+4. **Use commands** - Don't manually run QuickType or validation scripts
+5. **Follow workflows** - Structured processes for event types, schema changes, etc.
+
+**CRITICAL**: After ANY .NET code changes, agents MUST run `dotnet build` and `dotnet test` automatically. NEVER ask users to run these manually. See [`rules/agent-automation.md`](rules/agent-automation.md).
 
 ## Key Principles
 

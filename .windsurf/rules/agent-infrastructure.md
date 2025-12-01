@@ -15,6 +15,18 @@ Sim-world uses a comprehensive `.agent/` structure for consistent development ac
 
 ## CRITICAL Rules
 
+### 0. Agent Automation (CRITICAL - READ FIRST!)
+
+**File**: [.agent/rules/agent-automation.md](mdc:.agent/rules/agent-automation.md)
+
+**🤖 THE GOLDEN RULES**:
+
+1. **Build/Test**: After ANY .NET code changes, agents MUST run `dotnet build` and `dotnet test` automatically. NEVER ask users to run these manually.
+
+2. **Git Commits**: Use temp file (`.git/COMMIT_MSG_TEMP`) with `git commit -F`, run sequentially (no `&&` chains), handle pre-commit hook failures automatically, remove temp file after.
+
+**See**: [.agent/rules/agent-automation.md](mdc:.agent/rules/agent-automation.md) for complete automation rules including git commit patterns.
+
 ### 1. Event Sourcing (MANDATORY)
 
 **File**: [.agent/rules/event-sourcing.md](mdc:.agent/rules/event-sourcing.md)
@@ -91,17 +103,31 @@ Sim-world uses a comprehensive `.agent/` structure for consistent development ac
 - Building state projections
 - Working on validation logic
 
-### 5. .NET Verification (MANDATORY)
+### 5. Agent Automation (MANDATORY)
 
-**CRITICAL**: After completing ANY .NET code changes, IMMEDIATELY verify:
+**File**: [.agent/rules/agent-automation.md](mdc:.agent/rules/agent-automation.md)
 
-1. **Build the solution**: `dotnet build` (STOP if fails)
-2. **Run tests**: `dotnet test` (STOP if fails)
-3. **Fix errors immediately** before continuing
+**🤖 CRITICAL FOR AI AGENTS**: After completing ANY .NET code changes, AGENT MUST AUTOMATICALLY:
+
+1. **Run build**: Execute `dotnet build` from project directory - **AGENT RUNS THIS, NOT USER**
+2. **Run tests**: Execute `dotnet test` after successful build - **AGENT RUNS THIS, NOT USER**
+3. **Fix errors immediately** before continuing - **AGENT FIXES, NOT USER**
+
+**NEVER** ask user to run these commands manually. Agent uses Bash tool to execute automatically.
+
+**Complete automation rules**: See [.agent/rules/agent-automation.md](mdc:.agent/rules/agent-automation.md)
+
+### 6. .NET Verification (MANDATORY)
+
+**NOTE**: This is covered by Agent Automation rules above, but repeated here for emphasis:
+
+1. **Build the solution**: Agent runs `dotnet build` automatically (STOP if fails)
+2. **Run tests**: Agent runs `dotnet test` automatically (STOP if fails)
+3. **Fix errors immediately**: Agent fixes before continuing
 
 **Do NOT proceed** with commits, additional changes, or PRs until build and tests pass.
 
-### 6. Parent Rules (MANDATORY)
+### 7. Parent Rules (MANDATORY)
 
 Sim-world inherits ALL parent project rules:
 
@@ -237,8 +263,10 @@ cat .agent/workflows/add-event-type.md
 task generate-dtos
 task validate-schemas
 
-# 4. VERIFY BUILD (MANDATORY before proceeding)
-dotnet build
+# 4. AGENT AUTO-VERIFIES (.NET - MANDATORY)
+# Agent runs these automatically, not user:
+cd project
+dotnet build SimWorld.sln
 dotnet test
 
 # 5. Additional validation
