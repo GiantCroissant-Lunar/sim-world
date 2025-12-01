@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "supermemory-mcp": {
+      "command": "cmd /c npx",
+      "args": ["-y", "mcp-remote", "https://api.supermemory.ai/mcp"],
+      "env": {},
+      "headers": {
+        "Authorization": "Bearer ${SUPERMEMORY_API_KEY}"
+      }
+    }
+  }
+}

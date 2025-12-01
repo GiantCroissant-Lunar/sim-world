@@ -1,0 +1,66 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/spec/main/schema/mcp-config.schema.json",
+  "mcpServers": {
+    "supermemory-mcp": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://api.supermemory.ai/mcp"],
+      "env": {},
+      "headers": {
+        "Authorization": "Bearer ${SUPERMEMORY_API_KEY}"
+      }
+    },
+    "letta-simworld": {
+      "url": "http://localhost:8283",
+      "name": "Sim-World Memory (Letta)",
+      "description": "Persistent memory and context for sim-world project development",
+      "tools": [
+        {
+          "name": "search_simworld_memory",
+          "description": "Search sim-world project memory for past decisions, architecture, and context",
+          "parameters": {
+            "query": {
+              "type": "string",
+              "description": "Search query (e.g., 'canonical time decisions', 'language evolution approach')"
+            },
+            "limit": {
+              "type": "number",
+              "description": "Maximum results to return",
+              "default": 5
+            }
+          }
+        },
+        {
+          "name": "save_simworld_context",
+          "description": "Save important design decisions or context to sim-world memory",
+          "parameters": {
+            "content": {
+              "type": "string",
+              "description": "Content to save (design decision, architecture choice, etc.)"
+            },
+            "tags": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Tags for categorization (e.g., ['architecture', 'time-system'])"
+            }
+          }
+        },
+        {
+          "name": "get_rfc_context",
+          "description": "Retrieve context from sim-world RFCs",
+          "parameters": {
+            "rfc_number": {
+              "type": "string",
+              "description": "RFC number (001, 002, 003, 004) or 'all'"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "project": "sim-world",
+        "cost": "Embeddings only: $0.02/1M tokens",
+        "database": "PostgreSQL on local/remote server",
+        "model": "text-embedding-3-small"
+      }
+    }
+  }
+}

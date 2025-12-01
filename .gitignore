@@ -1,5 +1,7 @@
-# Environment variables (contains API keys)
+# Environment variables and config files (contain API keys)
 .env
+.mcp.json
+.mcp/
 
 # .NET build artifacts
 bin/
