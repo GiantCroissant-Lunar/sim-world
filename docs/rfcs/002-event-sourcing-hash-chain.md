@@ -75,8 +75,11 @@ public sealed record WorldEvent
     public required Guid Id { get; init; }
     public required string WorldId { get; init; }      // Which world this belongs to
     
+    // Versioning (CRITICAL for migrations)
+    public required int SchemaVersion { get; init; }   // Event schema version (start at 1)
+    
     // Timing
-    public required long Tick { get; init; }           // Simulation tick
+    public required long Tick { get; init; }           // Canonical simulation tick (see RFC-004 CanonicalTick)
     public required DateTimeOffset RecordedAt { get; init; }  // Real-world time
     
     // Classification
@@ -94,14 +97,31 @@ public sealed record WorldEvent
     public required string? PreviousHash { get; init; } // null only for genesis
     public required string Hash { get; init; }          // SHA256 of canonical form
     
-    // Causality (optional)
-    public string? CausalEventId { get; init; }        // What triggered this?
-    public string? CausalChainId { get; init; }        // Group related events
+    // Causality (optional but important)
+    public string? CausalEventId { get; init; }        // Immediate upstream event that triggered this
+    public string? CausalChainId { get; init; }        // Groups events into causal chains (see below)
     
     // Metadata
     public string? Description { get; init; }          // Human-readable summary
     public int? SignificanceScore { get; init; }       // 1-10 importance
 }
+
+/*
+ * CAUSALITY SEMANTICS:
+ * 
+ * CausalEventId = The single event that DIRECTLY triggered this event.
+ *   Example: "Drought" -> "Migration" (Migration.CausalEventId = Drought.Id)
+ * 
+ * CausalChainId = A shared identifier that groups all events in a causal cascade.
+ *   Example: Drought -> Migration -> CultureSplit -> LanguageDivergence
+ *   All four events share the same CausalChainId = "chain_drought_cascade_001"
+ * 
+ * Chain Lifecycle:
+ *   - Chain STARTS when a root-cause event occurs (CausalEventId = null)
+ *   - Chain CONTINUES as downstream events propagate
+ *   - Chain ENDS when no more events reference it
+ *   - UI can use CausalChainId to show "ripple effects" of major events
+ */
 ```
 
 ### 3.2 JSON Schema
@@ -112,14 +132,16 @@ public sealed record WorldEvent
   "$id": "https://sim-world.local/schemas/world-event.schema.json",
   "title": "WorldEvent",
   "type": "object",
-  "required": ["id", "worldId", "tick", "recordedAt", "eventType", "domainLayer", "entityType", "entityId", "payload", "hash"],
+  "required": ["id", "worldId", "schemaVersion", "tick", "recordedAt", "eventType", "domainLayer", "entityType", "entityId", "payload", "hash"],
   "properties": {
     "id": { "type": "string", "format": "uuid" },
     "worldId": { "type": "string" },
+    "schemaVersion": { "type": "integer", "minimum": 1, "description": "Event schema version for migration support" },
     "tick": { "type": "integer", "minimum": 0 },
     "recordedAt": { "type": "string", "format": "date-time" },
     "eventType": { 
       "type": "string",
+      "description": "Event type identifier. This enum is ILLUSTRATIVE; the authoritative list lives in RFC-001 Appendix B. Domain RFCs (005–007) extend this list. Schema may be regenerated from those sources.",
       "enum": ["Genesis", "SoundShift", "SemanticDrift", "Speciation", "Mutation", 
                "PlateUplift", "Erosion", "CultureSplit", "SettlementFounded", "StateFormed",
                "WarDeclared", "TreatySigned", "ScriptReform", "EpochStart", "EpochEnd"]
@@ -152,30 +174,86 @@ To ensure deterministic hashing, we define a **canonical form**:
 ```csharp
 public static class EventHasher
 {
+    /// <summary>
+    /// Compute deterministic hash for an event.
+    /// CRITICAL: Payload must be serialized with sorted keys!
+    /// </summary>
     public static string ComputeHash(WorldEvent evt, string? previousHash)
     {
-        // Canonical JSON (sorted keys, no whitespace)
+        // IMPORTANT: evt.Payload.RootElement.ToString() is NOT deterministic!
+        // JSON object key order is not guaranteed. We must re-serialize with sorted keys.
+        var canonicalPayload = CanonicalJson.Serialize(evt.Payload);
+        
+        // Canonical form with sorted keys, no whitespace
         var canonical = new
         {
+            schemaVersion = evt.SchemaVersion,
             tick = evt.Tick,
             eventType = evt.EventType,
             domainLayer = evt.DomainLayer,
             entityType = evt.EntityType,
             entityId = evt.EntityId,
-            payload = evt.Payload.RootElement.ToString(),
+            payload = canonicalPayload,
             previousHash = previousHash ?? ""
         };
         
-        var json = JsonSerializer.Serialize(canonical, new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            WriteIndented = false,
-            DefaultIgnoreCondition = JsonIgnoreCondition.Never
-        });
+        var json = CanonicalJson.Serialize(canonical);
         
         var bytes = Encoding.UTF8.GetBytes(json);
         var hashBytes = SHA256.HashData(bytes);
         return Convert.ToHexString(hashBytes).ToLowerInvariant();
+    }
+}
+
+/// <summary>
+/// Serializes objects to canonical JSON with sorted keys.
+/// This ensures deterministic hashing regardless of source order.
+/// </summary>
+public static class CanonicalJson
+{
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = false,
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+    
+    public static string Serialize<T>(T obj)
+    {
+        // Serialize to JSON, then parse and re-serialize with sorted keys
+        var json = JsonSerializer.Serialize(obj, Options);
+        var doc = JsonDocument.Parse(json);
+        return SerializeSorted(doc.RootElement);
+    }
+    
+    public static string Serialize(JsonDocument doc)
+    {
+        return SerializeSorted(doc.RootElement);
+    }
+    
+    private static string SerializeSorted(JsonElement element)
+    {
+        return element.ValueKind switch
+        {
+            JsonValueKind.Object => SerializeObject(element),
+            JsonValueKind.Array => SerializeArray(element),
+            _ => element.GetRawText()
+        };
+    }
+    
+    private static string SerializeObject(JsonElement obj)
+    {
+        var properties = obj.EnumerateObject()
+            .OrderBy(p => p.Name, StringComparer.Ordinal)
+            .Select(p => $"\"{p.Name}\":{SerializeSorted(p.Value)}");
+        return "{" + string.Join(",", properties) + "}";
+    }
+    
+    private static string SerializeArray(JsonElement arr)
+    {
+        var items = arr.EnumerateArray().Select(SerializeSorted);
+        return "[" + string.Join(",", items) + "]";
     }
 }
 ```
@@ -423,6 +501,8 @@ public abstract class EventSourcedAggregate
 
 For performance, we can maintain **separate chains per domain**:
 
+> **Chain Discriminator**: In practice, we treat the combination `(worldId, domainLayer)` as a logical chain. `PreviousHash` always refers to the previous event for the **same `worldId` and `domainLayer`**. This makes `VerifyChainAsync` semantics unambiguous.
+
 ```
 World "world_001":
 ├── Genesis Chain
@@ -625,4 +705,4 @@ This is **optional** and only needed for:
 
 ---
 
-*This RFC defines the event sourcing foundation. RFC-003 will detail the ArangoDB schema and graph queries.*
+*This RFC defines the event sourcing foundation. For ArangoDB schema examples and graph queries, see RFC-001 Appendix A and domain RFCs (005–007).*

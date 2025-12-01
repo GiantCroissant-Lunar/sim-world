@@ -62,6 +62,16 @@ This RFC defines the **multi-script language evolution system** for Sim-World, s
 | **Culture diversity** | Cultures can adopt different scripts for same language |
 | **Script reform events** | CJK simplification doesn't affect Latin |
 
+### 2.3 Relationship to Primordial Language (RFC-004)
+
+For early languages, `Lexeme.AbstractPhonology` can be seeded from `PrimordialLexeme.TrueForm` (RFC-004). This establishes the path:
+
+```
+Primordial Root (TrueForm) → Proto Lexeme (AbstractPhonology) → Daughter Lexemes
+```
+
+When `Lexeme.EtymologyId` points to a document in `primordial_lexemes`, it indicates direct derivation from the Primordial Language.
+
 ---
 
 ## 3. Domain Models
@@ -118,8 +128,28 @@ public record Lexeme
     public required PartOfSpeech PartOfSpeech { get; init; }    // NOUN
     
     // Phonology
-    public required string ProtoForm { get; init; }         // "lin"
-    public required string? EtymologyId { get; init; }      // Parent lexeme
+    /// <summary>
+    /// The abstract phonological form (language-independent underlying representation).
+    /// This is the "input" to sound change rules.
+    /// Note: This is NOT script-dependent - see OrthForm for surface forms.
+    /// Legacy name in AQL queries: "protoForm" (maps to this field).
+    /// </summary>
+    public required string AbstractPhonology { get; init; }  // "lin"
+    
+    /// <summary>
+    /// Parent lexeme for etymology tracking.
+    /// May point to another lexeme in this language, a proto-language lexeme,
+    /// or a PrimordialLexeme in the primordial_lexemes collection (RFC-004).
+    /// </summary>
+    public required string? EtymologyId { get; init; }
+    
+    // Compound tracking
+    /// <summary>
+    /// If this lexeme is a compound word, lists the component lexeme IDs.
+    /// Example: "linvaar" (great-river) = ["lex_lin_001", "lex_vaar_001"]
+    /// Null for non-compound words.
+    /// </summary>
+    public List<string>? CompoundComponents { get; init; }
     
     // Evolution tracking
     public required int CreatedTick { get; init; }
@@ -161,6 +191,11 @@ public record OrthForm
     public required int CreatedTick { get; init; }
     
     // Pronunciation
+    /// <summary>
+    /// IPA transcription of the pronunciation.
+    /// This is the phonemic realization in this specific script/dialect.
+    /// Separates orthography (Surface) from phonology (IPA).
+    /// </summary>
     public required string? IPA { get; init; }              // /linva:r/
 }
 ```
@@ -371,9 +406,15 @@ public interface ICjkScriptGenerator
     /// <summary>
     /// Generate a CJK-style glyph for a lexeme.
     /// </summary>
+    /// <param name="lexeme">The lexeme to generate a glyph for</param>
+    /// <param name="scriptId">Script identifier (e.g., "cjk_elvish")</param>
+    /// <param name="worldId">World identifier for stable PUA code generation</param>
+    /// <param name="style">Glyph style (Oracle, Regular, Simplified, etc.)</param>
+    /// <param name="tick">Creation tick</param>
     Glyph GenerateGlyph(
         Lexeme lexeme, 
         string scriptId,
+        string worldId,
         GlyphStyle style,
         int tick);
     
@@ -385,18 +426,32 @@ public interface ICjkScriptGenerator
 
 public class CjkScriptGenerator : ICjkScriptGenerator
 {
-    private int _nextPuaCode = 0xE000; // Unicode Private Use Area start
+    /// <summary>
+    /// Generate stable, deterministic PUA code for a glyph.
+    /// Uses hash to prevent collisions across worlds/scripts.
+    /// </summary>
+    private static string GenerateStableGlyphCode(string lexemeId, string scriptId, string worldId)
+    {
+        // Deterministic glyph code based on lexeme + script + world
+        var input = $"{worldId}:{scriptId}:{lexemeId}";
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
+        var offset = BitConverter.ToUInt16(hash, 0) % 6400; // 6400 slots in PUA
+        
+        // Use PUA Block: U+E000 to U+F8FF (6,400 code points)
+        var codePoint = 0xE000 + offset;
+        return $"U+{codePoint:X4}";
+    }
     
-    public Glyph GenerateGlyph(Lexeme lexeme, string scriptId, GlyphStyle style, int tick)
+    public Glyph GenerateGlyph(Lexeme lexeme, string scriptId, string worldId, GlyphStyle style, int tick)
     {
         // Select radical based on semantic field
         var radical = SelectRadical(lexeme.SemanticField);
         
-        // Generate phonetic component from proto-form
-        var phonetic = GeneratePhoneticComponent(lexeme.ProtoForm);
+        // Generate phonetic component from abstract phonology
+        var phonetic = GeneratePhoneticComponent(lexeme.AbstractPhonology);
         
-        // Assign PUA code point
-        var glyphCode = $"U+{_nextPuaCode++:X4}";
+        // Assign STABLE PUA code point (deterministic, no collisions)
+        var glyphCode = GenerateStableGlyphCode(lexeme.Id, scriptId, worldId);
         
         // Calculate stroke count
         var strokes = radical.StrokeCount + EstimatePhoneticStrokes(phonetic);
@@ -417,13 +472,13 @@ public class CjkScriptGenerator : ICjkScriptGenerator
         };
     }
     
-    private string GeneratePhoneticComponent(string protoForm)
+    private string GeneratePhoneticComponent(string abstractPhonology)
     {
         // Take first syllable, convert to phonetic marker
         // "linvaar" → "LIN"
-        var syllable = protoForm.Length <= 3 
-            ? protoForm 
-            : protoForm[..3];
+        var syllable = abstractPhonology.Length <= 3 
+            ? abstractPhonology 
+            : abstractPhonology[..3];
         return syllable.ToUpperInvariant();
     }
     
@@ -860,4 +915,4 @@ Result:
 
 ---
 
-*This RFC defines the language evolution system. RFC-004 will detail the species evolution system.*
+*This RFC defines the language evolution system. RFC-007 details the species evolution system.*

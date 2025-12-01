@@ -53,6 +53,12 @@ But the tick itself is **unitless** - it's just an ordering.
 /// Canonical time - the absolute simulation clock.
 /// All events, changes, and evolution are indexed by tick.
 /// </summary>
+/// <remarks>
+/// <b>Wire/Storage Format</b>: In storage (ArangoDB) and wire formats (JSON), 
+/// canonical time is represented as a <c>long</c> integer field named <c>tick</c>.
+/// This is identical to <c>CanonicalTick.Value</c> in code.
+/// See RFC-002 WorldEvent schema where <c>tick</c> is the serialized form.
+/// </remarks>
 public readonly record struct CanonicalTick(long Value) : IComparable<CanonicalTick>
 {
     public static readonly CanonicalTick Genesis = new(0);
@@ -113,6 +119,75 @@ public class ElvishCalendar : ICalendar
         
         return $"Year {yearInAge} of the {OrdinalAge(age)} Age";
     }
+}
+```
+
+### 2.5.1 Calendar Definition Schema
+
+For complex calendar systems (Mayan long-count, lunisolar, etc.), we use a JSON-driven definition:
+
+```csharp
+/// <summary>
+/// JSON-driven calendar definition supporting complex calendar systems.
+/// </summary>
+public record CalendarDefinition
+{
+    public required string Id { get; init; }           // "calendar_elvish"
+    public required string Name { get; init; }         // "Elvish Reckoning"
+    public required string? CultureId { get; init; }   // Owning culture
+    public required CanonicalTick OriginTick { get; init; }  // When calendar starts
+    
+    /// <summary>
+    /// Named eras with start ticks. Eras can reset year counting.
+    /// </summary>
+    public required List<CalendarEra> Eras { get; init; }
+    
+    /// <summary>
+    /// Cyclical periods (e.g., Mayan b'ak'tun, Chinese 60-year cycle).
+    /// </summary>
+    public List<CalendarCycle>? Cycles { get; init; }
+    
+    /// <summary>
+    /// Leap rules for intercalation.
+    /// </summary>
+    public LeapRules? LeapRules { get; init; }
+    
+    /// <summary>
+    /// How years overflow at era boundaries.
+    /// </summary>
+    public EraOverflowBehavior OverflowBehavior { get; init; }
+}
+
+public record CalendarEra(
+    string Name,              // "First Age", "Era of the Sun"
+    CanonicalTick StartTick,  // When era begins
+    bool ResetsYearCount      // Does year reset to 1 at era start?
+);
+
+public record CalendarCycle(
+    string Name,              // "Katun", "Cycle"
+    int Length,               // Length in base units (years, days)
+    string Unit,              // "years", "days"
+    bool NestedIn             // Part of larger cycle hierarchy?
+);
+
+public record LeapRules(
+    int BaseYearLength,       // Days in normal year
+    List<LeapRule> Rules      // When to add leap days
+);
+
+public record LeapRule(
+    int Frequency,            // Every N years
+    int Offset,               // Starting from year M
+    int DaysAdded,            // How many days to add
+    string? Exception         // Exception rule (e.g., "except centuries not divisible by 400")
+);
+
+public enum EraOverflowBehavior
+{
+    ContinueCounting,    // Year 3001 of First Age = Year 1 of Second Age
+    ResetToOne,          // Era change resets to Year 1
+    NegativeYears        // Allow "Year -50 of Second Age" (before era officially starts)
 }
 ```
 
@@ -237,36 +312,69 @@ PRIMORDIAL: "lîn" (flowing water)
 
 ### 3.6 Primordial Phonology
 
-The Primordial Language has a **maximal phoneme inventory** - it contains all sounds that any cultural language might use:
+The Primordial Language has a **rich but coherent phoneme inventory** - it is not simply "all possible sounds", but rather a self-consistent phonological system from which cultural languages derive subsets:
 
 ```csharp
 public static class PrimordialPhonology
 {
-    // Primordial has ALL possible phonemes
-    // Cultural languages are subsets
+    /*
+     * DESIGN PRINCIPLE:
+     * Primordial is NOT a concatenation of all possible phonemes.
+     * It is a maximally-rich but INTERNALLY CONSISTENT system.
+     * 
+     * Constraints:
+     * 1. Phonemes must be articulatorily distinct
+     * 2. The system must be typologically plausible
+     * 3. Cultural languages are SUBSETS of this inventory
+     * 4. No phoneme exists that couldn't be produced by a humanoid vocal tract
+     */
     
+    // Core consonants (24 - rich but realistic)
     public static readonly string[] Consonants = new[]
     {
-        // Stops
+        // Stops (voiceless/voiced pairs)
         "p", "b", "t", "d", "k", "g", "ʔ",
-        // Fricatives  
-        "f", "v", "θ", "ð", "s", "z", "ʃ", "ʒ", "x", "ɣ", "h",
+        // Fricatives (common cross-linguistically)
+        "f", "v", "s", "z", "ʃ", "h",
         // Nasals
         "m", "n", "ŋ",
         // Liquids
-        "l", "r", "ɾ", "ʀ",
+        "l", "r",
         // Glides
         "w", "j",
-        // ... etc
+        // Extended (for diversity, but not "everything")
+        "θ", "x", "ɾ"
     };
     
+    // Core vowels (10 - five qualities with length distinction)
     public static readonly string[] Vowels = new[]
     {
-        "a", "e", "i", "o", "u",
-        "ā", "ē", "ī", "ō", "ū",  // Long vowels
-        "ə",                       // Schwa
-        // ... etc
+        "a", "e", "i", "o", "u",       // Short vowels
+        "ā", "ē", "ī", "ō", "ū"        // Long vowels (marked with macron)
     };
+    
+    // Diphthongs (6 - common falling diphthongs)
+    public static readonly string[] Diphthongs = new[]
+    {
+        "ai", "au", "ei", "eu", "oi", "ou"
+    };
+    
+    /// <summary>
+    /// Generate a subset phonology for a cultural language.
+    /// Cultural languages "hear" Primordial imperfectly.
+    /// </summary>
+    public static PhonemeInventory DeriveSubset(float complexity, Random rng)
+    {
+        // Higher complexity = more phonemes retained
+        var consonantCount = (int)(Consonants.Length * complexity);
+        var vowelCount = (int)(Vowels.Length * complexity);
+        
+        return new PhonemeInventory(
+            Consonants.OrderBy(_ => rng.Next()).Take(consonantCount).ToList(),
+            Vowels.OrderBy(_ => rng.Next()).Take(vowelCount).ToList(),
+            complexity > 0.7 ? Diphthongs.ToList() : new List<string>()
+        );
+    }
 }
 ```
 

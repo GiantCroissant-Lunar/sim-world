@@ -30,3 +30,7 @@ Thumbs.db
 logs/
 
 ref-projects/
+
+# Pre-commit
+.secrets.baseline
+.pre-commit-hooks.yaml

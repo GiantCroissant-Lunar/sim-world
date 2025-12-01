@@ -212,6 +212,9 @@ sim-world/
 
 **On Windows (development machine):**
 - .NET 9 SDK
+- Python 3.8+ (for pre-commit hooks)
+- Node.js (for some pre-commit hooks)
+- PowerShell (for script validation)
 - Tailscale (for Mac Mini connectivity)
 - Git
 
@@ -219,6 +222,19 @@ sim-world/
 - Docker Desktop or Docker Engine + Compose
 - Tailscale
 - OpenAI API key (for cost-effective embeddings)
+
+### Code Quality
+
+This project uses **pre-commit hooks** to ensure code quality and consistency. See [Pre-commit Setup](docs/PRE_COMMIT_SETUP.md) for installation and usage.
+
+```bash
+# Install pre-commit hooks (one-time setup)
+pip install pre-commit
+pre-commit install
+
+# Run hooks manually on all files
+pre-commit run --all-files
+```
 
 ### Infrastructure Setup
 

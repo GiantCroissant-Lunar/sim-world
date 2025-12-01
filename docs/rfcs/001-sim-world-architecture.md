@@ -76,20 +76,47 @@ CURRENT_WORLD_HASH = Merkle(all layer hashes)
 
 ### 3.2 Event Sourcing Model
 
+> **Authoritative Definition**: The canonical `WorldEvent` record with full documentation is in **RFC-002**. The sketch below is for quick reference.
+
 ```csharp
 public record WorldEvent
 {
     public Guid Id { get; init; }
-    public long Tick { get; init; }              // Simulation time
+    public int SchemaVersion { get; init; }      // Event schema version (for migrations)
+    public long Tick { get; init; }              // Canonical simulation tick (see RFC-004 CanonicalTick)
     public string EventType { get; init; }       // "SpeciesMutation", "SoundShift", "PlateUplift"
     public string DomainLayer { get; init; }     // "Geology", "Species", "Language", "Culture"
     public string EntityType { get; init; }      // "Species", "Language", "Culture", "Region"
     public string EntityId { get; init; }        // ID of affected entity
     public string PreviousHash { get; init; }    // Previous event hash (null for genesis)
-    public string Hash { get; init; }            // SHA256(Tick + Type + Entity + Payload + PrevHash)
+    public string Hash { get; init; }            // SHA256(canonical JSON, see below)
     public JsonDocument Payload { get; init; }   // Event-specific data
-    public string? CausalEventId { get; init; }  // What triggered this event?
+    public string? CausalEventId { get; init; }  // Immediate cause (single upstream event)
+    public string? CausalChainId { get; init; }  // Root cause chain ID (groups related events)
 }
+```
+
+**Causality Semantics:**
+- `CausalEventId` = The single event that directly triggered this event
+- `CausalChainId` = Groups events into causal chains (e.g., "drought_chain_001" links Drought → Migration → CultureSplit)
+- Chains start when a root-cause event occurs (no upstream cause)
+- Chains end when no downstream events reference them
+- UI can use `CausalChainId` to show "ripple effects" of major events
+
+**Canonical Hash Computation:**
+```csharp
+// CRITICAL: Use sorted keys for deterministic hashing
+var canonical = new {
+    schemaVersion = evt.SchemaVersion,
+    tick = evt.Tick,
+    eventType = evt.EventType,
+    domainLayer = evt.DomainLayer,
+    entityType = evt.EntityType,
+    entityId = evt.EntityId,
+    payload = CanonicalJson.Serialize(evt.Payload), // Sorted keys!
+    previousHash = previousHash ?? ""
+};
+var hash = SHA256(CanonicalJson.Serialize(canonical));
 ```
 
 ### 3.3 Graph Storage (ArangoDB)
@@ -117,6 +144,65 @@ Edge Collections (Relationships):
 ├── borders             # region→region, state→state
 └── trade_route         # settlement→settlement
 ```
+
+### 3.4 Event Significance Policy
+
+To prevent event spam and ensure meaningful traceability, all event emission must go through a significance policy:
+
+```csharp
+public interface IEventSignificancePolicy
+{
+    /// <summary>
+    /// Determines if a candidate event should be emitted based on world state.
+    /// </summary>
+    bool ShouldEmit(WorldEvent candidate, IWorldStateContext stateContext);
+    
+    /// <summary>
+    /// Returns the minimum interval (in ticks) between events of this type.
+    /// </summary>
+    long GetMinimumInterval(string eventType, string domainLayer);
+}
+
+// Example: Geology events only emit on "significant" changes
+public class GeologySignificancePolicy : IEventSignificancePolicy
+{
+    public bool ShouldEmit(WorldEvent candidate, IWorldStateContext ctx)
+    {
+        // Only emit erosion events if terrain height changed by > 5%
+        if (candidate.EventType == "Erosion")
+        {
+            var delta = candidate.Payload.GetProperty("heightDelta").GetDouble();
+            return Math.Abs(delta) > 0.05;
+        }
+        return true; // Other events always emit
+    }
+}
+```
+
+**Policy Rules:**
+- Each domain layer defines its own significance policy
+- Policies are JSON-configurable for experimentation
+- "Log what a historian would record" - not every micro-step
+
+### 3.5 Data Flow Architecture
+
+**CRITICAL RULE**: ECS systems must NEVER write directly to ArangoDB.
+
+```
+┌─────────────┐     ┌──────────────────┐     ┌─────────────┐     ┌──────────────┐     ┌──────────┐
+│  ECS System │ ──► │  Domain Service  │ ──► │ Event Store │ ──► │ Repository   │ ──► │ ArangoDB │
+└─────────────┘     └──────────────────┘     └─────────────┘     └──────────────┘     └──────────┘
+       │                    │                      │
+       │ (queries)          │ (emits events)       │ (persists)
+       ▼                    ▼                      ▼
+   Components          WorldEvent             Hash Chain
+```
+
+This ensures:
+- All state changes are captured as events
+- Hash chain integrity is maintained
+- Replay/audit trail is complete
+- Systems remain decoupled from storage
 
 ---
 
@@ -166,7 +252,8 @@ Edge Collections (Relationships):
 │  SimWorld.Geology/            # Geology domain contracts         │
 │  SimWorld.Species/            # Species domain contracts         │
 │  SimWorld.Culture/            # Culture domain contracts         │
-│  SimWorld.Graph/              # Voronoi/spatial contracts        │
+│  SimWorld.Graph/              # Voronoi/spatial primitives       │
+│  SimWorld.Spatial/            # Unified region model (see §4.3)  │
 └─────────────────────────────────────────────────────────────────┘
            │
            │ references (contracts only depend on SimWorld.Abstractions)
@@ -189,6 +276,7 @@ Edge Collections (Relationships):
 │  SimWorld.Geology.Evolution/  # Tectonic/erosion simulation      │
 │  SimWorld.Species.Evolution/  # Speciation, mutation, extinction │
 │  SimWorld.Culture.Evolution/  # Cultural drift, state formation  │
+│  SimWorld.Spatial.Evolution/  # Region splitting, merging, boundaries │
 │                                                                   │
 │  SimWorld.Rules/              # Microsoft.RulesEngine integration │
 │  SimWorld.Storage.ArangoDB/   # ArangoDB event store adapter     │
@@ -201,13 +289,94 @@ Edge Collections (Relationships):
 
 | Build-World | Sim-World | Change |
 |-------------|-----------|--------|
-| `TectonicsWorld` (god object) | `GeologyLayer` + `ClimateLayer` + `HydrologyLayer` | Split responsibilities |
+| `TectonicsWorld` (god object) | `GeologyLayer` + `ClimateLayer` + `HydrologyLayer` | Split responsibilities (see RFC-005) |
 | `VoronoiTectonicsService` (1400 lines) | `GeologyPhase` + `ClimatePhase` + pipeline orchestrator | Decomposed phases |
 | No event log | `WorldEvent` + hash chain | Full traceability |
 | Static generation | `IEvolutionEngine` with time-stepping | Dynamic simulation |
 | Single language model | Multi-script (`LatinScript`, `CjkScript`) | Script diversity |
 | LiteDB storage | ArangoDB (graph + document) | Native graph queries |
 | Ad-hoc history | Event-sourced `WorldHistoryProfile` | Replayable history |
+
+### 4.3 Unified Spatial Model
+
+**Problem**: Regions appear across geology, climate, hydrology, culture, and politics with overlapping definitions.
+
+**Solution**: `SimWorld.Spatial/` provides a unified region contract:
+
+```csharp
+/// <summary>
+/// Unified region identifier used across all domain layers.
+/// </summary>
+ public record RegionId(string Value);
+
+/// <summary>
+/// Core spatial region - shared by geology, climate, culture, etc.
+/// </summary>
+public interface IRegion
+{
+    RegionId Id { get; }
+    RegionType Type { get; }           // Voronoi, Administrative, Biome, etc.
+    Polygon Boundary { get; }          // Bounding polygon (WKT or GeoJSON)
+    long VersionTick { get; }          // Last modification tick
+    RegionId? ParentId { get; }        // Hierarchical containment
+}
+
+public enum RegionType
+{
+    VoronoiCell,      // Base topology from Voronoi tessellation
+    TectonicPlate,    // Geology layer
+    ClimateZone,      // Climate layer  
+    Biome,            // Species layer
+    CulturalArea,     // Culture layer
+    PoliticalUnit,    // Political layer (state, province)
+    Watershed         // Hydrology layer
+}
+```
+
+**Key Principles:**
+- All domain layers reference the same `RegionId`
+- Region boundaries can evolve (split, merge, redraw)
+- Changes emit `RegionSplit`, `RegionMerge`, `BoundaryChange` events
+- Voronoi graph from Build-World provides base topology
+- Detailed spatial model in **RFC-008** (planned)
+
+### 4.4 Simulation Phases & Tick Rates
+
+**Problem**: Different domains evolve at vastly different timescales:
+- Geology: millions of years per significant change
+- Species: thousands to millions of years
+- Culture: hundreds of years
+- Politics: years to decades
+- Language: decades to centuries
+
+**Solution**: Simulation phases with configurable tick rates:
+
+```csharp
+public enum SimulationPhase
+{
+    Geological,    // 1 tick = ~100,000 years (plate tectonics, erosion)
+    Biological,    // 1 tick = ~10,000 years (speciation, extinction)
+    Cultural,      // 1 tick = ~100 years (cultural drift, settlement)
+    Political,     // 1 tick = ~10 years (states, wars, treaties)
+    Historical     // 1 tick = ~1 year (detailed history mode)
+}
+
+public interface ISimulationScheduler
+{
+    SimulationPhase CurrentPhase { get; }
+    long TicksPerCanonicalUnit { get; }  // Conversion factor
+    
+    void TransitionTo(SimulationPhase phase);
+    void RunPhase(SimulationPhase phase, long ticks);
+}
+```
+
+**Phase Transitions:**
+1. Start in `Geological` phase - form continents, mountains, rivers
+2. Transition to `Biological` - evolve species, fill ecosystems
+3. Transition to `Cultural` - develop cultures, languages, settlements
+4. Transition to `Political` - form states, conduct diplomacy
+5. Optionally enter `Historical` - detailed year-by-year simulation
 
 ---
 
@@ -221,12 +390,15 @@ Layer 1: Abstract Lexemes (Meaning)
 ├── gloss: "river"
 ├── semanticField: "WATER"
 ├── partOfSpeech: "NOUN"
-└── protoForm: "lin" (underlying phonological form)
+├── abstractPhonology: "lin"      # Language-independent underlying form
+├── compoundComponents: null       # Or ["lex_water_001", "lex_flow_001"] for compounds
+└── tickCreated: 0                 # Primordial = tick 0
 
 Layer 2a: Latin-style Orthography
 ├── lexemeId: "lex_river_001"
 ├── scriptId: "latin"
-├── surface: "linvaar"
+├── surface: "linvaar"           # Written form
+├── ipa: "/lin.vaːr/"            # Explicit phonemic realization
 ├── derivationChain: ["Proto-Elvish lin", "Sound shift ∅→v/_V", "Modern suffix -aar"]
 └── tickCreated: 50000
 
@@ -235,10 +407,32 @@ Layer 2b: CJK-style Symbolic Script
 ├── scriptId: "cjk"
 ├── radical: "WATER" (氵)
 ├── phoneticComponent: "LIN"
-├── glyphCode: "U+E001" (Private Use Area)
+├── glyphCode: "U+E001" (Private Use Area, see below)
 ├── strokeCount: 8
 └── simplifiedForm: "U+E101" (after script reform)
 ```
+
+**Stable Glyph Code Generation:**
+To prevent PUA collisions across multi-world or multi-script scenarios:
+
+```csharp
+// Deterministic glyph code based on lexeme + script
+public static string GenerateGlyphCode(string lexemeId, string scriptId, string worldId)
+{
+    var input = $"{worldId}:{scriptId}:{lexemeId}";
+    var hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
+    var offset = BitConverter.ToUInt16(hash, 0) % 6400; // 6400 slots per range
+    
+    // Use PUA Block: U+E000 to U+F8FF (6,400 code points)
+    var codePoint = 0xE000 + offset;
+    return $"U+{codePoint:X4}";
+}
+```
+
+This ensures:
+- Same lexeme + script + world = same glyph code (deterministic)
+- Different worlds don't collide
+- Codes are stable across regeneration
 
 ### 5.2 Evolution Mechanisms
 
@@ -352,6 +546,7 @@ sim-world/
 │   │   ├── SimWorld.Geology/             # Geology domain (IPlate, IRegion)
 │   │   ├── SimWorld.Species/             # Species domain
 │   │   ├── SimWorld.Culture/             # Culture domain
+│   │   ├── SimWorld.Spatial/             # Unified region model (§4.3)
 │   │   └── SimWorld.Graph/               # Voronoi/spatial primitives
 │   │
 │   ├── plugins/                          # Implementations (HAS behavior)
@@ -364,6 +559,7 @@ sim-world/
 │   │   ├── SimWorld.Geology.Evolution/   # Tectonic simulation
 │   │   ├── SimWorld.Species.Evolution/   # Species evolution
 │   │   ├── SimWorld.Culture.Evolution/   # Cultural evolution
+│   │   ├── SimWorld.Spatial.Evolution/   # Region splitting, merging
 │   │   ├── SimWorld.Rules/               # Microsoft.RulesEngine
 │   │   ├── SimWorld.Storage.ArangoDB/    # ArangoDB adapter
 │   │   ├── SimWorld.Storage.File/        # File/snapshot handling
@@ -532,11 +728,18 @@ public class SimulationWorld
 
 ## 10. Open Questions
 
-1. **Granularity**: How often to emit events? Every tick? Every significant change?
-2. **Compression**: Should old events be archived/compressed?
-3. **Forking**: How to handle "what-if" parallel timelines?
-4. **CJK Rendering**: Use Unicode PUA or custom font?
-5. **Real Chain Anchoring**: Worth publishing world hashes to Ethereum/Solana?
+### Resolved in This RFC:
+1. ~~**Granularity**: How often to emit events?~~ → Use `IEventSignificancePolicy` (§3.4)
+2. ~~**CJK Rendering**: Use Unicode PUA or custom font?~~ → PUA with stable hash (§5.1)
+
+### Still Open:
+1. **Compression**: Should old events be archived/compressed? (Consider RFC for event archival)
+2. **Forking**: How to handle "what-if" parallel timelines? (Consider branching world hash)
+3. **Real Chain Anchoring**: Worth publishing world hashes to Ethereum/Solana?
+4. **Population Dynamics**: How to model species/settlement population over time?
+5. **Trait Evolution**: How do cultural traits evolve? (Need `CultureTraitEvolutionEvent`)
+6. **Government Complexity**: Should states have succession rules, legitimacy, bureaucracy?
+7. **Calendar Complexity**: Support for non-linear calendars (Mayan long-count style)?
 
 ---
 
@@ -566,15 +769,33 @@ FOR lex IN lexemes
 
 ## Appendix B: Event Types by Domain
 
+> **Note**: This appendix is the **canonical index** of event types. The RFC-002 JSON Schema `eventType` enum is illustrative and derives from this list. Domain RFCs (005–007) may introduce additional event types that should be added here.
+
 | Domain | Event Types |
 |--------|-------------|
-| **Geology** | PlateUplift, PlateCollision, Erosion, Deposition, Volcanism, SeaLevelChange |
-| **Climate** | IceAge, Warming, MonsoonShift, DesertExpansion |
-| **Species** | Speciation, Mutation, Extinction, Migration, Hybridization |
+| **Geology** | PlateUplift, PlateCollision, Erosion, Deposition, Volcanism, SeaLevelChange, VolcanicEruption, ErosionEpochSummary, TerrainFormed |
+| **Climate** | IceAge, IceAgeStart, IceAgeEnd, Warming, MonsoonShift, DesertExpansion, Desertification, ClimateZoneShift |
+| **Hydrology** | RiverCourseChange, MegaFlood, LakeFormed, RiverDelta |
+| **Species** | Speciation, Mutation, Extinction, Migration, Hybridization, PopulationShift, Bottleneck |
 | **Language** | SoundShift, SemanticDrift, Borrowing, LanguageSplit, ScriptReform |
-| **Culture** | CultureSplit, TraitAdoption, MigrationStart, SettlementFounded |
-| **Political** | StateFormed, WarDeclared, TreatySigned, DynastyChange, Conquest |
-| **World** | EpochStart, EpochEnd, Cataclysm, DivineIntervention |
+| **Culture** | CultureSplit, TraitAdoption, TraitEvolution, MigrationStart, MigrationEnd, SettlementFounded, ValueShift |
+| **Settlement** | PopulationGrowth, PopulationDecline, SettlementDestroyed, SettlementRebuilt |
+| **Political** | StateFormed, WarDeclared, TreatySigned, DynastyChange, Conquest, SuccessionCrisis, GovernmentChange |
+| **Spatial** | RegionSplit, RegionMerge, BoundaryChange, CoastlineShift |
+| **World** | Genesis, EpochStart, EpochEnd, Cataclysm, DivineIntervention, PhaseTransition, FeatureNamed |
+
+---
+
+## Appendix C: Companion RFCs
+
+The following RFCs complete the Sim-World design:
+
+| RFC | Title | Status |
+|-----|-------|--------|
+| **RFC-008** | Spatial Model & Region Topology | ✅ Draft |
+| **RFC-009** | World State Materialization & Snapshots | ✅ Draft |
+| **RFC-010** | Cross-Layer Causality Rules | ✅ Draft |
+| **RFC-011** | Versioning & Migration Strategy | ✅ Draft |
 
 ---
 

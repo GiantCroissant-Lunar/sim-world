@@ -1,0 +1,128 @@
+repos:
+  # === General ===
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-xml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ['--maxkb=10000']
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+
+  # === Docker ===
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint-docker
+        args: [--ignore, DL3008, --ignore, DL3009]  # Ignore pinning versions for dev
+
+  # === YAML ===
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.1.0
+    hooks:
+      - id: prettier
+        types_or: [yaml, markdown, json, toml]
+        args: [--tab-width=2, --prose-wrap=preserve]
+
+  # === Shell/PowerShell ===
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.7.0-2
+    hooks:
+      - id: shfmt
+        types_or: [shell, powershell]
+
+  # === JSON Schema ===
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.28.0
+    hooks:
+      - id: check-jsonschema
+        files: '^project/schemas/.*\.schema\.json$'
+        args: [--check-metaschema]
+
+  # === .NET Specific ===
+  - repo: https://github.com/dotnet/format
+    rev: v7.0.403802
+    hooks:
+      - id: dotnet-format
+        args: [--folder, --include, '^project/']
+        additional_dependencies:
+          - dotnet-format
+
+  - repo: local
+    hooks:
+      # .NET Build Check
+      - id: dotnet-build
+        name: dotnet build
+        entry: dotnet
+        language: system
+        args: [build, --no-restore, --verbosity, quiet]
+        files: '\.(cs|csproj|sln)$'
+        pass_filenames: false
+
+      # .NET Restore
+      - id: dotnet-restore
+        name: dotnet restore
+        entry: dotnet
+        language: system
+        args: [restore]
+        files: '\.(csproj|sln)$'
+        pass_filenames: false
+
+      # Taskfile validation
+      - id: taskfile-validate
+        name: validate Taskfile.yml
+        entry: task
+        language: system
+        args: [--list]
+        files: '^Taskfile\.yml$'
+        pass_filenames: false
+
+      # PowerShell script validation
+      - id: powershell-syntax
+        name: powershell syntax check
+        entry: pwsh
+        language: system
+        args: [-Command, 'try { $null = [System.Management.Automation.PSParser]::Tokenize((Get-Content -Raw $_), [ref]$null); Write-Host "Syntax OK" -ForegroundColor Green } catch { Write-Error "Syntax Error: $_"; exit 1 }']
+        files: '\.ps1$'
+
+      # Docker Compose validation
+      - id: docker-compose-validate
+        name: validate docker-compose.yml
+        entry: docker
+        language: system
+        args: [compose, -f, docker-compose.yml, config, -q]
+        files: '^docker-compose\.yml$'
+        pass_filenames: false
+
+  # === Security ===
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: [--baseline, .secrets.baseline]
+        exclude: '\.env\.example$'
+
+# Configuration
+default_stages: [commit]
+fail_fast: false
+
+# CI configuration
+ci:
+  autofix_commit_msg: |
+    [pre-commit.ci] auto fixes from pre-commit.com hooks
+
+    for more information, see https://pre-commit.ci
+  autofix_prs: true
+  autoupdate_branch: ''
+  autoupdate_commit_msg: '[pre-commit.ci] pre-commit autoupdate'
+  autoupdate_schedule: weekly
+  skip: []
+  submodules: false
