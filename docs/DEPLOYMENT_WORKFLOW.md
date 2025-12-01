@@ -38,11 +38,13 @@ This guide explains the complete workflow for developing on Windows and deployin
 ## Prerequisites
 
 ### On Windows
+
 - Git configured with remote repository
 - Task (go-task) installed: https://taskfile.dev/installation/
 - SSH access to Mac Mini (optional, for remote commands)
 
 ### On Mac Mini
+
 - Git repository cloned
 - Docker and Docker Compose installed
 - Task (go-task) installed
@@ -53,6 +55,7 @@ This guide explains the complete workflow for developing on Windows and deployin
 ### Option 1: Manual Workflow (Basic)
 
 **On Windows:**
+
 ```bash
 # 1. Make changes, test locally
 # 2. Commit and push
@@ -62,6 +65,7 @@ git push
 ```
 
 **On Mac Mini:**
+
 ```bash
 # 3. Pull latest changes
 cd /path/to/sim-world
@@ -74,12 +78,14 @@ task deploy
 ### Option 2: Task Commands (Recommended)
 
 **On Windows:**
+
 ```bash
 # Commit and push with guided prompts
 task git:push
 ```
 
 This will:
+
 - Stage all changes
 - Show status
 - Prompt for commit message
@@ -87,6 +93,7 @@ This will:
 - Remind you to deploy on Mac Mini
 
 **On Mac Mini:**
+
 ```bash
 # Pull and deploy in one command
 task git:pull
@@ -98,25 +105,29 @@ task deploy
 **From Windows, deploy directly to Mac Mini via SSH:**
 
 First, update `Taskfile.yml` with your Mac Mini path:
+
 ```yaml
 vars:
   MAC_MINI_HOST: juis-mac-mini
-  REPO_PATH: /Users/yourname/sim-world  # <-- UPDATE THIS
+  REPO_PATH: /Users/yourname/sim-world # <-- UPDATE THIS
 ```
 
 Then:
+
 ```bash
 # Deploy remotely (from Windows)
 task remote:deploy
 ```
 
 This will:
+
 1. SSH to Mac Mini
 2. Pull latest changes
 3. Deploy services
 4. Return status
 
 Other remote commands:
+
 ```bash
 # Check service status
 task remote:status
@@ -177,6 +188,7 @@ task remote:restart
 ### One-Time Setup on Mac Mini
 
 1. **Clone repository:**
+
    ```bash
    cd ~  # or wherever you want
    git clone https://github.com/your-org/sim-world.git
@@ -184,6 +196,7 @@ task remote:restart
    ```
 
 2. **Configure environment:**
+
    ```bash
    cp .env.example .env
    nano .env  # or vim, etc.
@@ -191,12 +204,15 @@ task remote:restart
    ```
 
 3. **Verify setup:**
+
    ```bash
    task setup:env
    ```
+
    Should show: ✅ .env file found, ✅ OPENAI_API_KEY appears to be set
 
 4. **First deployment:**
+
    ```bash
    task deploy
    ```
@@ -213,16 +229,19 @@ task remote:restart
 **On Windows, set up SSH key authentication:**
 
 1. Generate SSH key (if you don't have one):
+
    ```bash
    ssh-keygen -t ed25519 -C "your_email@example.com"
    ```
 
 2. Copy key to Mac Mini:
+
    ```bash
    ssh-copy-id your-username@juis-mac-mini
    ```
 
 3. Test SSH:
+
    ```bash
    ssh juis-mac-mini "echo 'SSH works!'"
    ```
@@ -234,6 +253,7 @@ task remote:restart
 ### Scenario: Adding a New Feature
 
 **Day 1: Setup**
+
 ```bash
 # On Windows
 git checkout -b feature/new-language-generator
@@ -243,6 +263,7 @@ task git:push
 ```
 
 **Day 2: Continue Development**
+
 ```bash
 # On Windows
 # ... more code changes ...
@@ -254,6 +275,7 @@ task deploy
 ```
 
 **Day 3: Testing**
+
 ```bash
 # On Windows - test against Mac Mini services
 dotnet run --project project/hosts/SimWorld.Api
@@ -335,6 +357,7 @@ public class PostgresTileCache : IPersistentCache<byte[]>
 ```
 
 Then use with BruTile:
+
 ```csharp
 var tileSource = new YourCustomTileSource(...);
 var cache = new PostgresTileCache("Host=juis-mac-mini;...");
@@ -346,6 +369,7 @@ var cachedSource = new TileSource(tileSource, cache);
 ### Check Service Health
 
 **From Windows:**
+
 ```powershell
 # Quick health check
 curl http://juis-mac-mini:8529/_api/version
@@ -356,11 +380,13 @@ task remote:status
 ```
 
 **From Mac Mini:**
+
 ```bash
 task setup:docker:status
 ```
 
 Expected output:
+
 ```
 NAME                  IMAGE                         STATUS
 simworld-arangodb     arangodb:latest              Up (healthy)
@@ -371,11 +397,13 @@ simworld-letta        lettaai/letta:latest         Up
 ### View Logs
 
 **From Windows:**
+
 ```bash
 task remote:logs
 ```
 
 **From Mac Mini:**
+
 ```bash
 # All services
 task setup:docker:logs
@@ -458,6 +486,7 @@ docker exec simworld-arangodb arangorestore --server.password simworld_dev --inp
 ### Development vs Production
 
 **Current setup is for DEVELOPMENT only:**
+
 - ❌ Weak passwords (`simworld_dev`, `letta_dev`)
 - ❌ Root access enabled
 - ❌ No TLS/SSL
@@ -465,6 +494,7 @@ docker exec simworld-arangodb arangorestore --server.password simworld_dev --inp
 - ❌ Ports exposed to Tailscale network
 
 **For production, you would need:**
+
 - ✅ Strong, unique passwords
 - ✅ TLS certificates
 - ✅ Authentication on all services

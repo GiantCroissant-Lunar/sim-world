@@ -1,8 +1,11 @@
 # RFC-008: Spatial Model & Region Topology
 
 ## Status: Draft
+
 ## Author: (Planning Document)
+
 ## Created: 2024-12-01
+
 ## Depends On: RFC-001, RFC-002, RFC-005
 
 ---
@@ -27,11 +30,11 @@ The core insight from Build-World RFC-018 is that **all spatial structures can b
 
 From Build-World RFC-018, all spatial structures are **cell graphs**:
 
-| Structure | Cell Type | Connectivity | Regularity |
-|-----------|-----------|--------------|------------|
-| Square Grid | Square | D4 (4) or D8 (8) | Regular |
-| Hex Grid | Hexagon | D6 (6) | Regular |
-| Voronoi Mesh | Polygon | Variable (avg ~6) | Irregular |
+| Structure    | Cell Type | Connectivity      | Regularity |
+| ------------ | --------- | ----------------- | ---------- |
+| Square Grid  | Square    | D4 (4) or D8 (8)  | Regular    |
+| Hex Grid     | Hexagon   | D6 (6)            | Regular    |
+| Voronoi Mesh | Polygon   | Variable (avg ~6) | Irregular  |
 
 Sim-World treats **Voronoi as the canonical topology**, with grid overlays for tactical scales.
 
@@ -52,9 +55,9 @@ public readonly record struct RegionId(string Value)
         var path = string.Join(".", hierarchyPath);
         return new RegionId($"region_{worldId}_{path}");
     }
-    
+
     public int Level => Value.Split('.').Length - 1;
-    public RegionId? Parent => Level == 0 ? null : 
+    public RegionId? Parent => Level == 0 ? null :
         new RegionId(Value[..Value.LastIndexOf('.')]);
 }
 ```
@@ -74,7 +77,7 @@ Level 1: Realms / Macro Regions
 ├── Stores: RealmType, DominantBiome, PrimaryCulture
 └── Scale: regional (100s km)
 
-Level 2: Provinces / Districts  
+Level 2: Provinces / Districts
 ├── 3-10 child cells per parent
 ├── Formed as cultures develop
 ├── Stores: ProvinceType, LocalEconomy, Settlement density
@@ -101,26 +104,26 @@ public record Region
 {
     public required RegionId Id { get; init; }
     public required string WorldId { get; init; }
-    
+
     // Topology
     public required int Level { get; init; }                 // 0, 1, 2, ...
     public required RegionId? ParentId { get; init; }        // null for L0
     public required List<RegionId> ChildIds { get; init; }   // empty if not subdivided
     public required List<RegionId> NeighborIds { get; init; }
-    
+
     // Geometry
     public required Point2 Site { get; init; }               // Generator/centroid
     public required List<Point2> Vertices { get; init; }     // Polygon boundary
     public required double Area { get; init; }               // km²
-    
+
     // Voronoi Mapping (for L0-L2)
     public List<int>? VoronoiCellIds { get; init; }         // Underlying Voronoi cells
-    
+
     // Lifecycle
     public required CanonicalTick FormedTick { get; init; }
     public CanonicalTick? DissolvedTick { get; init; }       // null if still exists
     public required RegionStatus Status { get; init; }
-    
+
     // Classification
     public required RegionType Type { get; init; }
 }
@@ -153,14 +156,14 @@ public record RegionBoundary
     public required string Id { get; init; }              // Edge document ID
     public required RegionId FromRegionId { get; init; }
     public required RegionId ToRegionId { get; init; }
-    
+
     // Geometry
     public required List<Point2> EdgeVertices { get; init; }  // Polyline
     public required double Length { get; init; }               // km
-    
+
     // Classification
     public required BoundaryType Type { get; init; }
-    
+
     // Lifecycle
     public required CanonicalTick FormedTick { get; init; }
     public CanonicalTick? DissolvedTick { get; init; }
@@ -230,8 +233,8 @@ public interface IRegionSplitter
     /// Children never cross parent boundaries.
     /// </summary>
     SplitResult Split(
-        Region parent, 
-        int childCount, 
+        Region parent,
+        int childCount,
         SplitStrategy strategy,
         Random rng);
 }
@@ -376,13 +379,13 @@ Level 0-2 regions are built on Voronoi tessellation:
 public record RegionVoronoiMapping
 {
     public required RegionId RegionId { get; init; }
-    
+
     /// <summary>
     /// The Voronoi cell IDs that compose this region.
     /// When a region splits, cells are reassigned.
     /// </summary>
     public required List<int> VoronoiCellIds { get; init; }
-    
+
     /// <summary>
     /// Version tick - when this mapping was last updated.
     /// </summary>
@@ -411,13 +414,13 @@ public record SubdivisionParams
 {
     /// <summary>Minimum area for a child region (prevents tiny slivers)</summary>
     public double MinChildArea { get; init; } = 100.0;
-    
+
     /// <summary>Site placement strategy</summary>
     public SitePlacementStrategy SitePlacement { get; init; } = SitePlacementStrategy.PoissonDisk;
-    
+
     /// <summary>Whether to use Lloyd relaxation for more even cells</summary>
     public bool UseLloydRelaxation { get; init; } = true;
-    
+
     /// <summary>Number of Lloyd iterations</summary>
     public int LloydIterations { get; init; } = 3;
 }
@@ -470,12 +473,12 @@ FOR evt IN events
 
 All region mutations emit events to the hash chain:
 
-| Event Type | Trigger | Payload |
-|------------|---------|---------|
-| `RegionFormed` | Genesis, Subdivision | parentId, geometry, type |
-| `RegionSplit` | Rifting, Schism | parentId, childIds, cause |
-| `RegionMerge` | Unification, Flooding | sourceIds, resultId, cause |
-| `BoundaryChange` | Erosion, Sea level | oldBoundary, newBoundary |
+| Event Type        | Trigger                | Payload                    |
+| ----------------- | ---------------------- | -------------------------- |
+| `RegionFormed`    | Genesis, Subdivision   | parentId, geometry, type   |
+| `RegionSplit`     | Rifting, Schism        | parentId, childIds, cause  |
+| `RegionMerge`     | Unification, Flooding  | sourceIds, resultId, cause |
+| `BoundaryChange`  | Erosion, Sea level     | oldBoundary, newBoundary   |
 | `RegionDissolved` | Submersion, Annexation | regionId, cause, successor |
 
 ---
@@ -488,7 +491,10 @@ All region mutations emit events to the hash chain:
 // ArangoDB index definitions
 db.regions.ensureIndex({ type: "persistent", fields: ["worldId", "level"] });
 db.regions.ensureIndex({ type: "persistent", fields: ["parentId"] });
-db.regions.ensureIndex({ type: "persistent", fields: ["status", "formedTick"] });
+db.regions.ensureIndex({
+  type: "persistent",
+  fields: ["status", "formedTick"],
+});
 db.regions.ensureIndex({ type: "geo", fields: ["site"], geoJson: false });
 ```
 
@@ -517,12 +523,11 @@ This forms the spatial foundation for all other domain layers (Geology, Climate,
 
 ## Appendix A: Related RFCs
 
-| RFC | Relationship |
-|-----|-------------|
-| RFC-001 | Architecture foundation, unified RegionId concept |
-| RFC-002 | Event sourcing for region mutations |
-| RFC-005 | Geology/climate layer uses regions |
-| RFC-006 | Culture/political layer uses regions |
-| RFC-009 | Snapshots include region state |
-| Build-World RFC-018 | Hierarchical Voronoi source design |
-
+| RFC                 | Relationship                                      |
+| ------------------- | ------------------------------------------------- |
+| RFC-001             | Architecture foundation, unified RegionId concept |
+| RFC-002             | Event sourcing for region mutations               |
+| RFC-005             | Geology/climate layer uses regions                |
+| RFC-006             | Culture/political layer uses regions              |
+| RFC-009             | Snapshots include region state                    |
+| Build-World RFC-018 | Hierarchical Voronoi source design                |

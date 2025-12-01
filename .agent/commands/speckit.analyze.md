@@ -9,12 +9,14 @@ Analyze the specification artifacts for consistency, completeness, and alignment
 ## Analysis Dimensions
 
 ### 1. Vertical Consistency (Spec → Plan → Tasks → Code)
+
 - Do the tasks implement everything in the plan?
 - Does the plan cover all requirements in the spec?
 - Does the code match the task descriptions?
 - Are acceptance criteria testable?
 
 ### 2. Horizontal Consistency (Cross-Cutting Concerns)
+
 - Event sourcing coverage
 - Hash-chain integrity
 - Traceability requirements
@@ -22,12 +24,14 @@ Analyze the specification artifacts for consistency, completeness, and alignment
 - Schema alignment
 
 ### 3. Constitution Alignment
+
 - Does this follow project principles?
 - Are there any anti-patterns?
 - Is the architecture ECS-compliant?
 - Are contracts/plugins properly separated?
 
 ### 4. Completeness
+
 - Are all edge cases covered?
 - Is error handling specified?
 - Are migrations planned?
@@ -36,6 +40,7 @@ Analyze the specification artifacts for consistency, completeness, and alignment
 ## Sim-World Specific Checks
 
 ### Event Sourcing Analysis:
+
 - [ ] All state mutations emit events
 - [ ] Event payloads have JSON schemas
 - [ ] Significance policy is defined
@@ -43,24 +48,28 @@ Analyze the specification artifacts for consistency, completeness, and alignment
 - [ ] Causal relationships are clear
 
 ### Graph Model Analysis:
+
 - [ ] All entities have ArangoDB collections
 - [ ] Edge relationships are defined
 - [ ] Graph traversals are documented
 - [ ] Indexes are planned
 
 ### ECS Architecture Analysis:
+
 - [ ] Components are data-only
 - [ ] Systems don't access database directly
 - [ ] Query patterns are efficient
 - [ ] No circular dependencies
 
 ### Traceability Analysis:
+
 - [ ] Every element has creation event
 - [ ] Ancestry chains are complete
 - [ ] Etymology is traceable
 - [ ] History is replayable
 
 ### Domain Layer Analysis:
+
 - [ ] Correct layer for event type
 - [ ] Respects canonical layer order
 - [ ] No upward causality
@@ -82,6 +91,7 @@ Create `.specify/specs/[feature-name]/analysis.md`:
 # Analysis Report
 
 ## Summary
+
 - **Spec-Plan Alignment**: ✅/⚠️/❌
 - **Plan-Tasks Alignment**: ✅/⚠️/❌
 - **Constitution Compliance**: ✅/⚠️/❌
@@ -90,29 +100,35 @@ Create `.specify/specs/[feature-name]/analysis.md`:
 ## Issues Found
 
 ### Critical Issues (Must Fix)
+
 1. [Issue description]
    - **Impact**: High
    - **Recommendation**: [Fix]
 
 ### Warnings (Should Fix)
+
 1. [Issue description]
    - **Impact**: Medium
    - **Recommendation**: [Fix]
 
 ### Suggestions (Nice to Have)
+
 1. [Issue description]
    - **Impact**: Low
    - **Recommendation**: [Improvement]
 
 ## Gaps Identified
+
 - Missing event definition for X
 - No error handling for Y
 - Unclear graph relationship Z
 
 ## Constitution Violations
+
 - [None found] OR [List violations]
 
 ## Recommendations
+
 1. [Action item]
 2. [Action item]
 ```

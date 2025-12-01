@@ -9,6 +9,7 @@ This document outlines the phased migration from Build-World to Sim-World, intro
 ## Phase 0: Foundation Setup (Week 1)
 
 ### Goals
+
 - Set up sim-world project structure
 - Configure ArangoDB development environment
 - Create core event sourcing infrastructure
@@ -16,6 +17,7 @@ This document outlines the phased migration from Build-World to Sim-World, intro
 ### Tasks
 
 #### 0.1 Project Scaffolding
+
 ```bash
 # Create solution and projects
 cd sim-world/project
@@ -51,6 +53,7 @@ dotnet sln add tests/**/*.csproj
 ```
 
 #### 0.2 ArangoDB Setup
+
 ```bash
 # Docker Compose for local development
 # Create docker-compose.yml in project root
@@ -58,7 +61,7 @@ dotnet sln add tests/**/*.csproj
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
+version: "3.8"
 services:
   arangodb:
     image: arangodb:latest
@@ -77,6 +80,7 @@ volumes:
 ```
 
 #### 0.3 Core Packages
+
 ```xml
 <!-- SimWorld.Events.csproj -->
 <ItemGroup>
@@ -96,6 +100,7 @@ volumes:
 ```
 
 #### 0.4 Deliverables
+
 - [ ] Solution compiles
 - [ ] ArangoDB runs via Docker
 - [ ] Basic `WorldEvent` record defined
@@ -107,6 +112,7 @@ volumes:
 ## Phase 1: Event Sourcing Core (Week 2)
 
 ### Goals
+
 - Implement hash-chain event store
 - Create ArangoDB adapter
 - Build verification utilities
@@ -114,6 +120,7 @@ volumes:
 ### Tasks
 
 #### 1.1 WorldEvent Implementation
+
 ```csharp
 // SimWorld.Events/WorldEvent.cs
 public sealed record WorldEvent { ... }
@@ -126,12 +133,14 @@ public static class ChainVerifier { ... }
 ```
 
 #### 1.2 ArangoDB Event Store
+
 ```csharp
 // SimWorld.ArangoDB/ArangoEventStore.cs
 public class ArangoEventStore : IEventStore { ... }
 ```
 
 #### 1.3 Database Schema Setup
+
 ```aql
 // Create collections
 db._create("worlds");
@@ -146,6 +155,7 @@ db.events.ensureIndex({ type: "persistent", fields: ["eventType"] });
 ```
 
 #### 1.4 Deliverables
+
 - [ ] Events can be appended
 - [ ] Hash chain is computed correctly
 - [ ] Chain verification works
@@ -157,22 +167,24 @@ db.events.ensureIndex({ type: "persistent", fields: ["eventType"] });
 ## Phase 2: Port Voronoi & Geology (Weeks 3-4)
 
 ### Goals
+
 - Port VoronoiGraph from Build-World
 - Create GeologyLayer with event emission
 - Integrate GPU pipelines
 
 ### What to Port (from Build-World)
 
-| Source | Target | Changes |
-|--------|--------|---------|
-| `Core/Graph/VoronoiGraph.cs` | `SimWorld.Domain/Graph/` | Minor refactoring |
+| Source                                    | Target                                    | Changes                |
+| ----------------------------------------- | ----------------------------------------- | ---------------------- |
+| `Core/Graph/VoronoiGraph.cs`              | `SimWorld.Domain/Graph/`                  | Minor refactoring      |
 | `Core/Domain/Tectonics/TectonicsWorld.cs` | `SimWorld.Domain/Geology/GeologyLayer.cs` | Split responsibilities |
-| `WebGPU/Pipelines/*.cs` | `SimWorld.WebGPU/` | Keep as-is |
-| `Core/Domain/Climate/` | `SimWorld.Domain/Climate/` | Add events |
+| `WebGPU/Pipelines/*.cs`                   | `SimWorld.WebGPU/`                        | Keep as-is             |
+| `Core/Domain/Climate/`                    | `SimWorld.Domain/Climate/`                | Add events             |
 
 ### Tasks
 
 #### 2.1 VoronoiGraph Port
+
 ```csharp
 // Copy and adapt from Build-World
 // SimWorld.Domain/Graph/VoronoiGraph.cs
@@ -181,6 +193,7 @@ db.events.ensureIndex({ type: "persistent", fields: ["eventType"] });
 ```
 
 #### 2.2 GeologyLayer (New)
+
 ```csharp
 // SimWorld.Domain/Geology/GeologyLayer.cs
 public class GeologyLayer
@@ -190,14 +203,14 @@ public class GeologyLayer
     public required List<TectonicPlate> Plates { get; init; }
     public required float[] HeightMap { get; init; }
     public required float[] AgeMap { get; init; }
-    
+
     // Events
     private readonly IEventStore _events;
-    
+
     public async Task ApplyUpliftAsync(int plateId, float amount, long tick)
     {
         // Apply uplift...
-        
+
         // Emit event
         await _events.AppendAsync(
             WorldId, "PlateUplift", "Geology", "Plate", plateId.ToString(),
@@ -208,6 +221,7 @@ public class GeologyLayer
 ```
 
 #### 2.3 GPU Pipeline Integration
+
 ```csharp
 // Copy WebGPU folder from Build-World
 // Keep pipelines mostly unchanged
@@ -215,6 +229,7 @@ public class GeologyLayer
 ```
 
 #### 2.4 Deliverables
+
 - [ ] VoronoiGraph generates correctly
 - [ ] Plates assigned to cells
 - [ ] HeightMap computed via GPU
@@ -226,6 +241,7 @@ public class GeologyLayer
 ## Phase 3: Climate & Hydrology (Week 5)
 
 ### Goals
+
 - Port climate simulation
 - Add ClimateLayer with events
 - Create HydrologyLayer
@@ -233,6 +249,7 @@ public class GeologyLayer
 ### Tasks
 
 #### 3.1 ClimateLayer
+
 ```csharp
 // SimWorld.Domain/Climate/ClimateLayer.cs
 public class ClimateLayer
@@ -245,6 +262,7 @@ public class ClimateLayer
 ```
 
 #### 3.2 HydrologyLayer
+
 ```csharp
 // SimWorld.Domain/Hydrology/HydrologyLayer.cs
 public class HydrologyLayer
@@ -257,6 +275,7 @@ public class HydrologyLayer
 ```
 
 #### 3.3 Deliverables
+
 - [ ] Temperature/precipitation computed
 - [ ] Rivers extracted
 - [ ] Biomes classified
@@ -267,6 +286,7 @@ public class HydrologyLayer
 ## Phase 4: Language System (Weeks 6-7)
 
 ### Goals
+
 - Implement three-layer language model
 - Create sound change engine
 - Build CJK script generator
@@ -274,6 +294,7 @@ public class HydrologyLayer
 ### Tasks
 
 #### 4.1 Core Models
+
 ```csharp
 // SimWorld.Domain/Language/Language.cs
 // SimWorld.Domain/Language/Lexeme.cs
@@ -282,18 +303,21 @@ public class HydrologyLayer
 ```
 
 #### 4.2 Sound Change Engine
+
 ```csharp
 // SimWorld.Evolution/Language/SoundChangeEngine.cs
 public class SoundChangeEngine : ISoundChangeEngine { ... }
 ```
 
 #### 4.3 CJK Script Generator
+
 ```csharp
 // SimWorld.Evolution/Language/CjkScriptGenerator.cs
 public class CjkScriptGenerator : ICjkScriptGenerator { ... }
 ```
 
 #### 4.4 Rule Engine Policies
+
 ```json
 // SimWorld.Rules/Policies/language-evolution.json
 {
@@ -303,6 +327,7 @@ public class CjkScriptGenerator : ICjkScriptGenerator { ... }
 ```
 
 #### 4.5 Deliverables
+
 - [ ] Languages can be created
 - [ ] Lexemes have Latin + CJK forms
 - [ ] Sound changes apply correctly
@@ -314,6 +339,7 @@ public class CjkScriptGenerator : ICjkScriptGenerator { ... }
 ## Phase 5: Species & Culture (Weeks 8-9)
 
 ### Goals
+
 - Create species evolution system
 - Port cultural models with events
 - Implement political dynamics
@@ -321,6 +347,7 @@ public class CjkScriptGenerator : ICjkScriptGenerator { ... }
 ### Tasks
 
 #### 5.1 Species System
+
 ```csharp
 // SimWorld.Domain/Species/Species.cs
 // SimWorld.Domain/Species/Genome.cs
@@ -328,6 +355,7 @@ public class CjkScriptGenerator : ICjkScriptGenerator { ... }
 ```
 
 #### 5.2 Cultural Models
+
 ```csharp
 // Port and adapt from Build-World
 // SimWorld.Domain/Culture/Culture.cs
@@ -336,6 +364,7 @@ public class CjkScriptGenerator : ICjkScriptGenerator { ... }
 ```
 
 #### 5.3 Deliverables
+
 - [ ] Species can speciate
 - [ ] Mutations tracked
 - [ ] Cultures evolve
@@ -347,6 +376,7 @@ public class CjkScriptGenerator : ICjkScriptGenerator { ... }
 ## Phase 6: API & Integration (Week 10)
 
 ### Goals
+
 - Create REST API
 - Build MCP server
 - Create visualization tools
@@ -354,6 +384,7 @@ public class CjkScriptGenerator : ICjkScriptGenerator { ... }
 ### Tasks
 
 #### 6.1 OpenAPI Specification
+
 ```yaml
 # SimWorld.Api/openapi.yaml
 openapi: 3.0.0
@@ -373,12 +404,14 @@ paths:
 ```
 
 #### 6.2 MCP Server
+
 ```csharp
 // For AI agent integration
 // SimWorld.Mcp/McpServer.cs
 ```
 
 #### 6.3 Deliverables
+
 - [ ] REST API functional
 - [ ] OpenAPI spec published
 - [ ] MCP server operational
@@ -389,35 +422,39 @@ paths:
 ## Data Migration Strategy
 
 ### Option A: Fresh Start (Recommended)
+
 - Don't migrate existing Build-World data
 - Use Build-World as reference for algorithms
 - Generate new worlds with full event history
 
 ### Option B: Partial Migration
+
 - Export Build-World world to JSON
 - Create "ImportedWorld" genesis event
 - No historical events (snapshot only)
 
 ### Recommendation
+
 **Use Option A** - The value of Sim-World is the event history. Importing existing worlds without history defeats the purpose.
 
 ---
 
 ## Risk Mitigation
 
-| Risk | Mitigation |
-|------|------------|
-| ArangoDB learning curve | Start with simple queries, add complexity |
-| Performance with millions of events | Implement snapshots early |
-| CJK rendering complexity | Use Unicode PUA, defer font generation |
-| Rule engine complexity | Start with simple rules, iterate |
-| GPU pipeline integration | Keep Build-World pipelines unchanged initially |
+| Risk                                | Mitigation                                     |
+| ----------------------------------- | ---------------------------------------------- |
+| ArangoDB learning curve             | Start with simple queries, add complexity      |
+| Performance with millions of events | Implement snapshots early                      |
+| CJK rendering complexity            | Use Unicode PUA, defer font generation         |
+| Rule engine complexity              | Start with simple rules, iterate               |
+| GPU pipeline integration            | Keep Build-World pipelines unchanged initially |
 
 ---
 
 ## Success Metrics
 
 ### Phase Completion Criteria
+
 - [ ] All unit tests pass
 - [ ] Integration tests pass
 - [ ] Can generate a world with 1M+ events
@@ -428,27 +465,28 @@ paths:
 - [ ] Both Latin and CJK scripts generate
 
 ### Performance Targets
-| Metric | Target |
-|--------|--------|
-| Event append | < 5ms |
-| Chain verification (10K events) | < 1s |
-| Etymology query (20 hops) | < 100ms |
-| Full world generation | < 5 min |
-| Snapshot restore | < 10s |
+
+| Metric                          | Target  |
+| ------------------------------- | ------- |
+| Event append                    | < 5ms   |
+| Chain verification (10K events) | < 1s    |
+| Etymology query (20 hops)       | < 100ms |
+| Full world generation           | < 5 min |
+| Snapshot restore                | < 10s   |
 
 ---
 
 ## Timeline Summary
 
-| Week | Phase | Focus |
-|------|-------|-------|
-| 1 | 0 | Foundation Setup |
-| 2 | 1 | Event Sourcing Core |
-| 3-4 | 2 | Voronoi & Geology |
-| 5 | 3 | Climate & Hydrology |
-| 6-7 | 4 | Language System |
-| 8-9 | 5 | Species & Culture |
-| 10 | 6 | API & Integration |
+| Week | Phase | Focus               |
+| ---- | ----- | ------------------- |
+| 1    | 0     | Foundation Setup    |
+| 2    | 1     | Event Sourcing Core |
+| 3-4  | 2     | Voronoi & Geology   |
+| 5    | 3     | Climate & Hydrology |
+| 6-7  | 4     | Language System     |
+| 8-9  | 5     | Species & Culture   |
+| 10   | 6     | API & Integration   |
 
 **Total: ~10 weeks for core functionality**
 

@@ -134,13 +134,13 @@ Sim-world is a ground-up refactoring of build-world:
 
 Key differences:
 
-| Aspect | Build-World | Sim-World |
-|--------|-------------|-----------|
-| Storage | JSON files | ArangoDB (graph DB) |
-| Generation | One-shot | Event-sourced, time-stepped |
-| Traceability | None | Full hash-chained history |
-| Languages | Basic | Multi-script with etymology |
-| Evolution | Static | Dynamic over simulation time |
+| Aspect       | Build-World | Sim-World                    |
+| ------------ | ----------- | ---------------------------- |
+| Storage      | JSON files  | ArangoDB (graph DB)          |
+| Generation   | One-shot    | Event-sourced, time-stepped  |
+| Traceability | None        | Full hash-chained history    |
+| Languages    | Basic       | Multi-script with etymology  |
+| Evolution    | Static      | Dynamic over simulation time |
 
 See [RFC-001](../docs/rfcs/001-sim-world-architecture.md) for full architectural comparison.
 

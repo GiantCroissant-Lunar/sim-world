@@ -37,7 +37,7 @@ workflow_format:
     3. Next step
 
 invocation:
-  workflows: '@workflow-name or via slash commands'
+  workflows: "@workflow-name or via slash commands"
   commands: Execute via MCP tools
 
 features:

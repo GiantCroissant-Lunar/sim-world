@@ -7,6 +7,7 @@
 Transform procedural world generation from "magic happens, world appears" to **"every element has verifiable, replayable history"**.
 
 Every species, language, culture, terrain feature, and historical event is:
+
 - **Traceable** - Full ancestry/etymology chain
 - **Verifiable** - Hash-chained event log
 - **Replayable** - Regenerate from seed + genesis hash
@@ -15,22 +16,26 @@ Every species, language, culture, terrain feature, and historical event is:
 ## Core Philosophical Concepts
 
 ### 1. Canonical Time
+
 **Time exists before calendars.** The simulation runs on **ticks** - an absolute, monotonic counter independent of any culture's calendar system.
 
 - Tick 0 = World Genesis
 - Ticks 1-1M = Geological formation (no life)
-- Ticks 1M-10M = Species evolution (no sentience)  
+- Ticks 1M-10M = Species evolution (no sentience)
 - Ticks 10M+ = Cultures emerge, invent calendars
 
 Calendars are **cultural projections** of canonical time. At tick 15,000,000:
+
 - Canonical: `Tick 15,000,000`
 - Elvish: `"Year 1500 of the Second Age"`
 - Dwarven: `"Year of the Iron Crown, 847"`
 
 ### 2. Primordial Language
+
 **The world has a language before any culture exists.** Every terrain feature, species, and concept has a "true name" in the Primordial tongue from tick 0.
 
 Cultural languages are "corrupted echoes" - they derive from Primordial through:
+
 - Imperfect initial hearing
 - Sound changes over time
 - Semantic drift
@@ -38,18 +43,20 @@ Cultural languages are "corrupted echoes" - they derive from Primordial through:
 ```
 PRIMORDIAL: "lîn" (flowing water)
     ├── Proto-Elvish: "lina"
-    │   └── Modern Elvish: "linvaar"  
+    │   └── Modern Elvish: "linvaar"
     └── Proto-Dwarven: "luhn"
         └── Mountain Dwarven: "lun"
 ```
 
 This enables:
+
 - Consistent naming before cultures exist
 - Complete etymology tracing to root
 - "True name" magic/lore systems
 - Translation anchors across languages
 
 ### 3. Hash-Chain Traceability
+
 Every world change is an **immutable, hash-chained event** (blockchain-style without gas fees):
 
 ```
@@ -59,6 +66,7 @@ Genesis → PlateUplift → Erosion → Speciation → SoundShift → ...
 ```
 
 No actual blockchain infrastructure - just the hash chain concept for:
+
 - Immutability verification
 - Tamper detection
 - Ordered replay
@@ -66,20 +74,21 @@ No actual blockchain infrastructure - just the hash chain concept for:
 
 ## Key Differences from Build-World
 
-| Build-World | Sim-World |
-|-------------|-----------|
-| One-shot generation | Tick-driven evolution |
-| Static world state | Event-sourced history |
-| LiteDB storage | ArangoDB (graph + document) |
-| Single Latin script | Multi-script (Latin + CJK-style) |
-| Ad-hoc history | Hash-chained event log |
-| Calendar-centric time | Canonical ticks + calendar projections |
-| No primordial language | True names from tick 0 |
-| God objects | Domain-driven design |
+| Build-World            | Sim-World                              |
+| ---------------------- | -------------------------------------- |
+| One-shot generation    | Tick-driven evolution                  |
+| Static world state     | Event-sourced history                  |
+| LiteDB storage         | ArangoDB (graph + document)            |
+| Single Latin script    | Multi-script (Latin + CJK-style)       |
+| Ad-hoc history         | Hash-chained event log                 |
+| Calendar-centric time  | Canonical ticks + calendar projections |
+| No primordial language | True names from tick 0                 |
+| God objects            | Domain-driven design                   |
 
 ## Multi-Script Languages
 
 Same language can be rendered in multiple scripts:
+
 - **Latin**: `linvaar` (alphabetic)
 - **CJK-style**: `氵林` (radical + phonetic)
 
@@ -88,6 +97,7 @@ Both trace back to the same Primordial root with full etymology.
 ## Graph-Native Storage
 
 ArangoDB enables queries like:
+
 ```aql
 // Get species ancestry tree (10 generations)
 FOR v IN 1..10 OUTBOUND "species/slime_001" evolves_from
@@ -100,15 +110,15 @@ FOR v, e IN 1..20 OUTBOUND "lexemes/linvaar" derived_from
 
 ## Technology Stack
 
-| Component | Technology |
-|-----------|------------|
+| Component     | Technology                                  |
+| ------------- | ------------------------------------------- |
 | ECS Framework | Arch ECS (high-performance, cache-friendly) |
-| Database | ArangoDB Community Edition (Apache 2.0) |
-| C# SDK | ArangoDB.Client or OpenAPI-generated |
-| Rule Engine | Microsoft.RulesEngine |
-| API Schema | Microsoft.OpenAPI.NET |
-| GPU Compute | Silk.NET + WebGPU (from Build-World) |
-| Hashing | SHA256 (local hash-chain, no blockchain) |
+| Database      | ArangoDB Community Edition (Apache 2.0)     |
+| C# SDK        | ArangoDB.Client or OpenAPI-generated        |
+| Rule Engine   | Microsoft.RulesEngine                       |
+| API Schema    | Microsoft.OpenAPI.NET                       |
+| GPU Compute   | Silk.NET + WebGPU (from Build-World)        |
+| Hashing       | SHA256 (local hash-chain, no blockchain)    |
 
 ## Infrastructure
 
@@ -175,16 +185,17 @@ sim-world/
 
 ## RFCs
 
-| RFC | Title | Status |
-|-----|-------|--------|
-| [001](docs/rfcs/001-sim-world-architecture.md) | Sim-World Architecture | Draft |
-| [002](docs/rfcs/002-event-sourcing-hash-chain.md) | Event Sourcing & Hash Chain | Draft |
-| [003](docs/rfcs/003-multi-script-language-evolution.md) | Multi-Script Language Evolution | Draft |
-| [004](docs/rfcs/004-canonical-time-primordial-language.md) | Canonical Time & Primordial Language | Draft |
+| RFC                                                        | Title                                | Status |
+| ---------------------------------------------------------- | ------------------------------------ | ------ |
+| [001](docs/rfcs/001-sim-world-architecture.md)             | Sim-World Architecture               | Draft  |
+| [002](docs/rfcs/002-event-sourcing-hash-chain.md)          | Event Sourcing & Hash Chain          | Draft  |
+| [003](docs/rfcs/003-multi-script-language-evolution.md)    | Multi-Script Language Evolution      | Draft  |
+| [004](docs/rfcs/004-canonical-time-primordial-language.md) | Canonical Time & Primordial Language | Draft  |
 
 ## Migration from Build-World
 
 ### What Carries Over
+
 - Voronoi graph generation
 - GPU compute pipelines (WebGPU)
 - Climate simulation algorithms
@@ -192,6 +203,7 @@ sim-world/
 - Basic cultural models
 
 ### What's New
+
 - Event sourcing layer
 - ArangoDB integration
 - Hash-chain verification
@@ -201,6 +213,7 @@ sim-world/
 - Graph-based queries
 
 ### What's Refactored
+
 - `TectonicsWorld` → `GeologyLayer` + `ClimateLayer` + `HydrologyLayer`
 - `VoronoiTectonicsService` → Phase-based pipeline orchestrator
 - Static history → Event-sourced `WorldHistoryProfile`
@@ -211,6 +224,7 @@ sim-world/
 ### Prerequisites
 
 **On Windows (development machine):**
+
 - .NET 9 SDK
 - Python 3.8+ (for pre-commit hooks)
 - Node.js (for some pre-commit hooks)
@@ -219,6 +233,7 @@ sim-world/
 - Git
 
 **On Mac Mini (infrastructure host):**
+
 - Docker Desktop or Docker Engine + Compose
 - Tailscale
 - OpenAI API key (for cost-effective embeddings)
@@ -239,6 +254,7 @@ pre-commit run --all-files
 ### Infrastructure Setup
 
 **On Mac Mini:**
+
 ```bash
 cd /path/to/sim-world
 
@@ -254,6 +270,7 @@ docker compose ps
 ```
 
 **On Windows:**
+
 ```bash
 # Test connectivity
 ping juis-mac-mini

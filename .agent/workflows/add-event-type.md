@@ -173,16 +173,16 @@ public sealed record SoundShiftEvent
     public required string RuleNotation { get; init; }
     public required IReadOnlyList<string> AffectedLexemes { get; init; }
     public required IReadOnlyList<ExampleChange> ExampleChanges { get; init; }
-    
+
     public async Task<ValidationResult> ValidateAsync(IGraphDatabase db)
     {
         var errors = new List<string>();
-        
+
         // Validate language exists
         var language = await db.GetDocument<Language>("languages", LanguageId);
         if (language == null)
             errors.Add($"Language {LanguageId} not found");
-        
+
         // Validate affected lexemes exist
         foreach (var lexemeId in AffectedLexemes)
         {
@@ -190,7 +190,7 @@ public sealed record SoundShiftEvent
             if (lexeme == null)
                 errors.Add($"Lexeme {lexemeId} not found");
         }
-        
+
         return new ValidationResult(errors);
     }
 }
@@ -222,7 +222,7 @@ public static class SoundShiftEventMapper
                 .ToList()
         };
     }
-    
+
     public static SoundShiftPayloadDto ToDto(this SoundShiftEvent domain)
     {
         return new SoundShiftPayloadDto
@@ -253,20 +253,20 @@ public class SoundShiftEventHandler : IEventHandler<SoundShiftEvent>
     private readonly IGraphDatabase _graphDb;
     private readonly IEventRepository _events;
     private readonly ILogger<SoundShiftEventHandler> _logger;
-    
+
     public async Task<ValidationResult> Validate(SoundShiftEvent evt)
     {
         return await evt.ValidateAsync(_graphDb);
     }
-    
+
     public async Task Handle(WorldEvent rawEvent)
     {
         // Deserialize payload
         var payload = JsonSerializer.Deserialize<SoundShiftPayloadDto>(
             rawEvent.Payload.RootElement.GetRawText());
-        
+
         var evt = payload.ToDomain();
-        
+
         // Update language document in graph
         const string query = @"
             UPDATE @languageKey WITH {
@@ -275,14 +275,14 @@ public class SoundShiftEventHandler : IEventHandler<SoundShiftEvent>
                 phonologyVersion: OLD.phonologyVersion + 1
             } IN languages
         ";
-        
+
         await _graphDb.ExecuteAsync(query, new
         {
             languageKey = evt.LanguageId,
             eventId = rawEvent.Id,
             tick = rawEvent.Tick
         });
-        
+
         // Log affected lexemes for debugging
         _logger.LogInformation(
             "Sound shift {Rule} affected {Count} lexemes in language {Language}",
@@ -302,7 +302,7 @@ public class SoundShiftEventHandler : IEventHandler<SoundShiftEvent>
 public static IServiceCollection AddLanguagePlugin(this IServiceCollection services)
 {
     services.AddTransient<IEventHandler<SoundShiftEvent>, SoundShiftEventHandler>();
-    
+
     // Register in event handler registry
     services.AddSingleton<EventHandlerRegistry>(sp =>
     {
@@ -310,7 +310,7 @@ public static IServiceCollection AddLanguagePlugin(this IServiceCollection servi
         registry.Register("SoundShift", sp.GetRequiredService<IEventHandler<SoundShiftEvent>>());
         return registry;
     });
-    
+
     return services;
 }
 ```
@@ -330,7 +330,7 @@ public static class EventTypes
     public const string SemanticDrift = "SemanticDrift";
     public const string ScriptReform = "ScriptReform";
     public const string LanguageSplit = "LanguageSplit";
-    
+
     // Domain: Species
     public const string Speciation = "Speciation";
     public const string Mutation = "Mutation";
@@ -369,23 +369,23 @@ public class SoundShiftEventHandlerTests
         // Arrange
         var mockDb = new Mock<IGraphDatabase>();
         var handler = new SoundShiftEventHandler(mockDb.Object, ...);
-        
+
         var evt = new SoundShiftEvent
         {
             LanguageId = "lang_001",
             RuleNotation = "p > b / V_V",
             AffectedLexemes = new[] { "lex_001", "lex_002" },
-            ExampleChanges = new[] 
+            ExampleChanges = new[]
             {
                 new ExampleChange("papa", "baba")
             }
         };
-        
+
         var worldEvent = CreateWorldEvent(EventTypes.SoundShift, evt.ToDto());
-        
+
         // Act
         await handler.Handle(worldEvent);
-        
+
         // Assert
         mockDb.Verify(db => db.ExecuteAsync(
             It.IsAny<string>(),
@@ -404,19 +404,22 @@ public class SoundShiftEventHandlerTests
 ```markdown
 ### SoundShift Event
 
-**Domain**: Language  
+**Domain**: Language
 **Significance**: 4-5 (locally significant)
 
 **Payload**:
+
 - `languageId`: ID of affected language
 - `ruleNotation`: Sound change rule (e.g., "p > b / V_V")
 - `affectedLexemes`: List of affected lexeme IDs
 - `exampleChanges`: Example word changes
 
 **Graph Effects**:
+
 - Updates language document with new phonology version
 
 **Triggering Conditions**:
+
 - Language phonology drift over time
 - Contact with neighboring languages
 - Internal phonetic processes
@@ -452,6 +455,7 @@ task analyze-events --world-id=<worldId>
 ### Issue: Schema validation fails
 
 **Solution**: Check for:
+
 - Missing required fields
 - Incorrect `$ref` references
 - Invalid JSON syntax
@@ -460,6 +464,7 @@ task analyze-events --world-id=<worldId>
 ### Issue: QuickType generation fails
 
 **Solution**:
+
 - Verify schema is valid JSON
 - Check schema `$id` is correctly formatted
 - Ensure no circular references
@@ -468,6 +473,7 @@ task analyze-events --world-id=<worldId>
 ### Issue: Event handler not invoked
 
 **Solution**:
+
 - Verify handler is registered in DI
 - Check event type string matches exactly
 - Ensure handler implements `IEventHandler<T>`

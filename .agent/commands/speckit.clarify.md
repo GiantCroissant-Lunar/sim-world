@@ -9,12 +9,14 @@ Review the specification, plan, or tasks for the current feature and identify ar
 ## What to Look For
 
 ### Ambiguous Requirements
+
 - Vague success criteria
 - Unclear acceptance criteria
 - Missing edge cases
 - Undefined behavior
 
 ### Technical Gaps
+
 - Missing integration details
 - Unclear data flows
 - Unspecified error handling
@@ -23,24 +25,28 @@ Review the specification, plan, or tasks for the current feature and identify ar
 ### Sim-World Specific Clarifications
 
 #### Event Sourcing Questions:
+
 - What events should this emit?
 - What is the event payload schema?
 - Which significance policy applies?
 - What causal relationships exist?
 
 #### Graph Model Questions:
+
 - What are the nodes and edges?
 - What collections are needed?
 - What graph traversals are required?
 - How do relationships evolve over time?
 
 #### ECS Architecture Questions:
+
 - What components are needed?
 - Which systems process them?
 - What queries do systems use?
 - How does state flow?
 
 #### Time & Causality:
+
 - At what tick does this occur?
 - What triggers this event?
 - What downstream effects does it cause?
@@ -64,18 +70,22 @@ Create or update `.specify/specs/[feature-name]/clarifications.md`:
 ## Ambiguities Found
 
 ### 1. [Topic]
+
 **Question**: What is unclear?
 **Answer**: The clarified answer
 **Impact**: What needs to be updated
 
 ### 2. [Topic]
+
 ...
 
 ## Resolved
+
 - [x] Clarification 1
 - [x] Clarification 2
 
 ## Still Open
+
 - [ ] Clarification 3
 ```
 

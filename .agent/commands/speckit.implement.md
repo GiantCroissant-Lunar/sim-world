@@ -20,12 +20,14 @@ Execute all tasks from `.specify/specs/[feature-name]/tasks.md` in order, follow
 ## Sim-World Implementation Checklist
 
 ### Before Writing Code:
+
 - [ ] Read the relevant RFC(s)
 - [ ] Check the constitution for principles
 - [ ] Review the schema (if exists)
 - [ ] Understand the event flow
 
 ### When Creating Contracts:
+
 - [ ] Place in `project/contracts/SimWorld.*/`
 - [ ] Use interfaces for abstractions
 - [ ] Use records/structs for data
@@ -33,6 +35,7 @@ Execute all tasks from `.specify/specs/[feature-name]/tasks.md` in order, follow
 - [ ] Document with XML comments
 
 ### When Creating Plugins:
+
 - [ ] Place in `project/plugins/SimWorld.*/`
 - [ ] Reference only necessary contracts
 - [ ] Implement ECS systems properly
@@ -40,6 +43,7 @@ Execute all tasks from `.specify/specs/[feature-name]/tasks.md` in order, follow
 - [ ] NEVER write directly to ArangoDB
 
 ### When Working with Events:
+
 - [ ] Define event payload schema
 - [ ] Add to `WorldEvent.EventType` enum
 - [ ] Include in significance policy
@@ -47,6 +51,7 @@ Execute all tasks from `.specify/specs/[feature-name]/tasks.md` in order, follow
 - [ ] Test deterministic replay
 
 ### When Adding to Database:
+
 - [ ] Define collection in ArangoDB
 - [ ] Create edge relationships
 - [ ] Write repository pattern
@@ -54,6 +59,7 @@ Execute all tasks from `.specify/specs/[feature-name]/tasks.md` in order, follow
 - [ ] Test graph traversal
 
 ### Testing:
+
 - [ ] Write unit tests (80%+ coverage)
 - [ ] Write integration tests
 - [ ] Test event emission
@@ -64,6 +70,7 @@ Execute all tasks from `.specify/specs/[feature-name]/tasks.md` in order, follow
 ## Code Quality Standards
 
 ### Naming Conventions:
+
 - Interfaces: `IServiceName`
 - Records: `EntityName` (no suffix)
 - Components: `DataNameComponent`
@@ -71,13 +78,16 @@ Execute all tasks from `.specify/specs/[feature-name]/tasks.md` in order, follow
 - Events: `ActionPastTense` (e.g., `PlateUplift`, `SoundShift`)
 
 ### Architecture Rules:
+
 - ECS systems query components, never access database
 - Domain services emit events
 - Repositories persist events
 - Projectors rebuild state from events
 
 ### Pre-commit Hooks:
+
 Always run before committing:
+
 ```bash
 pre-commit run --all-files
 ```
@@ -101,6 +111,7 @@ pre-commit run --all-files
 ## 💡 After You Finish: Share Your Learnings
 
 Consider using `/memory.add` to store:
+
 - **Decisions**: What you decided and why
 - **Patterns**: Code patterns that worked well
 - **Gotchas**: Pitfalls you encountered and how to avoid them

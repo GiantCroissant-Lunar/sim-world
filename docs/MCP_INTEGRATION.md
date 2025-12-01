@@ -5,10 +5,12 @@ Use Letta as a memory backend for your existing LLM tools (Claude Code, Windsurf
 ## Cost Breakdown
 
 **What you pay for:**
+
 - ✅ Embeddings only: text-embedding-3-small ($0.02/1M tokens)
 - 💰 Estimated: $1-2/month for normal usage
 
 **What's FREE:**
+
 - ✅ LLM: Use your existing Claude Code / Windsurf / Copilot subscription
 - ✅ No additional LLM API costs
 
@@ -31,6 +33,7 @@ Claude Code generates response (using YOUR subscription)
 ### 1. Enable Letta MCP Server (Already Done)
 
 The docker-compose.yml is configured for MCP mode:
+
 - Exposes port 8283 for MCP connections
 - Only uses embeddings (no LLM needed)
 - Accessible via Tailscale at `juis-mac-mini:8283`
@@ -69,6 +72,7 @@ Create MCP configuration file:
 ### 3. Verify Connection
 
 **Test from Claude Code:**
+
 ```
 You: "Use Letta to check what we've decided about canonical time"
 Claude: [Queries letta MCP] → [Returns context from memory]
@@ -114,12 +118,14 @@ Cursor can connect via MCP extension or API:
 ### Example 1: Save Design Decision
 
 **You (in Claude Code):**
+
 ```
 Save to Letta: We decided canonical time uses monotonic ticks starting at 0,
 independent of any cultural calendar system.
 ```
 
 **Claude Code:**
+
 1. Uses Letta MCP `save_memory` tool
 2. Letta converts text → embedding (costs ~0.001 tokens)
 3. Stores in PostgreSQL with vector
@@ -127,11 +133,13 @@ independent of any cultural calendar system.
 ### Example 2: Query Past Decisions
 
 **You (in Windsurf):**
+
 ```
 What did we decide about language evolution?
 ```
 
 **Windsurf:**
+
 1. Queries Letta MCP `search_memory`
 2. Letta finds similar embeddings
 3. Returns: "Primordial language is the root, cultural languages derive with sound changes..."
@@ -142,10 +150,12 @@ What did we decide about language evolution?
 **Scenario:** You close Claude Code, open it tomorrow
 
 **Traditional (without Letta):**
+
 - ❌ Loses all context
 - ❌ Must re-explain project
 
 **With Letta MCP:**
+
 - ✅ Claude Code queries Letta automatically
 - ✅ Gets project context from memory
 - ✅ Continues where you left off
@@ -155,10 +165,12 @@ What did we decide about language evolution?
 ### Embedding Usage
 
 **Per operation costs:**
+
 - Store memory: ~500 tokens/message = $0.00001 (negligible)
 - Query memory: ~100 tokens/query = $0.000002 (negligible)
 
 **Monthly estimates:**
+
 - 1,000 messages stored: $0.01
 - 10,000 queries: $0.02
 - **Total: ~$0.03/month for heavy usage**
@@ -166,6 +178,7 @@ What did we decide about language evolution?
 ### When to Use Letta
 
 **Save to Letta when:**
+
 - ✅ Design decisions made
 - ✅ Architecture choices
 - ✅ Implementation patterns
@@ -173,6 +186,7 @@ What did we decide about language evolution?
 - ✅ User requirements
 
 **Query Letta when:**
+
 - ✅ "What did we decide about X?"
 - ✅ "How does Y work in our system?"
 - ✅ "Why did we choose Z?"
@@ -181,6 +195,7 @@ What did we decide about language evolution?
 ## MCP Tools Available
 
 ### 1. `search_memory(query: string)`
+
 Search past conversations and saved context.
 
 ```python
@@ -190,6 +205,7 @@ search_memory("canonical time design")
 ```
 
 ### 2. `save_memory(content: string, tags?: string[])`
+
 Save important information for later retrieval.
 
 ```python
@@ -200,6 +216,7 @@ save_memory(
 ```
 
 ### 3. `get_conversation_history(limit?: number)`
+
 Retrieve recent conversation history.
 
 ```python
@@ -208,6 +225,7 @@ get_conversation_history(limit=20)
 ```
 
 ### 4. `update_memory(id: string, content: string)`
+
 Update existing memory entry (for corrections).
 
 ```python
@@ -222,6 +240,7 @@ update_memory(
 If MCP isn't supported by your tool, use Letta's HTTP API directly:
 
 ### Search Memory
+
 ```bash
 curl -X POST http://juis-mac-mini:8283/v1/memory/search \
   -H "Content-Type: application/json" \
@@ -232,6 +251,7 @@ curl -X POST http://juis-mac-mini:8283/v1/memory/search \
 ```
 
 ### Save Memory
+
 ```bash
 curl -X POST http://juis-mac-mini:8283/v1/memory/save \
   -H "Content-Type: application/json" \
@@ -246,12 +266,14 @@ curl -X POST http://juis-mac-mini:8283/v1/memory/save \
 ### Claude Code can't connect to Letta
 
 **Check Tailscale:**
+
 ```bash
 ping juis-mac-mini
 curl http://juis-mac-mini:8283/health
 ```
 
 **Check Letta logs:**
+
 ```bash
 task remote:logs
 # Or on Mac Mini:
@@ -264,11 +286,13 @@ docker compose logs -f letta
 
 **Free alternative (future):**
 Switch to local embeddings (no API cost):
+
 - sentence-transformers (HuggingFace)
 - Ollama with nomic-embed-text
 - Run on Mac Mini (no API calls)
 
 Update docker-compose.yml:
+
 ```yaml
 LETTA_EMBEDDING_ENDPOINT_TYPE: ollama
 LETTA_EMBEDDING_MODEL: nomic-embed-text
@@ -277,6 +301,7 @@ LETTA_EMBEDDING_MODEL: nomic-embed-text
 ### MCP connection slow
 
 Letta queries can take 100-500ms. To optimize:
+
 1. Use tags for faster filtering
 2. Cache frequent queries client-side
 3. Batch multiple queries
@@ -312,16 +337,19 @@ Create custom tools for sim-world specific queries:
 ## Summary
 
 **Before (paying for LLM):**
+
 - LLM API: $20-50/month
 - Embeddings: $2/month
 - Total: $22-52/month
 
 **After (using existing subscriptions):**
+
 - LLM: FREE (Claude Code / Windsurf / Copilot)
 - Embeddings: $1-2/month
 - Total: $1-2/month (98% cost reduction!)
 
 **You get:**
+
 - ✅ Persistent memory across sessions
 - ✅ Context survives tool restarts
 - ✅ Queryable project knowledge base

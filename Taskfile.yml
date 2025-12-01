@@ -1,10 +1,10 @@
 # https://taskfile.dev
 
-version: '3'
+version: "3"
 
 vars:
-  PROJECT_DIR: '{{.ROOT_DIR}}/project'
-  SOLUTION: '{{.PROJECT_DIR}}/SimWorld.sln'
+  PROJECT_DIR: "{{.ROOT_DIR}}/project"
+  SOLUTION: "{{.PROJECT_DIR}}/SimWorld.sln"
 
 tasks:
   default:
@@ -22,7 +22,7 @@ tasks:
 
   setup:docker:
     desc: Start all services via Docker Compose (ArangoDB, PostgreSQL+PostGIS, Letta)
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - docker compose up -d
     status:
@@ -30,25 +30,25 @@ tasks:
 
   setup:docker:stop:
     desc: Stop all Docker services
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - docker compose down
 
   setup:docker:logs:
     desc: View logs from all services
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - docker compose logs -f
 
   setup:docker:status:
     desc: Check status of all services
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - docker compose ps
 
   setup:env:
     desc: Check if .env file exists (required for Letta)
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - |
         if [ ! -f .env ]; then
@@ -67,7 +67,7 @@ tasks:
 
   setup:dotnet:
     desc: Restore .NET packages
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet restore
 
@@ -75,19 +75,19 @@ tasks:
 
   build:
     desc: Build the solution
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet build {{.SOLUTION}}
 
   build:release:
     desc: Build in Release mode
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet build {{.SOLUTION}} -c Release
 
   clean:
     desc: Clean build artifacts
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet clean {{.SOLUTION}}
 
@@ -95,25 +95,25 @@ tasks:
 
   test:
     desc: Run all tests
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet test {{.SOLUTION}}
 
   test:unit:
     desc: Run unit tests only
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet test tests/SimWorld.Tests.Unit
 
   test:integration:
     desc: Run integration tests
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet test tests/SimWorld.Tests.Integration
 
   test:coverage:
     desc: Run tests with coverage
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet test {{.SOLUTION}} --collect:"XPlat Code Coverage"
 
@@ -127,13 +127,13 @@ tasks:
 
   generate:dtos:
     desc: Generate DTOs from JSON schemas
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - pwsh scripts/generate-dtos.ps1
 
   generate:openapi:
     desc: Generate OpenAPI SDK
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - pwsh scripts/generate-openapi-sdk.ps1
 
@@ -141,7 +141,7 @@ tasks:
 
   validate:schemas:
     desc: Validate JSON schemas
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - pwsh scripts/validate-schemas.ps1
 
@@ -149,13 +149,13 @@ tasks:
 
   db:setup:
     desc: Initialize ArangoDB collections and indexes
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - pwsh scripts/setup-arangodb.ps1
 
   db:reset:
     desc: Reset ArangoDB (drop and recreate)
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - pwsh scripts/setup-arangodb.ps1 -Reset
 
@@ -168,13 +168,13 @@ tasks:
 
   run:api:
     desc: Run the API server
-    dir: '{{.PROJECT_DIR}}/hosts/SimWorld.Api'
+    dir: "{{.PROJECT_DIR}}/hosts/SimWorld.Api"
     cmds:
       - dotnet run
 
   run:cli:
     desc: Run the CLI application
-    dir: '{{.PROJECT_DIR}}/hosts/SimWorld.Cli'
+    dir: "{{.PROJECT_DIR}}/hosts/SimWorld.Cli"
     cmds:
       - dotnet run -- {{.CLI_ARGS}}
 
@@ -182,7 +182,7 @@ tasks:
 
   docs:serve:
     desc: Serve documentation locally
-    dir: '{{.ROOT_DIR}}/docs'
+    dir: "{{.ROOT_DIR}}/docs"
     cmds:
       - npx serve .
 
@@ -190,7 +190,7 @@ tasks:
 
   deploy:
     desc: Deploy to Mac Mini (run this ON Mac Mini after git pull)
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - task: deploy:check-env
       - task: deploy:pull-images
@@ -198,7 +198,7 @@ tasks:
 
   deploy:check-env:
     desc: Verify environment is ready for deployment
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - |
         echo "🔍 Checking deployment environment..."
@@ -221,14 +221,14 @@ tasks:
 
   deploy:pull-images:
     desc: Pull latest Docker images
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - echo "📥 Pulling latest Docker images..."
       - docker compose pull
 
   deploy:up:
     desc: Start services with docker compose
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - echo "🚀 Starting services..."
       - docker compose up -d
@@ -244,21 +244,21 @@ tasks:
 
   deploy:restart:
     desc: Restart all services
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - docker compose restart
       - echo "✅ Services restarted"
 
   deploy:down:
     desc: Stop all services (keeps data)
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - docker compose down
       - echo "✅ Services stopped (data preserved)"
 
   deploy:reset:
     desc: Stop services and remove ALL data (WARNING!)
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     prompt: This will delete all databases. Are you sure?
     cmds:
       - docker compose down -v
@@ -268,7 +268,7 @@ tasks:
 
   git:push:
     desc: Push changes to origin (run on Windows before deploying)
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - git add .
       - git status
@@ -283,7 +283,7 @@ tasks:
 
   git:pull:
     desc: Pull latest changes from origin (run on Mac Mini)
-    dir: '{{.ROOT_DIR}}'
+    dir: "{{.ROOT_DIR}}"
     cmds:
       - git pull
       - echo "✅ Pulled latest changes"
@@ -329,18 +329,18 @@ tasks:
 
   format:
     desc: Format code
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet format {{.SOLUTION}}
 
   lint:
     desc: Run linting
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet format {{.SOLUTION}} --verify-no-changes
 
   watch:
     desc: Watch and rebuild on changes
-    dir: '{{.PROJECT_DIR}}'
+    dir: "{{.PROJECT_DIR}}"
     cmds:
       - dotnet watch build

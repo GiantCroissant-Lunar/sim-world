@@ -16,7 +16,7 @@
 #   Letta API: http://100.79.159.89:8283 (or http://juis-mac-mini:8283)
 #   PostgreSQL: postgresql://letta:letta_dev@100.79.159.89:5432/letta
 
-version: '3.8'
+version: "3.8"
 
 services:
   # ArangoDB - Graph database for sim-world data

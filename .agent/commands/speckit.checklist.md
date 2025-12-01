@@ -9,12 +9,14 @@ Generate a comprehensive checklist to validate that the implementation meets all
 ## Checklist Categories
 
 ### 1. Functional Requirements
+
 - [ ] All user stories implemented
 - [ ] All acceptance criteria met
 - [ ] Edge cases handled
 - [ ] Error conditions addressed
 
 ### 2. Non-Functional Requirements
+
 - [ ] Performance targets met
 - [ ] Security requirements satisfied
 - [ ] Scalability considerations addressed
@@ -23,6 +25,7 @@ Generate a comprehensive checklist to validate that the implementation meets all
 ### 3. Sim-World Architecture Checklist
 
 #### Event Sourcing:
+
 - [ ] All mutations emit WorldEvent
 - [ ] Event payload schemas defined
 - [ ] Hash computation is correct
@@ -33,6 +36,7 @@ Generate a comprehensive checklist to validate that the implementation meets all
 - [ ] Replay from seed works
 
 #### ECS Architecture:
+
 - [ ] Components are data-only (no methods)
 - [ ] Systems use QueryDescription
 - [ ] No direct database access from systems
@@ -40,6 +44,7 @@ Generate a comprehensive checklist to validate that the implementation meets all
 - [ ] Systems are parallelizable where possible
 
 #### Contracts vs Plugins:
+
 - [ ] Interfaces in `contracts/` projects
 - [ ] Implementations in `plugins/` projects
 - [ ] No behavior in contracts
@@ -47,6 +52,7 @@ Generate a comprehensive checklist to validate that the implementation meets all
 - [ ] Plugin dependencies are minimal
 
 #### Graph Database:
+
 - [ ] ArangoDB collections created
 - [ ] Edge relationships defined
 - [ ] Indexes planned for queries
@@ -54,6 +60,7 @@ Generate a comprehensive checklist to validate that the implementation meets all
 - [ ] Graph traversals optimized
 
 #### Hash Chain Integrity:
+
 - [ ] SHA256 used consistently
 - [ ] Canonical JSON serialization (sorted keys)
 - [ ] Previous hash referenced correctly
@@ -61,12 +68,14 @@ Generate a comprehensive checklist to validate that the implementation meets all
 - [ ] Hash verification passes
 
 #### Schema-First:
+
 - [ ] JSON schemas defined in `project/schemas/`
 - [ ] DTOs generated from schemas
 - [ ] Schema validation in place
 - [ ] Schema versioning planned
 
 ### 4. Testing Checklist
+
 - [ ] Unit tests written (80%+ coverage)
 - [ ] Integration tests written
 - [ ] Oracle tests for determinism
@@ -77,6 +86,7 @@ Generate a comprehensive checklist to validate that the implementation meets all
 - [ ] Pre-commit hooks pass
 
 ### 5. Documentation Checklist
+
 - [ ] XML comments on public APIs
 - [ ] README updated (if needed)
 - [ ] RFC updated (if needed)
@@ -84,6 +94,7 @@ Generate a comprehensive checklist to validate that the implementation meets all
 - [ ] Migration guide (if breaking)
 
 ### 6. Code Quality Checklist
+
 - [ ] Naming conventions followed
 - [ ] No god objects
 - [ ] No monolithic services
@@ -94,6 +105,7 @@ Generate a comprehensive checklist to validate that the implementation meets all
 - [ ] Logging is appropriate
 
 ### 7. Traceability Checklist
+
 - [ ] Every element has creation event
 - [ ] Ancestry chains are complete
 - [ ] Etymology is traceable (for language)
@@ -117,38 +129,48 @@ Create `.specify/specs/[feature-name]/checklist.md`:
 # Implementation Checklist: [Feature Name]
 
 ## Pre-Implementation
+
 - [ ] Spec reviewed and approved
 - [ ] Plan reviewed and approved
 - [ ] Tasks broken down
 - [ ] Dependencies identified
 
 ## During Implementation
+
 ### Functional
+
 - [ ] [Specific requirement 1]
 - [ ] [Specific requirement 2]
 
 ### Event Sourcing
+
 - [ ] [Feature-specific event checks]
 
 ### Architecture
+
 - [ ] [Feature-specific architecture checks]
 
 ## Post-Implementation
+
 ### Testing
+
 - [ ] All tests pass
 - [ ] Code coverage >= 80%
 - [ ] Pre-commit hooks pass
 
 ### Documentation
+
 - [ ] Code documented
 - [ ] Examples added
 
 ### Review
+
 - [ ] Self-review complete
 - [ ] Checklist reviewed
 - [ ] Ready for merge
 
 ## Traceability Verification
+
 - [ ] Can trace history of [entity]
 - [ ] Replay test passes
 - [ ] Hash verification passes

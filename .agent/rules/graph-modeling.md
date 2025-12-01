@@ -72,7 +72,7 @@ trade_route/         - Settlement → settlement
 
 // Document: species/megaslime_001
 {
-  "_key": "megaslime_001", 
+  "_key": "megaslime_001",
   "name": "Megaslime",
   "genome": { ... },
   "fitness": 0.85
@@ -290,19 +290,19 @@ FOR species IN species
 // Create hash index for lookups
 db.species.ensureIndex({
   type: "hash",
-  fields: ["name"]
+  fields: ["name"],
 });
 
 // Create skiplist for range queries
 db.events.ensureIndex({
-  type: "skiplist", 
-  fields: ["tick"]
+  type: "skiplist",
+  fields: ["tick"],
 });
 
 // Composite index
 db.events.ensureIndex({
   type: "skiplist",
-  fields: ["worldId", "tick"]
+  fields: ["worldId", "tick"],
 });
 ```
 
@@ -312,18 +312,18 @@ db.events.ensureIndex({
 // Edge indexes for traversal performance
 db.evolves_from.ensureIndex({
   type: "skiplist",
-  fields: ["_from"]
+  fields: ["_from"],
 });
 
 db.evolves_from.ensureIndex({
   type: "skiplist",
-  fields: ["_to"]
+  fields: ["_to"],
 });
 
 // Index edge properties for filtering
 db.evolves_from.ensureIndex({
   type: "skiplist",
-  fields: ["tick"]
+  fields: ["tick"],
 });
 ```
 
@@ -337,7 +337,7 @@ db.evolves_from.ensureIndex({
 public async Task HandleSpeciationEvent(WorldEvent evt)
 {
     var payload = DeserializePayload<SpeciationPayload>(evt);
-    
+
     // Create new species document
     var newSpecies = new Species
     {
@@ -345,9 +345,9 @@ public async Task HandleSpeciationEvent(WorldEvent evt)
         Name = payload.Name,
         Genome = payload.Genome
     };
-    
+
     await _graphDb.InsertDocument("species", newSpecies);
-    
+
     // Create edge to parent
     var edge = new EvolvesFromEdge
     {
@@ -357,7 +357,7 @@ public async Task HandleSpeciationEvent(WorldEvent evt)
         Tick = evt.Tick,
         SpeciationType = payload.Type
     };
-    
+
     await _graphDb.InsertEdge("evolves_from", edge);
 }
 ```
@@ -375,13 +375,13 @@ public async Task<IEnumerable<string>> GetAffectedLexemes(
           FILTER REGEX_TEST(lexeme.form, @rulePattern)
           RETURN lexeme._key
     ";
-    
+
     var result = await _graphDb.QueryAsync<string>(query, new
     {
         lexemeId = $"lexemes/{lexemeId}",
         rulePattern = ConvertToRegex(rulePattern)
     });
-    
+
     return result;
 }
 ```
@@ -401,22 +401,22 @@ public async Task<Species> MaterializeSpecies(string speciesId, long? upToTick =
         entityId: speciesId,
         upToTick: upToTick
     );
-    
+
     // Build species state by replaying events
     var species = new Species { Id = speciesId };
-    
+
     foreach (var evt in events.OrderBy(e => e.Tick))
     {
         species = await _eventHandlers[evt.EventType].Apply(species, evt);
     }
-    
+
     // Verify graph consistency
     var graphSpecies = await _graphDb.GetDocument<Species>("species", speciesId);
     if (graphSpecies != null)
     {
         ValidateConsistency(species, graphSpecies);
     }
-    
+
     return species;
 }
 ```

@@ -24,24 +24,24 @@ Sim-world uses **event sourcing with hash chains** to create traceable, verifiab
 
 **✅ Log These Events:**
 
-| Domain | Event Examples | Why |
-|--------|----------------|-----|
-| Species | Speciation, major mutation | Evolutionary milestones |
-| Language | Sound shift, semantic drift, script reform | Linguistic evolution |
-| Culture | Settlement founding, cultural split | Social changes |
-| Geology | Plate collision, major erosion event | Geological transformations |
-| Climate | Ice age start/end, significant warming | Climate shifts |
-| Political | State formation, war, treaty | Historical events |
-| History | Epoch transitions, major discoveries | Timeline markers |
+| Domain    | Event Examples                             | Why                        |
+| --------- | ------------------------------------------ | -------------------------- |
+| Species   | Speciation, major mutation                 | Evolutionary milestones    |
+| Language  | Sound shift, semantic drift, script reform | Linguistic evolution       |
+| Culture   | Settlement founding, cultural split        | Social changes             |
+| Geology   | Plate collision, major erosion event       | Geological transformations |
+| Climate   | Ice age start/end, significant warming     | Climate shifts             |
+| Political | State formation, war, treaty               | Historical events          |
+| History   | Epoch transitions, major discoveries       | Timeline markers           |
 
 **❌ Don't Log These:**
 
-| What | Why Not | Alternative |
-|------|---------|-------------|
-| Every erosion tick | Too granular | Log periodic summaries (e.g., every 1000 ticks) |
-| Temperature calculations | Derived data | Recompute from climate events |
-| Every population count | Continuous change | Log only significant changes (>10% shift) |
-| UI state changes | Not world state | Client-side only |
+| What                     | Why Not           | Alternative                                     |
+| ------------------------ | ----------------- | ----------------------------------------------- |
+| Every erosion tick       | Too granular      | Log periodic summaries (e.g., every 1000 ticks) |
+| Temperature calculations | Derived data      | Recompute from climate events                   |
+| Every population count   | Continuous change | Log only significant changes (>10% shift)       |
+| UI state changes         | Not world state   | Client-side only                                |
 
 ### 2. The Historian Principle
 
@@ -66,33 +66,33 @@ public sealed record WorldEvent
     // Identity
     public required string Id { get; init; }              // Unique event ID (GUID)
     public required string WorldId { get; init; }         // Which world this belongs to
-    
+
     // Versioning
     public required int SchemaVersion { get; init; }      // Event schema version (for migrations)
-    
+
     // Timing
     public required long Tick { get; init; }              // Canonical simulation tick
     public required DateTimeOffset RecordedAt { get; init; } // Real-world timestamp
-    
+
     // Classification
     public required string EventType { get; init; }       // "SoundShift", "Speciation", etc.
     public required string DomainLayer { get; init; }     // "Species", "Language", "Culture", etc.
-    
+
     // Target Entity
     public required string EntityType { get; init; }      // "Language", "Species", "Region"
     public required string EntityId { get; init; }        // ArangoDB document key
-    
+
     // Payload
     public required JsonDocument Payload { get; init; }   // Event-specific data
-    
+
     // Hash Chain
     public required string? PreviousHash { get; init; }   // Previous event hash (null for genesis)
     public required string Hash { get; init; }            // SHA256 of canonical form
-    
+
     // Causality
     public string? CausalEventId { get; init; }           // Immediate triggering event
     public string? CausalChainId { get; init; }           // Causal chain grouping
-    
+
     // Metadata
     public string? Description { get; init; }             // Human-readable summary
     public int? SignificanceScore { get; init; }          // 1-10 importance
@@ -167,7 +167,7 @@ public static string ComputeHash(WorldEvent evt, string? previousHash)
         ["payload"] = CanonicalJson.Serialize(evt.Payload),
         ["previousHash"] = previousHash ?? ""
     };
-    
+
     var canonicalJson = CanonicalJson.Serialize(canonical);
     var hash = SHA256.HashData(Encoding.UTF8.GetBytes(canonicalJson));
     return Convert.ToHexString(hash).ToLowerInvariant();
@@ -188,11 +188,11 @@ public static async Task<bool> VerifyHashChain(
     IEnumerable<WorldEvent> events)
 {
     string? previousHash = null;
-    
+
     foreach (var evt in events.OrderBy(e => e.Tick))
     {
         var expectedHash = ComputeHash(evt, previousHash);
-        
+
         if (evt.Hash != expectedHash)
         {
             _logger.LogError(
@@ -200,10 +200,10 @@ public static async Task<bool> VerifyHashChain(
                 evt.Tick, expectedHash, evt.Hash);
             return false;
         }
-        
+
         previousHash = evt.Hash;
     }
-    
+
     return true;
 }
 ```
@@ -292,7 +292,7 @@ public async Task<WorldEvent> EmitEvent(
     // Get previous event hash
     var previousEvent = await _repository.GetLastEventAsync(worldId);
     var previousHash = previousEvent?.Hash;
-    
+
     // Create event
     var evt = new WorldEvent
     {
@@ -310,13 +310,13 @@ public async Task<WorldEvent> EmitEvent(
         CausalEventId = causalEventId,
         CausalChainId = causalChainId
     };
-    
+
     // Compute hash
     evt = evt with { Hash = ComputeHash(evt, previousHash) };
-    
+
     // Persist
     await _repository.AppendEventAsync(evt);
-    
+
     return evt;
 }
 ```
@@ -333,14 +333,14 @@ public async Task<IReadOnlyList<WorldEvent>> EmitEventBatch(
 {
     var events = new List<WorldEvent>();
     var previousHash = (await _repository.GetLastEventAsync(worldId))?.Hash;
-    
+
     foreach (var spec in specs)
     {
         var evt = CreateEvent(worldId, spec, tick, previousHash);
         events.Add(evt);
         previousHash = evt.Hash;
     }
-    
+
     await _repository.AppendEventBatchAsync(events);
     return events;
 }
@@ -354,14 +354,14 @@ public async Task<IReadOnlyList<WorldEvent>> EmitEventBatch(
 
 **SignificanceScore (1-10):**
 
-| Score | Meaning | Examples |
-|-------|---------|----------|
-| 10 | World-shaking | Genesis, mass extinction, ice age |
-| 8-9 | Civilization-defining | State formation, major war, script invention |
-| 6-7 | Regionally important | Settlement founding, cultural split |
-| 4-5 | Locally significant | Species speciation, sound shift |
-| 2-3 | Notable but minor | Small mutation, semantic drift |
-| 1 | Barely significant | Edge cases, debugging events |
+| Score | Meaning               | Examples                                     |
+| ----- | --------------------- | -------------------------------------------- |
+| 10    | World-shaking         | Genesis, mass extinction, ice age            |
+| 8-9   | Civilization-defining | State formation, major war, script invention |
+| 6-7   | Regionally important  | Settlement founding, cultural split          |
+| 4-5   | Locally significant   | Species speciation, sound shift              |
+| 2-3   | Notable but minor     | Small mutation, semantic drift               |
+| 1     | Barely significant    | Edge cases, debugging events                 |
 
 ### Filtering Policy
 
@@ -408,14 +408,14 @@ if (currentTick % 1000 == 0)
         "Geology",
         "Region",
         regionId,
-        new { 
-            ticksElapsed = 1000, 
+        new {
+            ticksElapsed = 1000,
             totalErosion = accumulatedErosion,
             peakErosionRate = maxRate
         },
         currentTick
     );
-    
+
     // Reset accumulator
     accumulatedErosion = 0;
 }
@@ -450,7 +450,7 @@ var chainId = $"chain_{eventType}_{Guid.NewGuid()}";
 
 var rootEvent = await EmitEvent(
     worldId, "Drought", "Climate", "Region", regionId,
-    droughtData, tick, 
+    droughtData, tick,
     causalChainId: chainId
 );
 
@@ -519,12 +519,12 @@ public async Task<WorldState> MaterializeState(string worldId, long? upToTick = 
 {
     var events = await _repository.GetEventsAsync(worldId, upToTick);
     var state = new WorldState();
-    
+
     foreach (var evt in events.OrderBy(e => e.Tick))
     {
         await _eventHandlers[evt.EventType].Apply(state, evt);
     }
-    
+
     return state;
 }
 ```

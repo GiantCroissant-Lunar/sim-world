@@ -34,6 +34,7 @@ This guide explains how to set up the sim-world development infrastructure on yo
 ## Services
 
 ### 1. ArangoDB (Port 8529)
+
 - **Purpose**: Graph database for world simulation data
 - **Use Cases**:
   - Species evolution trees
@@ -44,11 +45,13 @@ This guide explains how to set up the sim-world development infrastructure on yo
 - **Credentials**: root / simworld_dev
 
 ### 2. PostgreSQL (Port 5432)
+
 - **Purpose**: Backend database for Letta's agent memory
 - **Connection**: `postgresql://letta:letta_dev@100.79.159.89:5432/letta`
 - **Note**: Primarily used internally by Letta
 
 ### 3. Letta (Port 8283)
+
 - **Purpose**: AI agent memory and context management
 - **Use Cases**:
   - Maintain long-term conversation context about sim-world project
@@ -61,10 +64,12 @@ This guide explains how to set up the sim-world development infrastructure on yo
 ## Prerequisites
 
 ### On Mac Mini
+
 - Docker Desktop for Mac (or Docker Engine + Docker Compose)
 - Tailscale installed and connected
 
 ### On Windows
+
 - Tailscale installed and connected
 - .NET 9 SDK
 - Your preferred IDE/editor
@@ -74,17 +79,20 @@ This guide explains how to set up the sim-world development infrastructure on yo
 ### 1. Verify Tailscale Connection
 
 On both machines, check connectivity:
+
 ```bash
 tailscale status
 ```
 
 You should see both machines listed:
+
 ```
 100.100.85.61  desktop-uetcmbk  apprentice@  windows  -
 100.79.159.89  juis-mac-mini    apprentice@  macOS    -
 ```
 
 Test connectivity from Windows:
+
 ```bash
 ping juis-mac-mini
 # or
@@ -101,17 +109,20 @@ cp .env.example .env
 ```
 
 Edit `.env` and add your OpenAI API key:
+
 ```bash
 OPENAI_API_KEY=sk-proj-...your-actual-key...
 ```
 
 **Getting an OpenAI API Key:**
+
 1. Go to https://platform.openai.com/api-keys
 2. Sign in or create account
 3. Click "Create new secret key"
 4. Copy the key immediately (you won't see it again)
 
 **Cost Estimate:**
+
 - text-embedding-3-small: $0.02 per 1M tokens (Standard), $0.01 per 1M tokens (Batch)
 - Example: 10,000 documents × 500 tokens = $0.10 on Standard tier
 
@@ -123,17 +134,20 @@ docker compose up -d
 ```
 
 This will:
+
 1. Pull necessary Docker images (first time only)
 2. Create volumes for persistent data
 3. Start all three services
 4. Set up health checks
 
 **Verify services are running:**
+
 ```bash
 docker compose ps
 ```
 
 Expected output:
+
 ```
 NAME                  IMAGE                      STATUS
 simworld-arangodb     arangodb:latest           Up (healthy)
@@ -142,6 +156,7 @@ simworld-letta        lettaai/letta:latest      Up
 ```
 
 **View logs:**
+
 ```bash
 # All services
 docker compose logs -f
@@ -153,16 +168,20 @@ docker compose logs -f letta
 ### 4. Verify Access from Windows
 
 #### Test ArangoDB
+
 Open browser on Windows:
+
 ```
 http://juis-mac-mini:8529
 ```
 
 You should see the ArangoDB web interface. Login with:
+
 - Username: `root`
 - Password: `simworld_dev`
 
 #### Test Letta API
+
 ```powershell
 # PowerShell
 Invoke-WebRequest -Uri "http://juis-mac-mini:8283/v1/health"
@@ -174,7 +193,9 @@ curl http://juis-mac-mini:8283/v1/health
 Expected response: Status 200 OK
 
 #### Test PostgreSQL (optional)
+
 Using a database client (pgAdmin, DBeaver, etc.):
+
 ```
 Host: juis-mac-mini (or 100.79.159.89)
 Port: 5432
@@ -197,6 +218,7 @@ Letta is an AI agent platform with **persistent memory**. Unlike standard chat s
 ### Example Usage
 
 When working on sim-world:
+
 - Tell Letta about design decisions you make
 - Ask Letta to remind you why certain architecture choices were made
 - Have Letta track TODOs and implementation status
@@ -205,6 +227,7 @@ When working on sim-world:
 ### Connecting to Letta
 
 **Option 1: Letta CLI (on Mac Mini or Windows)**
+
 ```bash
 pip install letta
 letta configure --endpoint http://juis-mac-mini:8283
@@ -212,6 +235,7 @@ letta run
 ```
 
 **Option 2: Python SDK**
+
 ```python
 from letta import create_client
 
@@ -232,6 +256,7 @@ print(response.messages[-1])
 ```
 
 **Option 3: REST API**
+
 ```bash
 curl -X POST http://juis-mac-mini:8283/v1/agents \
   -H "Content-Type: application/json" \
@@ -244,17 +269,20 @@ curl -X POST http://juis-mac-mini:8283/v1/agents \
 ## Maintenance
 
 ### Stopping Services (Mac Mini)
+
 ```bash
 cd /path/to/sim-world
 docker compose down
 ```
 
 ### Stopping and Removing All Data
+
 ```bash
 docker compose down -v  # Warning: Deletes all databases!
 ```
 
 ### Updating Services
+
 ```bash
 docker compose pull    # Get latest images
 docker compose up -d   # Recreate containers
@@ -263,11 +291,13 @@ docker compose up -d   # Recreate containers
 ### Backing Up Data
 
 Volumes are persisted in Docker named volumes:
+
 - `simworld_arangodb_data` - World simulation data
 - `simworld_postgres_data` - Letta memory database
 - `simworld_letta_data` - Letta configuration
 
 **Backup example:**
+
 ```bash
 # Backup ArangoDB
 docker exec simworld-arangodb arangodump \
@@ -283,12 +313,15 @@ docker exec simworld-postgres pg_dump -U letta letta > letta_backup.sql
 ### Can't Connect from Windows
 
 1. **Check Tailscale**:
+
    ```bash
    tailscale status
    ```
+
    Both machines should show "online"
 
 2. **Test network connectivity**:
+
    ```bash
    ping juis-mac-mini
    telnet juis-mac-mini 8529
@@ -301,11 +334,13 @@ docker exec simworld-postgres pg_dump -U letta letta > letta_backup.sql
 ### Letta Service Won't Start
 
 1. **Check logs**:
+
    ```bash
    docker compose logs letta
    ```
 
 2. **Verify OpenAI API key**:
+
    ```bash
    # Check .env file exists and has valid key
    cat .env
@@ -320,11 +355,13 @@ docker exec simworld-postgres pg_dump -U letta letta > letta_backup.sql
 ### ArangoDB Not Accessible
 
 1. **Check service status**:
+
    ```bash
    docker compose ps arangodb
    ```
 
 2. **Check logs**:
+
    ```bash
    docker compose logs arangodb
    ```
@@ -339,10 +376,12 @@ docker exec simworld-postgres pg_dump -U letta letta > letta_backup.sql
 ### OpenAI Embedding Costs
 
 Letta uses OpenAI's `text-embedding-3-small` model:
+
 - **Pricing**: $0.02 per 1M tokens (Standard tier)
 - **Batch API**: $0.01 per 1M tokens (50% cheaper for async operations)
 
 **Typical usage patterns**:
+
 - Storing conversation context: ~500 tokens per message
 - Querying memory: ~100 tokens per query
 - 1000 messages stored + 500 queries = ~550K tokens ≈ **$0.01**

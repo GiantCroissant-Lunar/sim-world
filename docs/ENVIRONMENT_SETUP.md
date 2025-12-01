@@ -27,10 +27,12 @@ curl http://localhost:8529/_api/version
 #### Windows Connection
 
 ArangoDB is accessible at:
+
 - **Tailscale IP**: `http://100.79.159.89:8529`
 - **MagicDNS**: `http://juis-mac-mini:8529`
 
 Test connectivity:
+
 ```powershell
 # From Windows
 curl http://100.79.159.89:8529/_api/version
@@ -41,6 +43,7 @@ curl http://juis-mac-mini:8529/_api/version
 #### ArangoDB Web UI
 
 Open in browser: `http://100.79.159.89:8529`
+
 - Username: `root`
 - Password: `simworld_dev`
 
@@ -60,6 +63,7 @@ Create `appsettings.Development.json` in your API project:
 ```
 
 Or use environment variables:
+
 ```powershell
 $env:ARANGODB_URL = "http://100.79.159.89:8529"
 $env:ARANGODB_DATABASE = "simworld"
@@ -70,11 +74,13 @@ $env:ARANGODB_PASSWORD = "simworld_dev"
 ## Development Workflow
 
 ### Windows (Development)
+
 - Write code in VS Code
 - Run .NET build/test locally
 - Connect to ArangoDB on Mac Mini
 
 ### Mac Mini (Infrastructure)
+
 - Runs ArangoDB in Docker
 - Always-on via `restart: unless-stopped`
 - Accessible via Tailscale from anywhere
@@ -84,16 +90,19 @@ $env:ARANGODB_PASSWORD = "simworld_dev"
 ### Can't connect to ArangoDB
 
 1. Check Tailscale is running:
+
    ```powershell
    tailscale status
    ```
 
 2. Verify Mac Mini is online:
+
    ```powershell
    ping 100.79.159.89
    ```
 
 3. Check Docker is running on Mac:
+
    ```bash
    ssh juis-mac-mini "docker ps"
    ```

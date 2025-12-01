@@ -2,12 +2,12 @@
 
 ## Service URLs (from Windows)
 
-| Service | URL | Credentials |
-|---------|-----|-------------|
-| ArangoDB Web UI | http://juis-mac-mini:8529 | root / simworld_dev |
-| Letta API | http://juis-mac-mini:8283 | (no auth in dev) |
-| PostgreSQL (Letta) | postgresql://letta:letta_dev@juis-mac-mini:5432/letta | - |
-| PostgreSQL (Tiles) | postgresql://letta:letta_dev@juis-mac-mini:5432/tiles | - |
+| Service            | URL                                                   | Credentials         |
+| ------------------ | ----------------------------------------------------- | ------------------- |
+| ArangoDB Web UI    | http://juis-mac-mini:8529                             | root / simworld_dev |
+| Letta API          | http://juis-mac-mini:8283                             | (no auth in dev)    |
+| PostgreSQL (Letta) | postgresql://letta:letta_dev@juis-mac-mini:5432/letta | -                   |
+| PostgreSQL (Tiles) | postgresql://letta:letta_dev@juis-mac-mini:5432/tiles | -                   |
 
 ## Task Commands (Recommended Way)
 
@@ -75,6 +75,7 @@ docker compose up -d
 ## Windows - Connection Examples
 
 ### PowerShell - Test Connectivity
+
 ```powershell
 # Test Tailscale connectivity
 ping juis-mac-mini
@@ -87,6 +88,7 @@ Invoke-WebRequest -Uri "http://juis-mac-mini:8283/v1/health"
 ```
 
 ### C# - Connection Strings
+
 ```csharp
 // appsettings.Development.json
 {
@@ -100,6 +102,7 @@ Invoke-WebRequest -Uri "http://juis-mac-mini:8283/v1/health"
 ## Letta - Quick Start
 
 ### CLI (install once)
+
 ```bash
 pip install letta
 
@@ -111,6 +114,7 @@ letta run
 ```
 
 ### Python SDK
+
 ```python
 from letta import create_client
 
@@ -129,11 +133,13 @@ response = client.send_message(
 ## Cost Tracking
 
 ### OpenAI Embedding Costs
+
 - Model: `text-embedding-3-small`
 - Standard tier: **$0.02 per 1M tokens**
 - Batch tier: **$0.01 per 1M tokens**
 
 ### Estimate Your Usage
+
 ```python
 # Rough estimate:
 # - 1 message stored = ~500 tokens
@@ -151,6 +157,7 @@ print(f"Estimated cost: ${cost:.4f}")
 ## Troubleshooting
 
 ### Can't connect from Windows?
+
 ```bash
 # 1. Check Tailscale
 tailscale status
@@ -163,6 +170,7 @@ telnet juis-mac-mini 8529
 ```
 
 ### Service won't start on Mac Mini?
+
 ```bash
 # Check what's wrong
 docker compose logs [service-name]
@@ -181,6 +189,7 @@ docker compose up -d
 ```
 
 ### Letta returns errors?
+
 ```bash
 # Check OpenAI API key is set
 cat .env | grep OPENAI_API_KEY
@@ -195,6 +204,7 @@ docker compose restart letta
 ## Backup & Restore
 
 ### Backup ArangoDB
+
 ```bash
 docker exec simworld-arangodb arangodump \
   --server.password simworld_dev \
@@ -206,11 +216,13 @@ docker cp simworld-arangodb:/backup ./arangodb-backup
 ```
 
 ### Backup PostgreSQL (Letta data)
+
 ```bash
 docker exec simworld-postgres pg_dump -U letta letta > letta-backup-$(date +%Y%m%d).sql
 ```
 
 ### Restore PostgreSQL
+
 ```bash
 cat letta-backup-20251201.sql | docker exec -i simworld-postgres psql -U letta letta
 ```
@@ -219,10 +231,10 @@ cat letta-backup-20251201.sql | docker exec -i simworld-postgres psql -U letta l
 
 Two databases on port 5432:
 
-| Database | Purpose | Access |
-|----------|---------|--------|
-| `letta` | Letta agent memory storage | postgresql://letta:letta_dev@juis-mac-mini:5432/letta |
-| `tiles` | BruTile map tile cache (PostGIS) | postgresql://letta:letta_dev@juis-mac-mini:5432/tiles |
+| Database | Purpose                          | Access                                                |
+| -------- | -------------------------------- | ----------------------------------------------------- |
+| `letta`  | Letta agent memory storage       | postgresql://letta:letta_dev@juis-mac-mini:5432/letta |
+| `tiles`  | BruTile map tile cache (PostGIS) | postgresql://letta:letta_dev@juis-mac-mini:5432/tiles |
 
 ### Query Tiles Database
 
@@ -267,11 +279,13 @@ Mac Mini (100.79.159.89)
 ## Environment Variables
 
 Required in `.env` on Mac Mini:
+
 ```bash
 OPENAI_API_KEY=sk-proj-...your-key...
 ```
 
 Optional:
+
 ```bash
 ANTHROPIC_API_KEY=sk-ant-...    # For Claude models in Letta
 GEMINI_API_KEY=...              # For Gemini models in Letta

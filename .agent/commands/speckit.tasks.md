@@ -22,15 +22,18 @@ Each task should follow this structure:
 Clear description of what needs to be done.
 
 **Acceptance Criteria**:
+
 - [ ] Criterion 1
 - [ ] Criterion 2
 - [ ] Criterion 3
 
 **Files to Create/Modify**:
+
 - `path/to/file1.cs`
 - `path/to/file2.cs`
 
 **Testing**:
+
 - Unit tests for X
 - Integration tests for Y
 - Verify hash-chain integrity
@@ -39,31 +42,37 @@ Clear description of what needs to be done.
 ## Task Categories for Sim-World
 
 ### 1. Schema Definition Tasks
+
 - Create JSON schemas in `project/schemas/`
 - Generate DTOs using QuickType
 - Validate schemas
 
 ### 2. Contract Tasks (Interfaces & Models)
+
 - Define interfaces in `project/contracts/SimWorld.*/`
 - Create data models (records/structs)
 - NO behavior, NO external dependencies
 
 ### 3. Plugin Tasks (Implementations)
+
 - Implement services in `project/plugins/SimWorld.*/`
 - Create ECS systems
 - Add event emission logic
 
 ### 4. Event Store Tasks
+
 - Define new event types
 - Add to event significance policy
 - Update hash-chain logic
 
 ### 5. Database Tasks
+
 - Create ArangoDB collections
 - Define edge relationships
 - Write AQL queries
 
 ### 6. Testing Tasks
+
 - Write unit tests
 - Write integration tests
 - Oracle tests for deterministic replay

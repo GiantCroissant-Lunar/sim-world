@@ -9,12 +9,15 @@ Create or update the project constitution in `.specify/memory/constitution.md`. 
 ## What to Include
 
 ### 1. Project Vision & Mission
+
 - What is Sim-World trying to achieve?
 - What problem does it solve?
 - What makes it unique?
 
 ### 2. Core Principles
+
 Based on the existing project documentation, include:
+
 - **Traceability First**: Every element must have verifiable, replayable history
 - **Event-Sourced Everything**: Log events, derive state
 - **Graph-Native Thinking**: Model relationships as edges, not joins
@@ -24,6 +27,7 @@ Based on the existing project documentation, include:
 - **Deterministic Reproducibility**: Same seed + events = same world
 
 ### 3. Development Guidelines
+
 - Code quality standards
 - Testing requirements
 - Documentation expectations
@@ -31,6 +35,7 @@ Based on the existing project documentation, include:
 - Code review process
 
 ### 4. Technical Constraints
+
 - .NET 9 as the primary framework
 - ArangoDB for graph-native storage
 - Arch ECS for system architecture
@@ -38,6 +43,7 @@ Based on the existing project documentation, include:
 - No actual blockchain infrastructure (local hash-chain only)
 
 ### 5. What NOT to Do (Anti-Patterns)
+
 - No god objects (like Build-World's `TectonicsWorld`)
 - No monolithic services (like `VoronoiTectonicsService` at 1400+ lines)
 - No static generation - use tick-driven evolution
@@ -47,6 +53,7 @@ Based on the existing project documentation, include:
 ## Context
 
 Review the existing project documentation:
+
 - README.md
 - docs/rfcs/001-sim-world-architecture.md
 - docs/rfcs/002-event-sourcing-hash-chain.md

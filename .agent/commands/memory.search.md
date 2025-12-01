@@ -5,6 +5,7 @@ Search project memory for relevant context, patterns, and learnings.
 ## What This Does
 
 Uses supermemory's `search` API to find:
+
 - Past decisions and their rationale
 - Similar features or components you've built
 - Domain knowledge and insights
@@ -15,21 +16,25 @@ Uses supermemory's `search` API to find:
 ## When to Use
 
 ### Before Specifying
+
 - "Have we built similar features before?"
 - "What domain knowledge exists about [topic]?"
 - "What requirements patterns have we used?"
 
 ### Before Planning
+
 - "What technical patterns work for [problem]?"
 - "How did we implement [concept] before?"
 - "What architectural decisions have we made?"
 
 ### Before Implementing
+
 - "What code patterns exist for [task]?"
 - "What gotchas should I watch out for?"
 - "What performance insights do we have?"
 
 ### Anytime
+
 - "What did we learn about [topic]?"
 - "Why did we decide on [decision]?"
 - "Show me examples of [pattern]"
@@ -39,6 +44,7 @@ Uses supermemory's `search` API to find:
 Simply provide your search query, and I'll search supermemory for relevant context.
 
 **Example queries**:
+
 ```
 "event sourcing patterns"
 "hash chain implementation gotchas"
@@ -51,6 +57,7 @@ Simply provide your search query, and I'll search supermemory for relevant conte
 ## Search Tips
 
 ### Use Tags (if you tagged memories)
+
 ```
 "#ecs #architecture"
 "#events #hash-chain"
@@ -58,6 +65,7 @@ Simply provide your search query, and I'll search supermemory for relevant conte
 ```
 
 ### Use Categories
+
 ```
 "[DECISION] about event sourcing"
 "[PATTERN] for graph queries"
@@ -66,6 +74,7 @@ Simply provide your search query, and I'll search supermemory for relevant conte
 ```
 
 ### Be Specific
+
 ❌ "database stuff"
 ✅ "ArangoDB graph traversal performance"
 
@@ -75,6 +84,7 @@ Simply provide your search query, and I'll search supermemory for relevant conte
 ## Output
 
 I'll search supermemory and return:
+
 - Relevant memories found
 - Context and details
 - When the memory was stored

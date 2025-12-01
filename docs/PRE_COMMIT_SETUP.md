@@ -41,6 +41,7 @@ pre-commit install --hook-type commit-msg
 ## Available Hooks
 
 ### General Hooks
+
 - **trailing-whitespace**: Removes trailing whitespace
 - **end-of-file-fixer**: Ensures files end with newline
 - **check-yaml**: Validates YAML syntax
@@ -49,25 +50,31 @@ pre-commit install --hook-type commit-msg
 - **mixed-line-ending**: Ensures consistent line endings (LF)
 
 ### .NET Specific
+
 - **dotnet-format**: Formats C# code according to .NET conventions
 - **dotnet-build**: Validates that code builds successfully
 - **dotnet-restore**: Ensures NuGet packages are restored
 
 ### Docker
+
 - **hadolint-docker**: Lints Dockerfiles for best practices
 - **docker-compose-validate**: Validates docker-compose.yml syntax
 
 ### PowerShell
+
 - **powershell-syntax**: Validates PowerShell script syntax
 - **shfmt**: Formats shell and PowerShell scripts
 
 ### JSON Schema
+
 - **check-jsonschema**: Validates JSON schemas in `project/schemas/`
 
 ### Security
+
 - **detect-secrets**: Scans for potential secrets and API keys
 
 ### Formatting
+
 - **prettier**: Formats YAML, Markdown, JSON, and TOML files
 
 ## Usage
@@ -101,6 +108,7 @@ git commit --no-verify
 ### .NET Hooks
 
 The .NET hooks will:
+
 - Format C# code using `dotnet format`
 - Attempt to build the solution to catch compilation errors
 - Restore NuGet packages when needed
@@ -115,11 +123,13 @@ The .NET hooks will:
 ### Security Hooks
 
 The `detect-secrets` hook:
+
 - Scans for potential secrets, API keys, and sensitive data
 - Uses `.secrets.baseline` to track known secrets
 - Excludes `.env.example` files (which contain placeholder values)
 
 **To update baseline after adding new secrets:**
+
 ```bash
 detect-secrets scan --baseline .secrets.baseline
 ```
@@ -133,6 +143,7 @@ Validates JSON schema files in `project/schemas/` to ensure they follow proper s
 ### Customizing Hooks
 
 Edit `.pre-commit-config.yaml` to:
+
 - Add/remove hooks
 - Modify hook arguments
 - Change file patterns
@@ -144,7 +155,7 @@ Add `exclude` patterns to skip files for specific hooks:
 
 ```yaml
 - id: some-hook
-  exclude: '^docs/.*\.md$'  # Exclude Markdown files
+  exclude: '^docs/.*\.md$' # Exclude Markdown files
 ```
 
 ### Hook Arguments
@@ -153,7 +164,7 @@ Modify hook behavior with arguments:
 
 ```yaml
 - id: check-added-large-files
-  args: ['--maxkb=5000']  # Change max file size to 5MB
+  args: ["--maxkb=5000"] # Change max file size to 5MB
 ```
 
 ## Troubleshooting

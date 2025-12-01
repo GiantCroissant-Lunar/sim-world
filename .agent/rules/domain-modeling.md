@@ -25,12 +25,12 @@ public sealed class Language
     // Identity
     public required string Id { get; init; }
     public required string Name { get; init; }
-    
+
     // State (derived from events)
     public IReadOnlyList<Lexeme> Lexicon { get; private set; }
     public PhonologySystem Phonology { get; private set; }
     public IReadOnlyList<string> AncestorIds { get; private set; }
-    
+
     // Event application
     public Language ApplyEvent(LanguageEvent evt)
     {
@@ -41,15 +41,15 @@ public sealed class Language
             _ => this
         };
     }
-    
+
     private Language ApplySoundShift(SoundShiftEvent evt)
     {
         // Immutable update
         return this with
         {
-            Lexicon = Lexicon.Select(l => 
-                evt.AffectedLexemes.Contains(l.Id) 
-                    ? l.ApplySoundChange(evt.Rule) 
+            Lexicon = Lexicon.Select(l =>
+                evt.AffectedLexemes.Contains(l.Id)
+                    ? l.ApplySoundChange(evt.Rule)
                     : l
             ).ToList()
         };
@@ -79,20 +79,20 @@ public class SpeciationEventHandler : IEventHandler<SpeciationEvent>
 {
     private readonly IGraphDatabase _graphDb;
     private readonly IEventRepository _events;
-    
+
     public async Task<ValidationResult> Validate(SpeciationEvent evt)
     {
         // Check preconditions
         var parent = await _graphDb.GetDocument<Species>("species", evt.ParentId);
         if (parent == null)
             return ValidationResult.Failure($"Parent species {evt.ParentId} not found");
-        
+
         if (parent.Fitness < 0.5)
             return ValidationResult.Failure("Parent fitness too low for speciation");
-        
+
         return ValidationResult.Success();
     }
-    
+
     public async Task Handle(SpeciationEvent evt)
     {
         // Create new species document in graph
@@ -103,7 +103,7 @@ public class SpeciationEventHandler : IEventHandler<SpeciationEvent>
             Genome = evt.Genome
         };
         await _graphDb.InsertDocument("species", newSpecies);
-        
+
         // Create ancestry edge
         await _graphDb.InsertEdge("evolves_from", new
         {
@@ -151,7 +151,7 @@ public sealed record Genome(
         {
             [mutation] = newTraitValue
         };
-        
+
         return this with
         {
             Mutations = Mutations.Append(mutation).ToList(),
@@ -163,15 +163,15 @@ public sealed record Genome(
 
 ### 4. Entities vs Value Objects vs Events
 
-| Concept | Type | Reason |
-|---------|------|--------|
-| `Language` | Entity (projection) | Has identity, mutable via events |
-| `Species` | Entity (projection) | Has identity, evolves over time |
-| `WorldEvent` | Event | Immutable fact, hash-chained |
-| `WorldSeed` | Value Object | No identity, defined by values |
-| `Genome` | Value Object | No identity, immutable structure |
-| `Lexeme` | Entity | Has identity, meaning can shift |
-| `Glyph` | Entity | Has identity, visual representation |
+| Concept      | Type                | Reason                              |
+| ------------ | ------------------- | ----------------------------------- |
+| `Language`   | Entity (projection) | Has identity, mutable via events    |
+| `Species`    | Entity (projection) | Has identity, evolves over time     |
+| `WorldEvent` | Event               | Immutable fact, hash-chained        |
+| `WorldSeed`  | Value Object        | No identity, defined by values      |
+| `Genome`     | Value Object        | No identity, immutable structure    |
+| `Lexeme`     | Entity              | Has identity, meaning can shift     |
+| `Glyph`      | Entity              | Has identity, visual representation |
 
 ---
 
@@ -211,25 +211,25 @@ public sealed record SpeciationEvent
     public required string ParentId { get; init; }
     public required string NewSpeciesId { get; init; }
     public required Genome Genome { get; init; }
-    
+
     public async Task<ValidationResult> ValidateAsync(IGraphDatabase db)
     {
         var errors = new List<string>();
-        
+
         // Parent must exist
         var parent = await db.GetDocument<Species>("species", ParentId);
         if (parent == null)
             errors.Add($"Parent species {ParentId} not found");
-        
+
         // New ID must not exist
         var existing = await db.GetDocument<Species>("species", NewSpeciesId);
         if (existing != null)
             errors.Add($"Species {NewSpeciesId} already exists");
-        
+
         // Genome must be valid
         if (Genome.Traits.Count == 0)
             errors.Add("Genome must have at least one trait");
-        
+
         return new ValidationResult(errors);
     }
 }
@@ -243,21 +243,21 @@ public sealed class Language
     public ValidationResult Validate()
     {
         var errors = new List<string>();
-        
+
         if (string.IsNullOrWhiteSpace(Name))
             errors.Add("Name is required");
-        
+
         if (Lexicon.Count == 0)
             errors.Add("Language must have at least one lexeme");
-        
+
         // Cross-reference validation
         var orphanedLexemes = Lexicon
             .Where(l => !l.OrthForms.Any())
             .Select(l => l.Id);
-        
+
         if (orphanedLexemes.Any())
             errors.Add($"Lexemes without orthographic forms: {string.Join(", ", orphanedLexemes)}");
-        
+
         return new ValidationResult(errors);
     }
 }
@@ -302,7 +302,7 @@ public sealed class Language
             AncestorIds = this.AncestorIds
         };
     }
-    
+
     // Or use record syntax if Language is a record
     // return this with { Lexicon = Lexicon.Append(newLexeme).ToList() };
 }
@@ -314,14 +314,14 @@ public sealed class Language
 public sealed class Species
 {
     private readonly List<string> _mutations;
-    
+
     public IReadOnlyList<string> Mutations => _mutations;
-    
+
     public Species(IEnumerable<string> mutations)
     {
         _mutations = mutations.ToList();
     }
-    
+
     public Species WithMutation(string mutation)
     {
         return new Species(_mutations.Append(mutation));
@@ -340,7 +340,7 @@ public class LanguageProjection
 {
     private readonly IEventRepository _events;
     private readonly IGraphDatabase _graph;
-    
+
     public async Task<Language> BuildAsync(string languageId, long? upToTick = null)
     {
         // Get all events for this language
@@ -349,7 +349,7 @@ public class LanguageProjection
             entityId: languageId,
             upToTick: upToTick
         );
-        
+
         // Start with initial state
         var language = new Language
         {
@@ -359,16 +359,16 @@ public class LanguageProjection
             Phonology = PhonologySystem.Default(),
             AncestorIds = new List<string>()
         };
-        
+
         // Apply events in order
         foreach (var evt in events.OrderBy(e => e.Tick))
         {
             language = await ApplyEvent(language, evt);
         }
-        
+
         return language;
     }
-    
+
     private async Task<Language> ApplyEvent(Language current, WorldEvent evt)
     {
         var handler = _eventHandlers[evt.EventType];
@@ -385,33 +385,33 @@ For performance, use snapshots:
 public class LanguageProjection
 {
     private readonly ISnapshotStore _snapshots;
-    
+
     public async Task<Language> BuildAsync(string languageId, long? upToTick = null)
     {
         // Try to load snapshot
         var snapshot = await _snapshots.GetLatestAsync(languageId, upToTick);
-        
+
         long startTick = snapshot?.Tick + 1 ?? 0;
         var language = snapshot?.State ?? CreateInitialState(languageId);
-        
+
         // Apply events since snapshot
         var events = await _events.GetEventsAsync(
             entityId: languageId,
             fromTick: startTick,
             upToTick: upToTick
         );
-        
+
         foreach (var evt in events.OrderBy(e => e.Tick))
         {
             language = await ApplyEvent(language, evt);
         }
-        
+
         // Save snapshot if enough events have passed
         if (events.Count() > 1000)
         {
             await _snapshots.SaveAsync(languageId, language, upToTick ?? events.Last().Tick);
         }
-        
+
         return language;
     }
 }
@@ -435,7 +435,7 @@ public class SpeciesEventHandler : IEventHandler<SpeciationEvent>
             name = evt.Name,
             genome = evt.Genome
         });
-        
+
         await _graphDb.InsertEdge("evolves_from", new
         {
             _from = $"species/{evt.NewSpeciesId}",
@@ -443,7 +443,7 @@ public class SpeciesEventHandler : IEventHandler<SpeciationEvent>
             speciationEventId = evt.EventId,
             tick = evt.Tick
         });
-        
+
         // 2. Publish domain event (for projections)
         await _eventBus.PublishAsync(new SpeciesCreatedDomainEvent
         {
@@ -462,18 +462,18 @@ public async Task<Language> BuildLanguageWithAncestry(string languageId)
 {
     // Build projection from events
     var language = await _projection.BuildAsync(languageId);
-    
+
     // Enrich with graph data
     const string query = @"
         FOR ancestor IN 1..10 OUTBOUND @languageId evolves_from
           RETURN ancestor._key
     ";
-    
+
     var ancestorIds = await _graphDb.QueryAsync<string>(query, new
     {
         languageId = $"languages/{languageId}"
     });
-    
+
     return language with { AncestorIds = ancestorIds.ToList() };
 }
 ```
@@ -534,16 +534,16 @@ public sealed class Language
 {
     // State
     public IReadOnlyList<Lexeme> Lexicon { get; private set; }
-    
+
     // Behavior
     public IEnumerable<Lexeme> FindBySemanticDomain(string domain)
     {
         return Lexicon.Where(l => l.SemanticDomain == domain);
     }
-    
+
     public double CalculatePhonologicalComplexity()
     {
-        return Phonology.Consonants.Count * 0.5 + 
+        return Phonology.Consonants.Count * 0.5 +
                Phonology.Vowels.Count * 0.3 +
                Phonology.Tones.Count * 0.2;
     }

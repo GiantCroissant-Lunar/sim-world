@@ -1,6 +1,6 @@
 ---
 description: Guidelines for schema-first design with JSON Schema and event sourcing in Sim-World
-applyTo: '**/*'
+applyTo: "**/*"
 ---
 
 # Sim-World Schema & Event Guidelines
@@ -8,18 +8,21 @@ applyTo: '**/*'
 ## Core Principles
 
 ### 1. Schema-First Design
+
 - **ALWAYS** define JSON schemas before writing C# code
 - Schemas live in `schemas/*.schema.json`
 - DTOs are generated via QuickType - **NEVER hand-write DTOs**
 - Domain models are separate from DTOs
 
 ### 2. Event Sourcing
+
 - Every world change is a `WorldEvent`
 - Events are append-only and hash-chained
 - State is derived from replaying events
 - Use snapshots for performance, not as primary storage
 
 ### 3. Graph-Native Thinking
+
 - Relationships are first-class (ArangoDB edges)
 - Query patterns: ancestry, lineage, etymology, causality
 - Use AQL for graph traversals, not client-side joins
@@ -28,16 +31,17 @@ applyTo: '**/*'
 
 ### When to Emit Events
 
-| Scenario | Emit Event? | Event Type |
-|----------|-------------|------------|
-| Species mutation | ✅ Yes | `Speciation` or `Mutation` |
-| Sound change applied | ✅ Yes | `SoundShift` |
-| Settlement founded | ✅ Yes | `SettlementFounded` |
-| Temperature calculated | ❌ No | (Derived from simulation) |
-| Every erosion tick | ❌ No | (Too granular) |
-| Epoch transition | ✅ Yes | `EpochStart`/`EpochEnd` |
+| Scenario               | Emit Event? | Event Type                 |
+| ---------------------- | ----------- | -------------------------- |
+| Species mutation       | ✅ Yes      | `Speciation` or `Mutation` |
+| Sound change applied   | ✅ Yes      | `SoundShift`               |
+| Settlement founded     | ✅ Yes      | `SettlementFounded`        |
+| Temperature calculated | ❌ No       | (Derived from simulation)  |
+| Every erosion tick     | ❌ No       | (Too granular)             |
+| Epoch transition       | ✅ Yes      | `EpochStart`/`EpochEnd`    |
 
 ### Event Granularity
+
 - **Log what a historian would record**, not every micro-step
 - For continuous processes (erosion), log summary events periodically
 - For discrete events (speciation, war), log each one
@@ -45,6 +49,7 @@ applyTo: '**/*'
 ## Hash Chain Integrity
 
 ### Computing Hashes
+
 ```csharp
 // Canonical form for hashing
 var canonical = new {
@@ -60,6 +65,7 @@ var hash = SHA256(JsonSerialize(canonical));
 ```
 
 ### Verification
+
 - Always verify chain integrity after bulk imports
 - Log verification failures with context
 - Never modify existing events - append corrections instead
@@ -89,6 +95,7 @@ World
 ## ArangoDB Collections
 
 ### Document Collections
+
 - `worlds` - World root documents
 - `events` - Hash-chained world events
 - `species` - Species definitions
@@ -102,6 +109,7 @@ World
 - `regions` - Geographic regions
 
 ### Edge Collections
+
 - `evolves_from` - Species/language ancestry
 - `derived_from` - Lexeme etymology
 - `written_as` - Lexeme → OrthForm/Glyph
@@ -113,6 +121,7 @@ World
 ## Common Patterns
 
 ### Emitting an Event
+
 ```csharp
 await _events.AppendAsync(
     worldId: world.Id,
@@ -131,12 +140,14 @@ await _events.AppendAsync(
 ```
 
 ### Querying Ancestry
+
 ```aql
 FOR ancestor IN 1..10 OUTBOUND @startNode evolves_from
     RETURN ancestor
 ```
 
 ### Querying Etymology
+
 ```aql
 FOR v, e, p IN 1..20 OUTBOUND @lexeme derived_from
     RETURN { form: v.protoForm, rule: e.soundChangeApplied }

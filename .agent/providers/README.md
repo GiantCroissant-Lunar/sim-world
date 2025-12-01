@@ -13,6 +13,7 @@ This directory contains platform-specific guidance for different AI coding assis
 **Primary documentation**: See [`CLAUDE.md`](../../CLAUDE.md) in project root.
 
 **Quick reference**:
+
 - Event sourcing patterns
 - Graph database queries
 - Schema-first design
@@ -23,6 +24,7 @@ This directory contains platform-specific guidance for different AI coding assis
 **Configuration**: See [`.windsurf/rules/`](../../.windsurf/rules/) in project root.
 
 **Sim-world specific**:
+
 - Event handler patterns
 - AQL query optimization
 - Projection building
@@ -32,6 +34,7 @@ This directory contains platform-specific guidance for different AI coding assis
 **Configuration**: Uses parent configuration from `../../../.agent/providers/`.
 
 **Sim-world context**:
+
 - Event type suggestions
 - Graph traversal patterns
 - DTO mapping boilerplate
@@ -41,6 +44,7 @@ This directory contains platform-specific guidance for different AI coding assis
 **Configuration**: Uses parent configuration from `../../../.agent/providers/`.
 
 **Sim-world context**:
+
 - Event validation patterns
 - Hash computation helpers
 - Schema generation

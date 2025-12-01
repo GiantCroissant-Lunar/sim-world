@@ -114,7 +114,7 @@ public sealed class SoundShiftEvent
 
     // Domain logic
     public ValidationResult Validate() { /* ... */ }
-    
+
     // Event application
     public async Task<Language> ApplyTo(Language language) { /* ... */ }
 }
@@ -339,14 +339,14 @@ public async Task<WorldEvent> EmitEvent(
     // Validate payload against schema
     var schemaName = GetSchemaForEventType(eventType);
     var validationResult = await _schemaValidator.ValidateAsync(schemaName, payload);
-    
+
     if (!validationResult.IsValid)
     {
         throw new InvalidEventPayloadException(
-            eventType, 
+            eventType,
             validationResult.Errors);
     }
-    
+
     // Proceed with emission...
 }
 ```
@@ -373,9 +373,9 @@ public class SoundShiftHandler : IEventHandler<SoundShiftPayload>
         // Deserialize to strongly-typed payload
         var payload = JsonSerializer.Deserialize<SoundShiftPayloadDto>(
             evt.Payload.RootElement.GetRawText());
-        
+
         var domain = payload.ToDomain();
-        
+
         // Apply event logic...
     }
 }
@@ -392,7 +392,7 @@ public static class EventSchemaRegistry
         ["Speciation"] = "speciation-payload.schema.json",
         ["PlateUplift"] = "plate-uplift-payload.schema.json"
     };
-    
+
     public static string GetSchemaForEventType(string eventType)
     {
         if (!EventTypeToSchema.TryGetValue(eventType, out var schema))

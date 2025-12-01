@@ -23,6 +23,7 @@ Currently, no sim-world-specific adapters are defined. Future adapters may inclu
 **Purpose**: Graph database operations for evolutionary relationships.
 
 **Responsibilities**:
+
 - Document CRUD operations
 - Edge creation and traversal
 - AQL query execution
@@ -36,6 +37,7 @@ Currently, no sim-world-specific adapters are defined. Future adapters may inclu
 **Purpose**: Event sourcing and hash chain management.
 
 **Responsibilities**:
+
 - Event appending with hash chain validation
 - Event replay for projections
 - Snapshot management
@@ -48,6 +50,7 @@ Currently, no sim-world-specific adapters are defined. Future adapters may inclu
 **Purpose**: Integration with world visualization tools.
 
 **Potential integrations**:
+
 - Fantasy Map Generator (for terrain visualization)
 - Custom species evolution tree visualizer
 - Language family tree generator
@@ -81,12 +84,12 @@ public interface IGraphDatabase
 public class ArangoDbAdapter : IGraphDatabase
 {
     private readonly IArangoContext _context;
-    
+
     public async Task<T?> GetDocument<T>(string collection, string key)
     {
         // Implementation
     }
-    
+
     // ... other methods
 }
 
