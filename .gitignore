@@ -34,3 +34,6 @@ ref-projects/
 # Pre-commit
 .secrets.baseline
 .pre-commit-hooks.yaml
+
+# Agent memory (state, not configuration)
+.specify/memory/

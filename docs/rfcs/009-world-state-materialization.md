@@ -1,8 +1,11 @@
 # RFC-009: World State Materialization & Snapshots
 
 ## Status: Draft
+
 ## Author: (Planning Document)
+
 ## Created: 2024-12-01
+
 ## Depends On: RFC-001, RFC-002
 
 ---
@@ -24,12 +27,12 @@ Key concepts:
 
 ### 2.1 Event Sourcing Trade-offs
 
-| Aspect | Benefit | Challenge |
-|--------|---------|-----------|
-| **History** | Complete audit trail | Replay can be slow |
-| **Integrity** | Hash-chain verification | Current state not stored |
-| **Debugging** | Full replay capability | Queries need materialized views |
-| **Storage** | Append-only, simple | State reconstruction overhead |
+| Aspect        | Benefit                 | Challenge                       |
+| ------------- | ----------------------- | ------------------------------- |
+| **History**   | Complete audit trail    | Replay can be slow              |
+| **Integrity** | Hash-chain verification | Current state not stored        |
+| **Debugging** | Full replay capability  | Queries need materialized views |
+| **Storage**   | Append-only, simple     | State reconstruction overhead   |
 
 ### 2.2 Query Patterns Requiring Materialization
 
@@ -75,17 +78,17 @@ public interface IEventProjector
     /// The event types this projector handles.
     /// </summary>
     IReadOnlySet<string> HandledEventTypes { get; }
-    
+
     /// <summary>
     /// The domain layer this projector operates on.
     /// </summary>
     string DomainLayer { get; }
-    
+
     /// <summary>
     /// Apply an event to update materialized state.
     /// </summary>
     Task ApplyAsync(WorldEvent evt, IProjectionContext context, CancellationToken ct = default);
-    
+
     /// <summary>
     /// Rebuild all state from a sequence of events.
     /// </summary>
@@ -99,7 +102,7 @@ public interface IProjectionContext
 {
     string WorldId { get; }
     CanonicalTick CurrentTick { get; }
-    
+
     // State access
     Task<T?> GetAsync<T>(string collection, string id, CancellationToken ct = default);
     Task UpsertAsync<T>(string collection, T document, CancellationToken ct = default);
@@ -120,9 +123,9 @@ public class SettlementProjector : IEventProjector
         "SettlementDestroyed",
         "SettlementRebuilt"
     };
-    
+
     public string DomainLayer => "Settlement";
-    
+
     public async Task ApplyAsync(WorldEvent evt, IProjectionContext ctx, CancellationToken ct)
     {
         switch (evt.EventType)
@@ -142,11 +145,11 @@ public class SettlementProjector : IEventProjector
                 break;
         }
     }
-    
+
     private async Task HandleFoundedAsync(WorldEvent evt, IProjectionContext ctx, CancellationToken ct)
     {
         var payload = evt.Payload.Deserialize<SettlementFoundedPayload>();
-        
+
         var settlement = new Settlement
         {
             Id = evt.EntityId,
@@ -157,18 +160,18 @@ public class SettlementProjector : IEventProjector
             FoundedTick = evt.Tick,
             Status = SettlementStatus.Active
         };
-        
+
         await ctx.UpsertAsync("settlements", settlement, ct);
     }
-    
+
     private async Task HandlePopulationChangeAsync(WorldEvent evt, IProjectionContext ctx, CancellationToken ct)
     {
         var settlement = await ctx.GetAsync<Settlement>("settlements", evt.EntityId, ct);
         if (settlement == null) return;
-        
+
         var payload = evt.Payload.Deserialize<PopulationChangePayload>();
         settlement = settlement with { Population = payload.NewPopulation };
-        
+
         await ctx.UpsertAsync("settlements", settlement, ct);
     }
 }
@@ -190,14 +193,14 @@ public record WorldSnapshot
     public required string WorldId { get; init; }
     public required CanonicalTick Tick { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
-    
+
     // Hash chain reference
     public required string LastEventHash { get; init; }  // Hash of last event included
     public required int EventCount { get; init; }         // Total events up to this tick
-    
+
     // State checksums for verification
     public required Dictionary<string, string> CollectionHashes { get; init; }
-    
+
     // Metadata
     public required SnapshotType Type { get; init; }
     public required long CompressedSizeBytes { get; init; }
@@ -222,26 +225,26 @@ public interface ISnapshotStore
     /// Save a full world snapshot.
     /// </summary>
     Task SaveSnapshotAsync(
-        string worldId, 
+        string worldId,
         CanonicalTick tick,
         Stream compressedState,
         CancellationToken ct = default);
-    
+
     /// <summary>
     /// Get the nearest snapshot at or before a tick.
     /// </summary>
     Task<WorldSnapshot?> GetNearestSnapshotAsync(
-        string worldId, 
+        string worldId,
         CanonicalTick targetTick,
         CancellationToken ct = default);
-    
+
     /// <summary>
     /// Load snapshot state into a stream.
     /// </summary>
     Task<Stream> LoadSnapshotAsync(
         string snapshotId,
         CancellationToken ct = default);
-    
+
     /// <summary>
     /// List all snapshots for a world.
     /// </summary>
@@ -296,10 +299,10 @@ public class DefaultSnapshotPolicy : ISnapshotPolicy
 {
     /// <summary>Take snapshot every N events</summary>
     public int EventInterval { get; init; } = 10000;
-    
+
     /// <summary>Take snapshot every N ticks</summary>
     public long TickInterval { get; init; } = 1000000;
-    
+
     /// <summary>Always snapshot on these event types</summary>
     public HashSet<string> ForceSnapshotEvents { get; init; } = new()
     {
@@ -307,18 +310,18 @@ public class DefaultSnapshotPolicy : ISnapshotPolicy
         "PhaseTransition",
         "Cataclysm"
     };
-    
+
     public bool ShouldSnapshot(WorldEvent evt, SnapshotContext ctx)
     {
         if (ForceSnapshotEvents.Contains(evt.EventType))
             return true;
-            
+
         if (ctx.EventsSinceLastSnapshot >= EventInterval)
             return true;
-            
+
         if (evt.Tick - ctx.LastSnapshotTick.Value >= TickInterval)
             return true;
-            
+
         return false;
     }
 }
@@ -359,7 +362,7 @@ public interface IWorldStateReconstructor
         CanonicalTick targetTick,
         ReconstructionOptions? options = null,
         CancellationToken ct = default);
-    
+
     /// <summary>
     /// Verify that current state matches replayed events.
     /// </summary>
@@ -372,10 +375,10 @@ public record ReconstructionOptions
 {
     /// <summary>Which layers to reconstruct (null = all)</summary>
     public HashSet<string>? Layers { get; init; }
-    
+
     /// <summary>Whether to persist reconstructed state</summary>
     public bool Persist { get; init; } = false;
-    
+
     /// <summary>Whether to verify hashes during reconstruction</summary>
     public bool VerifyHashes { get; init; } = true;
 }
@@ -400,11 +403,11 @@ public record ReconstructedWorld
 public interface IWorldStateReader
 {
     CanonicalTick Tick { get; }
-    
+
     // Entity access
     Task<T?> GetAsync<T>(string collection, string id, CancellationToken ct = default);
     IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, CancellationToken ct = default);
-    
+
     // Layer-specific accessors
     IRegionReader Regions { get; }
     ISpeciesReader Species { get; }
@@ -428,7 +431,7 @@ public class LiveProjectionService
     private readonly IEventStore _events;
     private readonly IEnumerable<IEventProjector> _projectors;
     private readonly IProjectionContext _context;
-    
+
     public async Task ProcessEventAsync(WorldEvent evt, CancellationToken ct)
     {
         foreach (var projector in _projectors)
@@ -439,17 +442,17 @@ public class LiveProjectionService
             }
         }
     }
-    
+
     /// <summary>
     /// Catch up from a specific tick (e.g., after restart).
     /// </summary>
     public async Task CatchUpFromAsync(
-        string worldId, 
+        string worldId,
         CanonicalTick fromTick,
         CancellationToken ct)
     {
         var events = _events.GetEventsAsync(worldId, fromTick: fromTick.Value);
-        
+
         await foreach (var evt in events.WithCancellation(ct))
         {
             await ProcessEventAsync(evt, ct);
@@ -473,6 +476,49 @@ public record ProjectionCheckpoint
 }
 ```
 
+### 6.3 Projector Execution Order
+
+Projectors must execute in layer dependency order (per RFC-010) to ensure consistency:
+
+```
+1. World       (Genesis, epochs)
+2. Spatial     (Regions, boundaries)
+3. Geology     (Plates, terrain)
+4. Climate     (Temperature, rainfall)
+5. Hydrology   (Rivers, lakes)
+6. Species     (Organisms, populations)
+7. Culture     (Cultures, traits)
+8. Settlement  (Towns, cities)
+9. Political   (States, borders)
+10. Language   (Languages, scripts)
+```
+
+**Why order matters**: A `SettlementFounded` event references a `RegionId`. If the Region projector hasn't run yet, the settlement projector would fail to resolve the region.
+
+```csharp
+public class OrderedProjectionService
+{
+    private static readonly string[] LayerOrder =
+    {
+        "World", "Spatial", "Geology", "Climate", "Hydrology",
+        "Species", "Culture", "Settlement", "Political", "Language"
+    };
+
+    public async Task ProjectEventAsync(WorldEvent evt, CancellationToken ct)
+    {
+        // Get projectors for this event, sorted by layer order
+        var projectors = _projectors
+            .Where(p => p.HandledEventTypes.Contains(evt.EventType))
+            .OrderBy(p => Array.IndexOf(LayerOrder, p.DomainLayer));
+
+        foreach (var projector in projectors)
+        {
+            await projector.ApplyAsync(evt, _context, ct);
+        }
+    }
+}
+```
+
 ---
 
 ## 7. Verification & Consistency
@@ -489,7 +535,7 @@ public interface IStateVerifier
         string worldId,
         string collection,
         CancellationToken ct = default);
-    
+
     /// <summary>
     /// Verify that replaying events produces the same state hash.
     /// </summary>
@@ -512,19 +558,19 @@ public class ConsistencyChecker
     public async Task<ConsistencyReport> CheckAsync(string worldId, CancellationToken ct)
     {
         var report = new ConsistencyReport();
-        
+
         // Check: All referenced entities exist
         await CheckEntityReferencesAsync(worldId, report, ct);
-        
+
         // Check: Population sums match
         await CheckPopulationConsistencyAsync(worldId, report, ct);
-        
+
         // Check: Region hierarchies are valid
         await CheckRegionHierarchyAsync(worldId, report, ct);
-        
+
         // Check: Event chain is unbroken
         await CheckEventChainAsync(worldId, report, ct);
-        
+
         return report;
     }
 }
@@ -569,11 +615,11 @@ public class ParallelProjectionService
     {
         // Group by domain layer
         var byLayer = events.GroupBy(e => e.DomainLayer);
-        
+
         // Project each layer in parallel
-        var tasks = byLayer.Select(group => 
+        var tasks = byLayer.Select(group =>
             ProjectLayerAsync(group.Key, group.ToList(), ct));
-            
+
         await Task.WhenAll(tasks);
     }
 }
@@ -590,16 +636,16 @@ public class SnapshotCompressor
     {
         var output = new MemoryStream();
         await using var brotli = new BrotliStream(output, CompressionLevel.Optimal);
-        
+
         // Serialize state to compressed stream
         await SerializeStateAsync(state, brotli, ct);
-        
+
         output.Position = 0;
         return output;
     }
-    
+
     public async Task DecompressIntoAsync(
-        Stream compressed, 
+        Stream compressed,
         IProjectionContext context,
         CancellationToken ct)
     {
@@ -671,11 +717,10 @@ This enables the "traceable world" vision: complete history via events, fast que
 
 ## Appendix A: Related RFCs
 
-| RFC | Relationship |
-|-----|-------------|
-| RFC-001 | Architecture overview |
-| RFC-002 | Event sourcing foundation |
-| RFC-008 | Region state materialization |
-| RFC-010 | Cross-layer causality affects projection order |
+| RFC     | Relationship                                      |
+| ------- | ------------------------------------------------- |
+| RFC-001 | Architecture overview                             |
+| RFC-002 | Event sourcing foundation                         |
+| RFC-008 | Region state materialization                      |
+| RFC-010 | Cross-layer causality affects projection order    |
 | RFC-011 | Schema versioning affects projector compatibility |
-

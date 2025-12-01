@@ -1,8 +1,11 @@
 # RFC-010: Cross-Layer Causality & Inference Rules
 
 ## Status: Draft
+
 ## Author: (Planning Document)
+
 ## Created: 2024-12-01
+
 ## Depends On: RFC-001, RFC-002
 
 ---
@@ -48,13 +51,13 @@ From RFC-002, events have:
 public sealed record WorldEvent
 {
     // ... other fields ...
-    
+
     /// <summary>
     /// The single event that directly triggered this event.
     /// Null for root-cause events (external triggers, scheduled events).
     /// </summary>
     public string? CausalEventId { get; init; }
-    
+
     /// <summary>
     /// Groups events into causal chains for UI visualization.
     /// All events in a cascade share the same chain ID.
@@ -114,16 +117,16 @@ Level 6: LANGUAGE (SoundShift, ScriptReform)
 
 ### 3.2 Allowed Causality Directions
 
-| From Layer | Can Cause Events In |
-|------------|---------------------|
-| World | Geology, Climate, Species, Culture, Political, Language |
-| Geology | Climate, Hydrology, Species, Culture |
-| Climate | Hydrology, Species, Culture |
-| Hydrology | Species, Culture, Settlement |
-| Species | Culture (domestication, hunting) |
-| Culture | Political, Language, Settlement |
-| Political | Culture, Language, Settlement |
-| Language | (terminal layer - no downstream) |
+| From Layer | Can Cause Events In                                     |
+| ---------- | ------------------------------------------------------- |
+| World      | Geology, Climate, Species, Culture, Political, Language |
+| Geology    | Climate, Hydrology, Species, Culture                    |
+| Climate    | Hydrology, Species, Culture                             |
+| Hydrology  | Species, Culture, Settlement                            |
+| Species    | Culture (domestication, hunting)                        |
+| Culture    | Political, Language, Settlement                         |
+| Political  | Culture, Language, Settlement                           |
+| Language   | (terminal layer - no downstream)                        |
 
 **Reverse causality is NOT allowed** (e.g., a war cannot cause a volcano).
 
@@ -141,21 +144,21 @@ public record CausalityRule
 {
     public required string Id { get; init; }
     public required string Name { get; init; }
-    
+
     // Trigger conditions
     public required string TriggerEventType { get; init; }
     public required string TriggerDomainLayer { get; init; }
     public required string? TriggerCondition { get; init; }  // Expression (see §4.2)
-    
+
     // Effect
     public required string EffectEventType { get; init; }
     public required string EffectDomainLayer { get; init; }
-    
+
     // Control
     public required float Probability { get; init; }          // 0.0 to 1.0
     public required int DelayTicks { get; init; }             // Ticks before effect
     public required int MaxPropagationDepth { get; init; }    // Cascade limit
-    
+
     // Metadata
     public required CausalityCategory Category { get; init; }
     public string? Description { get; init; }
@@ -195,50 +198,50 @@ Conditions use a simple expression language (or Microsoft.RulesEngine expression
 
 ### 5.1 Geology → Climate
 
-| Trigger | Effect | Condition | Probability |
-|---------|--------|-----------|-------------|
-| PlateUplift | RainShadow | elevation > 2000m | 0.9 |
-| VolcanicEruption | GlobalCooling | VEI >= 6 | 0.95 |
-| PlateUplift | RiverCourseChange | affects major watershed | 0.7 |
+| Trigger          | Effect            | Condition               | Probability |
+| ---------------- | ----------------- | ----------------------- | ----------- |
+| PlateUplift      | RainShadow        | elevation > 2000m       | 0.9         |
+| VolcanicEruption | GlobalCooling     | VEI >= 6                | 0.95        |
+| PlateUplift      | RiverCourseChange | affects major watershed | 0.7         |
 
 ### 5.2 Climate → Species
 
-| Trigger | Effect | Condition | Probability |
-|---------|--------|-----------|-------------|
-| IceAgeStart | SpeciesBottleneck | tropical species in affected region | 0.6 |
-| Desertification | SpeciesExtinction | small population, low mobility | 0.4 |
-| ClimateZoneShift | Speciation | isolated population | 0.3 |
+| Trigger          | Effect            | Condition                           | Probability |
+| ---------------- | ----------------- | ----------------------------------- | ----------- |
+| IceAgeStart      | SpeciesBottleneck | tropical species in affected region | 0.6         |
+| Desertification  | SpeciesExtinction | small population, low mobility      | 0.4         |
+| ClimateZoneShift | Speciation        | isolated population                 | 0.3         |
 
 ### 5.3 Climate → Culture
 
-| Trigger | Effect | Condition | Probability |
-|---------|--------|-----------|-------------|
-| Desertification | MigrationStart | population > 500, rainfall < 200mm | 0.8 |
-| IceAgeEnd | PopulationGrowth | new habitable land | 0.7 |
-| MegaFlood | SettlementDestroyed | settlement in flood zone | 0.95 |
+| Trigger         | Effect              | Condition                          | Probability |
+| --------------- | ------------------- | ---------------------------------- | ----------- |
+| Desertification | MigrationStart      | population > 500, rainfall < 200mm | 0.8         |
+| IceAgeEnd       | PopulationGrowth    | new habitable land                 | 0.7         |
+| MegaFlood       | SettlementDestroyed | settlement in flood zone           | 0.95        |
 
 ### 5.4 Species → Culture
 
-| Trigger | Effect | Condition | Probability |
-|---------|--------|-----------|-------------|
-| SpeciesExtinction | CultureTraitChange | hunted species, culture relies on hunting | 0.6 |
-| Speciation (domesticable) | TechAdvance | culture has agriculture trait | 0.4 |
+| Trigger                   | Effect             | Condition                                 | Probability |
+| ------------------------- | ------------------ | ----------------------------------------- | ----------- |
+| SpeciesExtinction         | CultureTraitChange | hunted species, culture relies on hunting | 0.6         |
+| Speciation (domesticable) | TechAdvance        | culture has agriculture trait             | 0.4         |
 
 ### 5.5 Culture → Political
 
-| Trigger | Effect | Condition | Probability |
-|---------|--------|-----------|-------------|
-| CultureSplit | SuccessionCrisis | split affects ruling dynasty | 0.5 |
-| MigrationEnd | BorderDispute | migrants enter occupied territory | 0.7 |
-| SettlementFounded | TerritorialClaim | near existing state | 0.6 |
+| Trigger           | Effect           | Condition                         | Probability |
+| ----------------- | ---------------- | --------------------------------- | ----------- |
+| CultureSplit      | SuccessionCrisis | split affects ruling dynasty      | 0.5         |
+| MigrationEnd      | BorderDispute    | migrants enter occupied territory | 0.7         |
+| SettlementFounded | TerritorialClaim | near existing state               | 0.6         |
 
 ### 5.6 Political → Language
 
-| Trigger | Effect | Condition | Probability |
-|---------|--------|-----------|-------------|
-| StateFormed | ScriptStandardization | multi-culture state | 0.4 |
-| Conquest | LanguageShift | conqueror language prestige > local | 0.3 |
-| TreatySigned | LexicalBorrowing | trade treaty | 0.5 |
+| Trigger      | Effect                | Condition                           | Probability |
+| ------------ | --------------------- | ----------------------------------- | ----------- |
+| StateFormed  | ScriptStandardization | multi-culture state                 | 0.4         |
+| Conquest     | LanguageShift         | conqueror language prestige > local | 0.3         |
+| TreatySigned | LexicalBorrowing      | trade treaty                        | 0.5         |
 
 ---
 
@@ -256,12 +259,12 @@ public interface ICausalityEngine
         WorldEvent trigger,
         IWorldStateReader worldState,
         CancellationToken ct = default);
-    
+
     /// <summary>
     /// Get all rules that could trigger from an event type.
     /// </summary>
     IReadOnlyList<CausalityRule> GetRulesForEventType(string eventType);
-    
+
     /// <summary>
     /// Add a custom causality rule.
     /// </summary>
@@ -290,43 +293,43 @@ public class CausalityEngine : ICausalityEngine
     private readonly Dictionary<string, List<CausalityRule>> _rulesByTrigger;
     private readonly RulesEngine _rulesEngine;  // Microsoft.RulesEngine
     private readonly Random _random;
-    
+
     public async Task<IReadOnlyList<TriggeredEvent>> EvaluateAsync(
         WorldEvent trigger,
         IWorldStateReader worldState,
         CancellationToken ct)
     {
         var triggered = new List<TriggeredEvent>();
-        
+
         if (!_rulesByTrigger.TryGetValue(trigger.EventType, out var rules))
             return triggered;
-        
+
         // Check propagation depth
         var depth = await GetChainDepthAsync(trigger.CausalChainId, ct);
-        
+
         foreach (var rule in rules)
         {
             // Depth limit check
             if (depth >= rule.MaxPropagationDepth)
                 continue;
-            
+
             // Probability check
             if (_random.NextDouble() > rule.Probability)
                 continue;
-            
+
             // Condition check (via RulesEngine)
             if (!await EvaluateConditionAsync(rule, trigger, worldState, ct))
                 continue;
-            
+
             // Generate triggered event
             var effect = await GenerateEffectEventAsync(rule, trigger, worldState, ct);
             if (effect != null)
                 triggered.Add(effect);
         }
-        
+
         return triggered;
     }
-    
+
     private async Task<bool> EvaluateConditionAsync(
         CausalityRule rule,
         WorldEvent trigger,
@@ -335,7 +338,7 @@ public class CausalityEngine : ICausalityEngine
     {
         if (string.IsNullOrEmpty(rule.TriggerCondition))
             return true;
-        
+
         // Build context for RulesEngine
         var context = new
         {
@@ -344,11 +347,11 @@ public class CausalityEngine : ICausalityEngine
             tick = trigger.Tick,
             affectedRegion = await GetAffectedRegionAsync(trigger, worldState, ct)
         };
-        
+
         var result = await _rulesEngine.ExecuteAllRulesAsync(
             rule.Id,
             new RuleParameter("input", context));
-        
+
         return result.FirstOrDefault()?.IsSuccess ?? false;
     }
 }
@@ -366,9 +369,9 @@ public class PropagationController
     public const int GlobalMaxDepth = 10;
     public const int MaxEventsPerChain = 1000;
     public static readonly TimeSpan MaxChainDuration = TimeSpan.FromSeconds(30);
-    
+
     private readonly ConcurrentDictionary<string, ChainState> _activeChains = new();
-    
+
     public bool ShouldContinue(string chainId, int currentDepth)
     {
         if (currentDepth >= GlobalMaxDepth)
@@ -376,22 +379,22 @@ public class PropagationController
             LogWarning($"Chain {chainId} hit depth limit");
             return false;
         }
-        
+
         if (!_activeChains.TryGetValue(chainId, out var state))
             return true;
-        
+
         if (state.EventCount >= MaxEventsPerChain)
         {
             LogWarning($"Chain {chainId} hit event count limit");
             return false;
         }
-        
+
         if (DateTime.UtcNow - state.StartTime > MaxChainDuration)
         {
             LogWarning($"Chain {chainId} hit duration limit");
             return false;
         }
-        
+
         return true;
     }
 }
@@ -414,9 +417,9 @@ public class CycleDetector
         var triggerEntitySet = chainHistory
             .Select(e => (e.EntityType, e.EntityId))
             .ToHashSet();
-        
+
         var effectEntity = (effect.EntityType, effect.EntityId);
-        
+
         // If the effect targets an entity that already triggered something in this chain,
         // we might be creating a cycle
         return triggerEntitySet.Contains(effectEntity);
@@ -443,13 +446,13 @@ public class CausalityRulesEngineSetup
                 Rules = g.Select(BuildRule).ToList()
             })
             .ToArray();
-        
+
         return new RulesEngine(workflows, new ReSettings
         {
             CustomTypes = new[] { typeof(PayloadHelpers) }
         });
     }
-    
+
     private Rule BuildRule(CausalityRule rule)
     {
         return new Rule
@@ -617,7 +620,107 @@ public record CausalStep
 
 ---
 
-## 11. Summary
+## 11. Event Ingestion Pipeline
+
+This section clarifies **when** the causality engine runs in the overall event flow:
+
+```
+┌───────────────────────────────────────────────────────────────────────────────┐
+│                         EVENT INGESTION PIPELINE                          │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+1. RAW CAUSE (simulation engine, user action, scheduled tick)
+        │
+        ▼
+2. CREATE WorldEvent
+   • Assign Id, Tick, EventType, EntityId
+   • Compute Hash = SHA256(previousHash + payload)
+   • Set CausalEventId if triggered by another event
+        │
+        ▼
+3. APPEND to EventStore
+   • Event is now immutable and part of hash chain
+   • Returns confirmed event with final hash
+        │
+        ▼
+4. CAUSALITY ENGINE EVALUATION  ◄─── THIS RFC
+   • Load rules matching this EventType
+   • Evaluate conditions against current world state
+   • Apply probability and propagation limits
+   • Generate TriggeredEvents (if any)
+        │
+        ├─────────────────────────────────┐
+        ▼                                 ▼
+5a. TRIGGERED EVENTS                5b. NO TRIGGERS
+    • For each TriggeredEvent:          • Continue to step 6
+      - Apply delay (queue if needed)
+      - Recursively enter step 2
+      - Respect depth limits
+        │
+        ▼
+6. PROJECTORS (RFC-009)
+   • Execute in layer order (World → Spatial → ... → Language)
+   • Update materialized views
+   • Update projection checkpoints
+        │
+        ▼
+7. SNAPSHOT CHECK
+   • Evaluate SnapshotPolicy
+   • Create snapshot if threshold met
+        │
+        ▼
+8. DONE - Event fully processed
+```
+
+### 11.1 Key Invariants
+
+1. **Events are immutable after step 3** - Hash chain integrity
+2. **Causality runs BEFORE projection** - Triggered events are also projected
+3. **Projection order follows layer dependency** - Per RFC-009 §6.3
+4. **Delayed events are queued** - Not executed immediately if `DelayTicks > 0`
+
+### 11.2 Implementation Sketch
+
+```csharp
+public class EventIngestionPipeline
+{
+    public async Task IngestAsync(WorldEvent evt, CancellationToken ct)
+    {
+        // Step 3: Append to store
+        var confirmed = await _eventStore.AppendAsync(evt, ct);
+
+        // Step 4: Causality evaluation
+        var triggered = await _causalityEngine.EvaluateAsync(confirmed, _worldState, ct);
+
+        // Step 5a: Process triggered events (recursive)
+        foreach (var trigger in triggered)
+        {
+            if (trigger.DelayTicks > 0)
+            {
+                await _delayQueue.EnqueueAsync(trigger, ct);
+            }
+            else
+            {
+                var childEvent = CreateEventFromTrigger(trigger, confirmed);
+                await IngestAsync(childEvent, ct);  // Recursive
+            }
+        }
+
+        // Step 6: Projection
+        await _projectionService.ProjectEventAsync(confirmed, ct);
+
+        // Step 7: Snapshot check
+        if (_snapshotPolicy.ShouldSnapshot(confirmed, _snapshotContext))
+        {
+            await _snapshotService.CreateSnapshotAsync(evt.WorldId, evt.Tick, ct);
+        }
+    }
+}
+```
+
+---
+
+## 12. Summary
 
 RFC-010 establishes:
 
@@ -634,12 +737,11 @@ This enables the core Sim-World vision: **every world state is explainable by fo
 
 ## Appendix A: Related RFCs
 
-| RFC | Relationship |
-|-----|-------------|
-| RFC-001 | Event causality fields defined |
+| RFC     | Relationship                                  |
+| ------- | --------------------------------------------- |
+| RFC-001 | Event causality fields defined                |
 | RFC-002 | Event schema with CausalEventId/CausalChainId |
-| RFC-005 | Geology → Climate causality |
-| RFC-006 | Culture → Political causality |
-| RFC-007 | Climate → Species causality |
-| RFC-009 | Projector ordering respects causality |
-
+| RFC-005 | Geology → Climate causality                   |
+| RFC-006 | Culture → Political causality                 |
+| RFC-007 | Climate → Species causality                   |
+| RFC-009 | Projector ordering respects causality         |

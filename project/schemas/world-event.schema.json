@@ -7,6 +7,7 @@
   "required": [
     "id",
     "worldId",
+    "schemaVersion",
     "tick",
     "recordedAt",
     "eventType",
@@ -25,6 +26,11 @@
     "worldId": {
       "type": "string",
       "description": "ID of the world this event belongs to"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Event schema version for migration support"
     },
     "tick": {
       "type": "integer",
@@ -81,14 +87,15 @@
       "type": "string",
       "enum": [
         "World",
+        "Spatial",
         "Geology",
         "Climate",
         "Hydrology",
         "Species",
-        "Language",
         "Culture",
+        "Settlement",
         "Political",
-        "History"
+        "Language"
       ],
       "description": "Domain layer this event affects"
     },

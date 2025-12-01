@@ -1,8 +1,11 @@
 # RFC-006: Traceable Culture & Politics
 
 ## Status: Draft
+
 ## Author: (Planning Document)
+
 ## Created: 2024-12-01
+
 ## Depends On: RFC-001, RFC-002, RFC-003
 
 ---
@@ -12,6 +15,7 @@
 This RFC defines the **Traceable Culture & Politics** system for Sim-World. It models the rise and fall of civilizations, not as static map painting, but as a **causal chain of events** driven by environmental pressures and social dynamics.
 
 Key concepts:
+
 - **Cultures** are organic, evolving entities that split and merge.
 - **States** are political overlays on top of cultures.
 - **History** is the log of their interactions (Wars, Treaties, Migrations).
@@ -25,31 +29,32 @@ Key concepts:
 A Culture represents a shared set of values, technology, and language.
 
 #### Data Model (ArangoDB `cultures` collection)
+
 ```csharp
 public record Culture
 {
     public required string Id { get; init; }           // "culture_elvish_highborn"
     public required string Name { get; init; }         // "High Elves"
     public required string ParentCultureId { get; init; } // "culture_proto_elvish"
-    
+
     // Core Attributes
     public required string LanguageId { get; init; }   // Link to RFC-003
-    
+
     /// <summary>
     /// Cultural traits with versioning.
     /// Traits are mutable over time via TraitEvolution events.
     /// </summary>
     public required List<CulturalTrait> Traits { get; init; }
-    
+
     /// <summary>
     /// Cultural values on sliding scales.
     /// These evolve via ValueShift events.
     /// </summary>
     public required Dictionary<string, float> Values { get; init; } // { "Authority": 0.8, "Tradition": 0.9 }
-    
+
     // Technology
     public required TechLevel TechLevel { get; init; }
-    
+
     // History
     public required CanonicalTick FormedTick { get; init; }
 }
@@ -87,6 +92,7 @@ public record CulturalTrait
 ### 2.2 Cultural Events
 
 #### Event: `TraitEvolution`
+
 Occurs when a cultural trait strengthens, weakens, or transforms.
 
 ```json
@@ -107,6 +113,7 @@ Occurs when a cultural trait strengthens, weakens, or transforms.
 ```
 
 #### Event: `ValueShift`
+
 Occurs when cultural values shift (e.g., becoming more authoritarian).
 
 ```json
@@ -126,6 +133,7 @@ Occurs when cultural values shift (e.g., becoming more authoritarian).
 ```
 
 #### Event: `CultureSplit`
+
 Occurs when a sub-group diverges (e.g., due to migration or religious schism).
 
 ```json
@@ -146,6 +154,7 @@ Occurs when a sub-group diverges (e.g., due to migration or religious schism).
 ```
 
 #### Event: `MigrationStart` / `MigrationEnd`
+
 Tracks the movement of a people.
 
 ```json
@@ -172,6 +181,7 @@ Tracks the movement of a people.
 A State is a political organization (Kingdom, Republic, Tribe) that claims territory.
 
 #### Data Model (ArangoDB `states` collection)
+
 ```csharp
 public record State
 {
@@ -179,36 +189,36 @@ public record State
     public required string Name { get; init; }
     public required string PrimaryCultureId { get; init; }
     public required GovernmentType Government { get; init; } // Monarchy, Republic, Theocracy
-    
+
     public required string CapitalSettlementId { get; init; }
     public required List<string> ControlledRegionIds { get; init; }
-    
+
     // Government Complexity (for deeper political simulation)
     /// <summary>
     /// Rules for leadership succession.
     /// </summary>
     public required SuccessionType Succession { get; init; }  // Hereditary, Elective, Conquest
-    
+
     /// <summary>
     /// Measure of government stability (0.0 = civil war imminent, 1.0 = rock solid).
     /// </summary>
     public required float Stability { get; init; }
-    
+
     /// <summary>
     /// Legitimacy of the current ruler/government (0.0 = usurper, 1.0 = divine mandate).
     /// </summary>
     public required float Legitimacy { get; init; }
-    
+
     /// <summary>
     /// Administrative capacity (affects tax collection, army size, etc.).
     /// </summary>
     public required int BureaucracyLevel { get; init; }  // 1-10
-    
+
     /// <summary>
     /// Economic base for taxation.
     /// </summary>
     public required float TaxBase { get; init; }
-    
+
     /// <summary>
     /// Military doctrine affecting combat.
     /// </summary>
@@ -222,6 +232,7 @@ public enum MilitaryDoctrine { Defensive, Offensive, Naval, Guerrilla, Diplomati
 ### 3.2 Political Events
 
 #### Event: `SuccessionCrisis`
+
 Occurs when succession rules are unclear or contested.
 
 ```json
@@ -241,6 +252,7 @@ Occurs when succession rules are unclear or contested.
 ```
 
 #### Event: `StateFormed`
+
 The unification of tribes or declaration of a new nation.
 
 ```json
@@ -260,6 +272,7 @@ The unification of tribes or declaration of a new nation.
 ```
 
 #### Event: `WarDeclared`
+
 The start of a conflict.
 
 ```json
@@ -278,6 +291,7 @@ The start of a conflict.
 ```
 
 #### Event: `TreatySigned`
+
 The resolution of conflict or alliance.
 
 ```json
@@ -304,6 +318,7 @@ The resolution of conflict or alliance.
 Towns, cities, and villages.
 
 #### Data Model (ArangoDB `settlements` collection)
+
 ```csharp
 public record Settlement
 {
@@ -311,10 +326,10 @@ public record Settlement
     public required string Name { get; init; }         // "Rivendell"
     public required string RegionId { get; init; }
     public required string CultureId { get; init; }
-    
+
     public required int Population { get; init; }
     public required SettlementType Type { get; init; } // Village, City, Fortress
-    
+
     // Population dynamics
     public required float GrowthRate { get; init; }    // Annual growth rate
     public required int CarryingCapacity { get; init; } // Max sustainable population
@@ -325,6 +340,7 @@ public record Settlement
 ### 4.2 Settlement Events
 
 #### Event: `SettlementFounded`
+
 ```json
 {
   "eventType": "SettlementFounded",
@@ -342,6 +358,7 @@ public record Settlement
 ```
 
 #### Event: `PopulationGrowth`
+
 Occurs when population increases significantly.
 
 ```json
@@ -361,6 +378,7 @@ Occurs when population increases significantly.
 ```
 
 #### Event: `PopulationDecline`
+
 Occurs when population decreases significantly.
 
 ```json
@@ -380,6 +398,7 @@ Occurs when population decreases significantly.
 ```
 
 #### Event: `SettlementDestroyed` / `SettlementRebuilt`
+
 ```json
 {
   "eventType": "SettlementDestroyed",
@@ -401,10 +420,10 @@ Occurs when population decreases significantly.
 
 For quick reference, here are the event types organized by layer:
 
-| Layer | Event Types |
-|-------|-------------|
-| **Culture** | CultureSplit, TraitEvolution, ValueShift, MigrationStart, MigrationEnd |
-| **State** | StateFormed, SuccessionCrisis, WarDeclared, TreatySigned, GovernmentChange |
+| Layer          | Event Types                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| **Culture**    | CultureSplit, TraitEvolution, ValueShift, MigrationStart, MigrationEnd                         |
+| **State**      | StateFormed, SuccessionCrisis, WarDeclared, TreatySigned, GovernmentChange                     |
 | **Settlement** | SettlementFounded, PopulationGrowth, PopulationDecline, SettlementDestroyed, SettlementRebuilt |
 
 > **Note**: For the authoritative list of all event types, see RFC-001 Appendix B.
@@ -449,23 +468,54 @@ FOR v, e, p IN 1..10 OUTBOUND "cultures/wood_elves" culture_splits_from
 
 For consistency across the graph, use these edge collection names:
 
-| Edge Collection | From → To | Description |
-|----------------|-----------|-------------|
-| `culture_splits_from` | Culture → Culture | Cultural divergence |
-| `state_forms_from` | State → Culture | State originating from culture |
-| `belongs_to` | Settlement → Culture, Culture → State | Membership/ownership |
-| `at_war_with` | State → State | Active conflict (with `startTick`) |
-| `allied_with` | State → State | Alliance relationship |
-| `trades_with` | Settlement → Settlement | Trade routes |
-| `located_in` | Settlement → Region | Geographic location |
+| Edge Collection       | From → To                             | Description                        |
+| --------------------- | ------------------------------------- | ---------------------------------- |
+| `culture_splits_from` | Culture → Culture                     | Cultural divergence                |
+| `state_forms_from`    | State → Culture                       | State originating from culture     |
+| `belongs_to`          | Settlement → Culture, Culture → State | Membership/ownership               |
+| `at_war_with`         | State → State                         | Active conflict (with `startTick`) |
+| `allied_with`         | State → State                         | Alliance relationship              |
+| `trades_with`         | Settlement → Settlement               | Trade routes                       |
+| `located_in`          | Settlement → Region                   | Geographic location                |
+
+### 6.4 Edge Disambiguation
+
+The `belongs_to` edge is used for multiple relationship types. Disambiguation:
+
+**Option A: Infer from `_from` prefix**
+
+```aql
+// Settlement → Culture
+FOR v, e IN 1 OUTBOUND "settlements/rivendell" belongs_to
+  FILTER STARTS_WITH(e._from, "settlements/")
+  RETURN v
+
+// Culture → State
+FOR v, e IN 1 OUTBOUND "cultures/high_elves" belongs_to
+  FILTER STARTS_WITH(e._from, "cultures/")
+  RETURN v
+```
+
+**Option B: Explicit `kind` field on edge**
+
+```json
+{
+  "_from": "settlements/rivendell",
+  "_to": "cultures/high_elves",
+  "kind": "SettlementToCulture",
+  "since": 50000
+}
+```
+
+> **Recommendation**: Use Option A (prefix inference) for simplicity. The `_from` collection name is always unambiguous.
 
 ---
 
 ## 7. Integration with Other Layers
 
--   **Language (RFC-003)**: Every Culture has a `LanguageId`. When a Culture splits, the Language often splits too (creating a new Dialect/Language).
--   **Geology (RFC-005)**: Migrations are often triggered by Climate events (Drought, Ice Age). Settlements are founded based on Geography (Rivers, Resources).
--   **Primordial (RFC-004)**: Settlement names are often derived from the Primordial name of the location (e.g., "Rivendell" from "Imladris" from Primordial roots).
+- **Language (RFC-003)**: Every Culture has a `LanguageId`. When a Culture splits, the Language often splits too (creating a new Dialect/Language).
+- **Geology (RFC-005)**: Migrations are often triggered by Climate events (Drought, Ice Age). Settlements are founded based on Geography (Rivers, Resources).
+- **Primordial (RFC-004)**: Settlement names are often derived from the Primordial name of the location (e.g., "Rivendell" from "Imladris" from Primordial roots).
 
 ---
 

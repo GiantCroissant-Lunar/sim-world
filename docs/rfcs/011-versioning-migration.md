@@ -1,8 +1,11 @@
 # RFC-011: Versioning & Migration Strategy
 
 ## Status: Draft
+
 ## Author: (Planning Document)
+
 ## Created: 2024-12-01
+
 ## Depends On: RFC-001, RFC-002, RFC-009
 
 ---
@@ -42,6 +45,7 @@ PATCH: Clarifications, documentation, no structural change
 ```
 
 Example progression:
+
 ```
 1.0.0  - Initial release
 1.1.0  - Added optional "cause" field to SpeciesExtinction
@@ -67,7 +71,7 @@ public sealed record WorldEvent
     /// Maps to semantic version via EventSchemaRegistry.
     /// </summary>
     public required int SchemaVersion { get; init; }
-    
+
     // ... other fields
 }
 ```
@@ -81,19 +85,19 @@ public sealed record WorldEvent
 public class EventSchemaRegistry
 {
     private readonly Dictionary<string, EventSchemaInfo> _schemas = new();
-    
+
     public void Register(EventSchemaInfo schema)
     {
         var key = $"{schema.EventType}:{schema.Version}";
         _schemas[key] = schema;
     }
-    
+
     public EventSchemaInfo? GetSchema(string eventType, int version)
     {
         var key = $"{eventType}:{version}";
         return _schemas.TryGetValue(key, out var schema) ? schema : null;
     }
-    
+
     public int GetLatestVersion(string eventType)
     {
         return _schemas
@@ -109,8 +113,26 @@ public record EventSchemaInfo
     public required string SemanticVersion { get; init; }  // "2.1.0"
     public required Type PayloadType { get; init; }
     public required DateTimeOffset ReleasedAt { get; init; }
+
+    /// <summary>
+    /// Structured severity indicator for compatibility checks.
+    /// </summary>
+    public required SchemaChangeSeverity Severity { get; init; }
+
     public string? DeprecationMessage { get; init; }
     public int? SuccessorVersion { get; init; }
+}
+
+public enum SchemaChangeSeverity
+{
+    /// <summary>Additive change only (new optional fields). No migration needed.</summary>
+    NonBreaking,
+
+    /// <summary>Migration recommended for best experience but old schema still works.</summary>
+    MigrationRecommended,
+
+    /// <summary>Migration required - old schema cannot be processed without upgrade.</summary>
+    MigrationRequired
 }
 ```
 
@@ -148,17 +170,17 @@ public interface IEventMigrator
     /// The event type this migrator handles.
     /// </summary>
     string EventType { get; }
-    
+
     /// <summary>
     /// Source version (migrate FROM this version).
     /// </summary>
     int FromVersion { get; }
-    
+
     /// <summary>
     /// Target version (migrate TO this version).
     /// </summary>
     int ToVersion { get; }
-    
+
     /// <summary>
     /// Migrate the payload. Returns new JSON document.
     /// </summary>
@@ -178,21 +200,21 @@ public class SpeciationV1ToV2Migrator : IEventMigrator
     public string EventType => "Speciation";
     public int FromVersion => 1;
     public int ToVersion => 2;
-    
+
     public JsonDocument Migrate(JsonDocument oldPayload)
     {
         var root = oldPayload.RootElement;
-        
+
         // V1 had flat fields: changedGenes, oldValues, newValues
         // V2 has nested: genomeDiff: { changedGenes, oldValues, newValues }
-        
+
         var migrated = new
         {
             parentSpeciesId = root.GetProperty("parentSpeciesId").GetString(),
             childSpeciesId = root.GetProperty("childSpeciesId").GetString(),
             mechanism = root.GetProperty("mechanism").GetString(),
             mutationSummary = root.GetProperty("mutationSummary").GetString(),
-            
+
             // New nested structure
             genomeDiff = new
             {
@@ -200,12 +222,12 @@ public class SpeciationV1ToV2Migrator : IEventMigrator
                 oldValues = root.GetProperty("oldValues"),
                 newValues = root.GetProperty("newValues")
             },
-            
-            environmentalPressure = root.TryGetProperty("environmentalPressure", out var ep) 
-                ? ep.GetString() 
+
+            environmentalPressure = root.TryGetProperty("environmentalPressure", out var ep)
+                ? ep.GetString()
                 : null
         };
-        
+
         return JsonDocument.Parse(JsonSerializer.Serialize(migrated));
     }
 }
@@ -219,7 +241,7 @@ For multi-version jumps, chain migrations:
 public class MigrationChain
 {
     private readonly Dictionary<(string, int, int), IEventMigrator> _migrators = new();
-    
+
     /// <summary>
     /// Migrate payload from any version to latest.
     /// </summary>
@@ -230,26 +252,26 @@ public class MigrationChain
         EventSchemaRegistry registry)
     {
         int latestVersion = registry.GetLatestVersion(eventType);
-        
+
         if (fromVersion == latestVersion)
             return payload;
-        
+
         var current = payload;
         int currentVersion = fromVersion;
-        
+
         while (currentVersion < latestVersion)
         {
             var nextVersion = currentVersion + 1;
             var key = (eventType, currentVersion, nextVersion);
-            
+
             if (!_migrators.TryGetValue(key, out var migrator))
                 throw new MigrationException(
                     $"No migrator for {eventType} v{currentVersion} → v{nextVersion}");
-            
+
             current = migrator.Migrate(current);
             currentVersion = nextVersion;
         }
-        
+
         return current;
     }
 }
@@ -270,7 +292,7 @@ public record Species
     /// Schema version of this entity structure.
     /// </summary>
     public required int SchemaVersion { get; init; }
-    
+
     public required string Id { get; init; }
     public required string Name { get; init; }
     // ... other fields
@@ -286,7 +308,7 @@ public class SpeciesProjector : IEventProjector
 {
     private readonly MigrationChain _migrationChain;
     private readonly EventSchemaRegistry _registry;
-    
+
     public async Task ApplyAsync(WorldEvent evt, IProjectionContext ctx, CancellationToken ct)
     {
         // Migrate payload to latest if needed
@@ -295,7 +317,7 @@ public class SpeciesProjector : IEventProjector
             evt.SchemaVersion,
             evt.Payload,
             _registry);
-        
+
         // Now handle with latest schema
         switch (evt.EventType)
         {
@@ -320,22 +342,24 @@ Each world stores its creation version:
 public record WorldMetadata
 {
     public required string WorldId { get; init; }
-    
+
     /// <summary>
     /// Sim-World version that created this world.
     /// </summary>
     public required string CreatedWithVersion { get; init; }  // "1.2.0"
-    
+
     /// <summary>
-    /// Schema versions used when world was created.
+    /// Event schema versions: EventType → version.
+    /// Tracks which payload schemas were used for each event type.
     /// </summary>
-    public required Dictionary<string, int> InitialSchemaVersions { get; init; }
-    
+    public required Dictionary<string, int> EventSchemaVersions { get; init; }
+
     /// <summary>
-    /// Latest schema versions this world has been migrated to.
+    /// Entity schema versions: CollectionName → version.
+    /// Tracks which entity schemas are used in materialized views.
     /// </summary>
-    public required Dictionary<string, int> CurrentSchemaVersions { get; init; }
-    
+    public required Dictionary<string, int> EntitySchemaVersions { get; init; }
+
     /// <summary>
     /// Migration history.
     /// </summary>
@@ -361,43 +385,51 @@ public class WorldLoader
     {
         // 1. Load metadata
         var metadata = await _metadataStore.GetAsync(worldId, ct);
-        
+
         // 2. Check compatibility
         var compatibility = CheckCompatibility(metadata);
-        
+
         switch (compatibility)
         {
             case Compatibility.FullyCompatible:
                 // Load directly
                 return await LoadDirectAsync(worldId, ct);
-                
+
             case Compatibility.MigrationRequired:
                 // Migrate events/entities as they're read
                 return await LoadWithMigrationAsync(worldId, metadata, ct);
-                
+
             case Compatibility.Incompatible:
                 throw new WorldIncompatibleException(
                     $"World {worldId} requires Sim-World version {metadata.CreatedWithVersion} or newer");
         }
     }
-    
+
     private Compatibility CheckCompatibility(WorldMetadata metadata)
     {
         var currentVersion = Assembly.GetExecutingAssembly().GetName().Version;
         var createdWith = Version.Parse(metadata.CreatedWithVersion);
-        
-        // Check if any schema has breaking changes
-        foreach (var (eventType, version) in metadata.CurrentSchemaVersions)
+        var result = Compatibility.FullyCompatible;
+
+        // Check schema severity for each event type
+        foreach (var (eventType, version) in metadata.EventSchemaVersions)
         {
-            var latestSchema = _registry.GetSchema(eventType, _registry.GetLatestVersion(eventType));
-            if (latestSchema?.DeprecationMessage?.Contains("BREAKING") == true)
+            var latestVersion = _registry.GetLatestVersion(eventType);
+            if (version >= latestVersion)
+                continue;
+
+            // Check all versions between current and latest for severity
+            for (int v = version + 1; v <= latestVersion; v++)
             {
-                if (version < latestSchema.SuccessorVersion)
+                var schema = _registry.GetSchema(eventType, v);
+                if (schema?.Severity == SchemaChangeSeverity.MigrationRequired)
                     return Compatibility.MigrationRequired;
+                if (schema?.Severity == SchemaChangeSeverity.MigrationRecommended)
+                    result = Compatibility.MigrationRequired;
             }
         }
-        
-        return Compatibility.FullyCompatible;
+
+        return result;
     }
 }
 
@@ -411,18 +443,57 @@ public enum Compatibility
 
 ---
 
-## 7. Breaking Change Handling
+## 7. Hash Chain Immutability Policy
+
+### 7.1 Core Principle
+
+**Events are NEVER modified after being appended to the hash chain.**
+
+This is the foundational guarantee of RFC-002. Migration happens at **read-time**, not write-time:
+
+```
+STORED EVENT (v1 schema)  →  MIGRATOR  →  LATEST SCHEMA (v2)  →  PROJECTOR
+         ↑                                                           ↓
+    Never modified                                          Materialized View
+```
+
+### 7.2 Offline World Rewrite (Non-Standard)
+
+In rare cases (e.g., major 3.0.0 schema overhaul), you may need to rewrite an entire world:
+
+1. **This creates a NEW world** - the old chain is archived, not modified
+2. **All hashes are recomputed** from genesis with new schema
+3. **The old `WorldId` is retired** - new world gets `{oldId}_v2` or similar
+4. **Migration record documents the rebase**
+
+```csharp
+public record WorldRebaseRecord
+{
+    public required string OldWorldId { get; init; }
+    public required string NewWorldId { get; init; }
+    public required string OldGenesisHash { get; init; }
+    public required string NewGenesisHash { get; init; }
+    public required DateTimeOffset RebasedAt { get; init; }
+    public required string Reason { get; init; }
+}
+```
+
+> **Policy**: World rebase is a last resort. Prefer read-time migration for all but the most extreme schema changes.
+
+---
+
+## 8. Breaking Change Handling
 
 ### 7.1 Breaking Change Categories
 
-| Category | Example | Handling |
-|----------|---------|----------|
-| **Field Removed** | `OldField` dropped | Migrator ignores old field |
-| **Field Renamed** | `Pop` → `Population` | Migrator maps old to new |
-| **Type Changed** | `int` → `long` | Migrator converts |
-| **Semantic Change** | "temperature" now in Kelvin | Migrator converts value |
-| **Event Removed** | `LegacyEvent` deprecated | Map to successor event |
-| **Structure Changed** | Flat → Nested | Migrator restructures |
+| Category              | Example                     | Handling                   |
+| --------------------- | --------------------------- | -------------------------- |
+| **Field Removed**     | `OldField` dropped          | Migrator ignores old field |
+| **Field Renamed**     | `Pop` → `Population`        | Migrator maps old to new   |
+| **Type Changed**      | `int` → `long`              | Migrator converts          |
+| **Semantic Change**   | "temperature" now in Kelvin | Migrator converts value    |
+| **Event Removed**     | `LegacyEvent` deprecated    | Map to successor event     |
+| **Structure Changed** | Flat → Nested               | Migrator restructures      |
 
 ### 7.2 Deprecation Process
 
@@ -436,9 +507,9 @@ public class DeprecatedInVersionAttribute : Attribute
     public string Version { get; }
     public string? Replacement { get; }
     public string? MigrationNotes { get; }
-    
+
     public DeprecatedInVersionAttribute(
-        string version, 
+        string version,
         string? replacement = null,
         string? notes = null)
     {
@@ -451,7 +522,7 @@ public class DeprecatedInVersionAttribute : Attribute
 // Usage:
 public record SpeciesV1Payload
 {
-    [DeprecatedInVersion("2.0.0", 
+    [DeprecatedInVersion("2.0.0",
         Replacement = "GenomeDiff.ChangedGenes",
         MigrationNotes = "Nested under genomeDiff object")]
     public List<string>? ChangedGenes { get; init; }
@@ -462,16 +533,18 @@ public record SpeciesV1Payload
 
 Document clear upgrade paths:
 
-```markdown
+````markdown
 ## Upgrading from 1.x to 2.x
 
 ### Breaking Changes
 
 1. **Species.Population**: Changed from `int` to `long`
+
    - Automatic: Values are widened during migration
    - No action required
 
 2. **Speciation event genomeDiff**: Restructured to nested object
+
    - Automatic: Migrator handles restructuring
    - Old queries using `payload.changedGenes` must use `payload.genomeDiff.changedGenes`
 
@@ -484,11 +557,67 @@ Document clear upgrade paths:
 ```bash
 sim-world migrate --world world001 --from 1.5.0 --to 2.0.0
 ```
+````
+
+````
+
+---
+
+## 9. Migration Chain Composition
+
+### 9.1 Migrator Discovery
+
+Migrators are discovered at startup via assembly scanning:
+
+```csharp
+public class MigrationChainBuilder
+{
+    public MigrationChain Build(Assembly[] assemblies)
+    {
+        var chain = new MigrationChain();
+
+        foreach (var assembly in assemblies)
+        {
+            var migratorTypes = assembly.GetTypes()
+                .Where(t => typeof(IEventMigrator).IsAssignableFrom(t) && !t.IsAbstract);
+
+            foreach (var type in migratorTypes)
+            {
+                var migrator = (IEventMigrator)Activator.CreateInstance(type)!;
+                chain.Register(migrator);
+            }
+        }
+
+        return chain;
+    }
+}
+````
+
+### 9.2 Usage Contexts
+
+| Context           | Description                                                               |
+| ----------------- | ------------------------------------------------------------------------- |
+| **On-the-fly**    | Projectors migrate payloads as events are processed                       |
+| **CLI batch**     | `sim-world migrate` migrates all events to latest view for faster queries |
+| **Snapshot load** | Snapshot migrator upgrades old collection schemas                         |
+
+### 9.3 DI Registration
+
+```csharp
+services.AddSingleton<MigrationChain>(sp =>
+{
+    var builder = new MigrationChainBuilder();
+    return builder.Build(new[]
+    {
+        typeof(SpeciationV1ToV2Migrator).Assembly,
+        typeof(ExtinctionV1ToV2Migrator).Assembly
+    });
+});
 ```
 
 ---
 
-## 8. Snapshot Migration
+## 10. Snapshot Migration
 
 ### 8.1 Snapshot Version
 
@@ -498,12 +627,12 @@ Snapshots include their schema versions:
 public record WorldSnapshot
 {
     // ... existing fields ...
-    
+
     /// <summary>
     /// Sim-World version that created this snapshot.
     /// </summary>
     public required string SimWorldVersion { get; init; }
-    
+
     /// <summary>
     /// Schema versions for each collection in the snapshot.
     /// </summary>
@@ -511,7 +640,43 @@ public record WorldSnapshot
 }
 ```
 
-### 8.2 Snapshot Upgrade
+### 10.2 Snapshot Migration Strategy
+
+Snapshots are **derived**, not authoritative (per RFC-009). Two upgrade paths:
+
+| Strategy                | When to Use                                            | Pros                     | Cons                        |
+| ----------------------- | ------------------------------------------------------ | ------------------------ | --------------------------- |
+| **Migrate in-place**    | Small schema changes, well-tested migrators            | Fast, preserves snapshot | Migrator bugs corrupt state |
+| **Rebuild from events** | Large changes, complex migrations, uncertain migrators | Always correct           | Slow for large worlds       |
+
+```csharp
+public async Task<ReconstructedWorld> LoadWithFallbackAsync(
+    string worldId,
+    CanonicalTick targetTick,
+    CancellationToken ct)
+{
+    var snapshot = await _snapshotStore.GetNearestSnapshotAsync(worldId, targetTick, ct);
+
+    if (snapshot != null)
+    {
+        try
+        {
+            // Try migrate snapshot
+            var migrated = await _snapshotMigrator.LoadAndMigrateAsync(snapshot.Id, ct);
+            return await ReplayFromSnapshotAsync(migrated, targetTick, ct);
+        }
+        catch (MigrationException ex)
+        {
+            _logger.LogWarning(ex, "Snapshot migration failed, falling back to full rebuild");
+        }
+    }
+
+    // Fallback: ignore snapshot, rebuild from events
+    return await RebuildFromGenesisAsync(worldId, targetTick, ct);
+}
+```
+
+### 10.3 Snapshot Upgrade (Detail)
 
 When loading an old snapshot:
 
@@ -523,14 +688,14 @@ public class SnapshotMigrator
         CancellationToken ct)
     {
         var snapshot = await _store.LoadSnapshotAsync(snapshotId, ct);
-        
+
         // Check if migration needed
         var migrations = new List<CollectionMigration>();
-        
+
         foreach (var (collection, version) in snapshot.CollectionSchemaVersions)
         {
             var latestVersion = _registry.GetLatestEntityVersion(collection);
-            
+
             if (version < latestVersion)
             {
                 migrations.Add(new CollectionMigration
@@ -541,13 +706,13 @@ public class SnapshotMigrator
                 });
             }
         }
-        
+
         if (migrations.Count == 0)
             return new SnapshotLoadResult { Snapshot = snapshot, MigrationRequired = false };
-        
+
         // Migrate each collection
         var migratedData = await MigrateCollectionsAsync(snapshot, migrations, ct);
-        
+
         return new SnapshotLoadResult
         {
             Snapshot = snapshot,
@@ -569,32 +734,32 @@ public class SnapshotMigrator
 public abstract class MigrationTestBase
 {
     protected abstract IEventMigrator CreateMigrator();
-    
+
     [Fact]
     public void Migrate_PreservesRequiredFields()
     {
         var migrator = CreateMigrator();
         var oldPayload = CreateV1Payload();
-        
+
         var newPayload = migrator.Migrate(oldPayload);
-        
+
         // Required fields must be present
         Assert.True(newPayload.RootElement.TryGetProperty("id", out _));
     }
-    
+
     [Fact]
     public void Migrate_TransformsFieldsCorrectly()
     {
         var migrator = CreateMigrator();
         var oldPayload = CreateV1Payload();
-        
+
         var newPayload = migrator.Migrate(oldPayload);
-        
+
         // Verify transformation
         var genomeDiff = newPayload.RootElement.GetProperty("genomeDiff");
         Assert.True(genomeDiff.TryGetProperty("changedGenes", out _));
     }
-    
+
     protected abstract JsonDocument CreateV1Payload();
 }
 ```
@@ -607,14 +772,14 @@ public async Task FullRoundtrip_OldEventsStillWork()
 {
     // Create world with v1 events
     var worldId = await CreateWorldWithV1EventsAsync();
-    
+
     // Load with current version (should auto-migrate)
     var world = await _loader.LoadAsync(worldId, CancellationToken.None);
-    
+
     // Verify state is correct
     Assert.NotNull(world);
     Assert.Equal(expectedPopulation, world.Settlements.First().Population);
-    
+
     // Verify can continue evolving
     await _simulator.AdvanceTickAsync(world, 1000, CancellationToken.None);
 }
@@ -678,11 +843,11 @@ This ensures Sim-World can evolve without breaking existing worlds, maintaining 
 
 ## Appendix A: Related RFCs
 
-| RFC | Relationship |
-|-----|-------------|
+| RFC     | Relationship                           |
+| ------- | -------------------------------------- |
 | RFC-001 | Base architecture, SchemaVersion field |
-| RFC-002 | Event immutability constraint |
-| RFC-009 | Snapshot versioning |
+| RFC-002 | Event immutability constraint          |
+| RFC-009 | Snapshot versioning                    |
 
 ## Appendix B: Version History Template
 
@@ -690,19 +855,22 @@ This ensures Sim-World can evolve without breaking existing worlds, maintaining 
 ## Changelog
 
 ### 2.0.0 (Breaking)
+
 - Changed Species.Population from int to long
 - Restructured Speciation.genomeDiff to nested object
 - Renamed Extinction.Reason to Extinction.Cause
 
 ### 1.2.0
+
 - Added Bottleneck event type
 - Added FossilRecord to Species entity
 
 ### 1.1.0
+
 - Added optional Cause field to Extinction event
 - Added PopulationShift event type
 
 ### 1.0.0
+
 - Initial release
 ```
-

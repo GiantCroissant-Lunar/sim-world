@@ -1,8 +1,11 @@
 # RFC-005: Traceable Geology & Climate
 
 ## Status: Draft
+
 ## Author: (Planning Document)
+
 ## Created: 2024-12-01
+
 ## Depends On: RFC-001, RFC-002
 
 ---
@@ -12,6 +15,7 @@
 This RFC defines the **Traceable Geology & Climate** system for Sim-World. It addresses the challenge of integrating high-frequency, continuous physical simulations (tectonics, erosion, fluid dynamics) with a discrete, immutable **Hash Chain**.
 
 The core principle is **"Simulation vs. History"**:
+
 - **Simulation** runs at high resolution (GPU, millions of ticks).
 - **History** records only significant state changes (Epochs, Cataclysms, Formation events).
 
@@ -24,18 +28,19 @@ The core principle is **"Simulation vs. History"**:
 Plates are the fundamental movers of the world. In Sim-World, they are entities with history.
 
 #### Data Model (ArangoDB `plates` collection)
+
 ```csharp
 public record Plate
 {
     public required string Id { get; init; }           // "plate_001"
     public required string WorldId { get; init; }
-    
+
     // Physical Properties
     public required Vector2 Center { get; init; }
     public required Vector2 Velocity { get; init; }    // Drift direction/speed
     public required float Density { get; init; }       // Oceanic vs Continental
     public required float ElevationBase { get; init; }
-    
+
     // History
     public required CanonicalTick FormedTick { get; init; }
     public required List<string> BoundaryIds { get; init; } // References to boundary segments
@@ -47,6 +52,7 @@ public record Plate
 Instead of logging every millimeter of drift, we log **macro-events**.
 
 #### Event: `PlateUplift`
+
 Occurs when plates collide and create mountain ranges.
 
 ```json
@@ -67,6 +73,7 @@ Occurs when plates collide and create mountain ranges.
 ```
 
 #### Event: `VolcanicEruption`
+
 Occurs at hotspots or divergent boundaries.
 
 ```json
@@ -89,6 +96,7 @@ Occurs at hotspots or divergent boundaries.
 Erosion is continuous. We log it via **Epoch Summaries**.
 
 #### Event: `ErosionEpochSummary`
+
 Logged every X ticks (e.g., 10,000 years).
 
 ```json
@@ -152,22 +160,25 @@ Geological events can modify region boundaries. This section defines how regions
 
 Regions are built on top of the Voronoi tessellation from Build-World.
 
-> **Planned RFC-008**: For detailed region topology (split/merge semantics, boundary evolution, Voronoi cell reassignment), see the planned **RFC-008: Spatial Model & Region Topology**.
+> **See RFC-008**: For the canonical `RegionVoronoiMapping` definition, region split/merge semantics, boundary evolution, and Voronoi cell reassignment, see **RFC-008: Spatial Model & Region Topology**.
+
+The `GeologyRegionData` record (below) links to regions via `RegionId`, with the Voronoi mapping defined in RFC-008:
 
 ```csharp
 /// <summary>
-/// Links geological regions to underlying Voronoi cells.
+/// Geology-specific data for a region. Links to Region via RegionId.
+/// The Region → Voronoi cell mapping is defined in RFC-008.
 /// </summary>
-public record RegionVoronoiMapping
+public record GeologyRegionData
 {
-    public required string RegionId { get; init; }
-    
+    public required string RegionId { get; init; }  // References RFC-008 Region
+
     /// <summary>
     /// The Voronoi cell IDs that compose this region.
     /// When a region splits, cells are reassigned.
     /// </summary>
     public required List<int> VoronoiCellIds { get; init; }
-    
+
     /// <summary>
     /// Version tick - when this mapping was last updated.
     /// </summary>
@@ -182,21 +193,23 @@ public record RegionVoronoiMapping
 ### 3.1 Climate Model
 
 Climate is driven by:
+
 1.  **Orbital Parameters** (Milankovitch cycles)
 2.  **Atmospheric Composition** (CO2, Volcanic ash)
 3.  **Ocean Currents** (Thermohaline circulation)
 
 #### Data Model (ArangoDB `climate_zones` collection)
+
 ```csharp
 public record ClimateZone
 {
     public required string Id { get; init; }
     public required string RegionId { get; init; }
-    
+
     public required KoppenClassification Type { get; init; } // Af, Am, BWh, etc.
     public required float AvgTemp { get; init; }
     public required float AnnualRainfall { get; init; }
-    
+
     public required CanonicalTick LastUpdated { get; init; }
 }
 ```
@@ -212,19 +225,19 @@ public class ClimateSignificancePolicy : IEventSignificancePolicy
 {
     // Recompute climate every N ticks
     public const int RecomputeInterval = 1000;
-    
+
     // Only log events if these thresholds are exceeded
     public const float TempChangeThreshold = 2.0f;      // °C
     public const float RainfallChangeThreshold = 100f;  // mm/year
     public const float BiomeShiftThreshold = 0.3f;      // 30% of zone
-    
+
     public bool ShouldEmit(WorldEvent candidate, IWorldStateContext ctx)
     {
         if (candidate.EventType == "ClimateZoneShift")
         {
             var tempDelta = candidate.Payload.GetProperty("tempDelta").GetSingle();
             var rainfallDelta = candidate.Payload.GetProperty("rainfallDelta").GetSingle();
-            
+
             return Math.Abs(tempDelta) > TempChangeThreshold
                 || Math.Abs(rainfallDelta) > RainfallChangeThreshold;
         }
@@ -234,6 +247,7 @@ public class ClimateSignificancePolicy : IEventSignificancePolicy
 ```
 
 #### Event: `IceAgeStart` / `IceAgeEnd`
+
 Triggered by global temperature thresholds.
 
 ```json
@@ -253,6 +267,7 @@ Triggered by global temperature thresholds.
 ```
 
 #### Event: `Desertification`
+
 Triggered when a region shifts from habitable to arid.
 
 ```json
@@ -287,22 +302,22 @@ Rivers are **graph edges** in ArangoDB, directly mapped to Voronoi cell boundari
 public record RiverSegment
 {
     public required string Id { get; init; }
-    
+
     /// <summary>
     /// Source Voronoi cell/region.
     /// </summary>
     public required string SourceRegionId { get; init; }
-    
+
     /// <summary>
     /// Destination Voronoi cell/region (downstream).
     /// </summary>
     public required string TargetRegionId { get; init; }
-    
+
     /// <summary>
     /// The Voronoi edge ID that this river segment follows.
     /// </summary>
     public required int VoronoiEdgeId { get; init; }
-    
+
     public required float Volume { get; init; }        // m³/s
     public required float SedimentLoad { get; init; }  // kg/m³
     public required string RiverId { get; init; }      // Parent river system
@@ -310,6 +325,7 @@ public record RiverSegment
 ```
 
 #### Edge: `flows_to`
+
 ```json
 {
   "_from": "region_source_001",
@@ -322,6 +338,7 @@ public record RiverSegment
 ### 4.2 Hydrology Events
 
 #### Event: `RiverCourseChange`
+
 Major avulsion events (e.g., Yellow River shifting course).
 
 ```json
@@ -340,6 +357,7 @@ Major avulsion events (e.g., Yellow River shifting course).
 ```
 
 #### Event: `MegaFlood`
+
 Catastrophic dam failures (e.g., Missoula Floods).
 
 ```json
@@ -365,8 +383,8 @@ Catastrophic dam failures (e.g., Missoula Floods).
 
 As defined in RFC-004, geological features receive **Primordial Names** upon formation.
 
-- **Volcano formed**: Named *Ûr-Goth* (Fire Mountain) in Primordial.
-- **River formed**: Named *Lîn-Dôr* (Water Path).
+- **Volcano formed**: Named _Ûr-Goth_ (Fire Mountain) in Primordial.
+- **River formed**: Named _Lîn-Dôr_ (Water Path).
 
 These names are stored in the `TerrainFeature` entity and linked to the `TerrainFormed` event.
 
@@ -405,11 +423,11 @@ RFC-005 brings the physical world into the **Traceable** paradigm. By discretizi
 
 ## Appendix: Related RFCs
 
-| RFC | Relationship |
-|-----|-------------|
-| RFC-001 | Architecture foundation |
-| RFC-002 | Event sourcing details |
-| RFC-004 | Primordial naming for terrain features |
-| RFC-006 | Cultural responses to geological events |
-| RFC-007 | Species responses to environmental changes |
+| RFC               | Relationship                                  |
+| ----------------- | --------------------------------------------- |
+| RFC-001           | Architecture foundation                       |
+| RFC-002           | Event sourcing details                        |
+| RFC-004           | Primordial naming for terrain features        |
+| RFC-006           | Cultural responses to geological events       |
+| RFC-007           | Species responses to environmental changes    |
 | RFC-008 (Planned) | Spatial model and Voronoi integration details |

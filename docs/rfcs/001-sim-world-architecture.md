@@ -1,7 +1,9 @@
 # RFC-001: Sim-World Architecture - Traceable Procedural World Simulation
 
 ## Status: Draft
+
 ## Author: (Planning Document)
+
 ## Created: 2024-12-01
 
 ---
@@ -24,17 +26,18 @@ This transforms procedural world generation from "magic happens, world appears" 
 
 ### 2.1 Build-World Pain Points (from RFC-020, RFC-019, RFC-023)
 
-| Problem | Impact |
-|---------|--------|
-| **God Objects** | `TectonicsWorld` became a dumping ground (170+ lines) |
-| **Monolithic Services** | `VoronoiTectonicsService` is 1400+ lines orchestrating 14 GPU pipelines |
-| **Static Generation** | One-shot generation, no time-stepping simulation |
-| **No Traceability** | Can't answer "why does this word exist?" or "how did this mountain form?" |
-| **Missing Evolution** | Language/culture/species don't evolve over simulated time |
+| Problem                 | Impact                                                                    |
+| ----------------------- | ------------------------------------------------------------------------- |
+| **God Objects**         | `TectonicsWorld` became a dumping ground (170+ lines)                     |
+| **Monolithic Services** | `VoronoiTectonicsService` is 1400+ lines orchestrating 14 GPU pipelines   |
+| **Static Generation**   | One-shot generation, no time-stepping simulation                          |
+| **No Traceability**     | Can't answer "why does this word exist?" or "how did this mountain form?" |
+| **Missing Evolution**   | Language/culture/species don't evolve over simulated time                 |
 
 ### 2.2 New Paradigm: Traceable PCG
 
 With blockchain-style concepts:
+
 - **Every mutation is recorded** - Species, languages, cultures, terrain
 - **Hash-chain integrity** - Verify world wasn't tampered with
 - **Complete lineage** - Click any element → see full ancestry tree
@@ -53,7 +56,7 @@ GENESIS_HASH = SHA256(seed + params)
        ├── Tectonics Hash Chain
        │   └── PlateUplift → Collision → ...
        │
-       ├── Geology Hash Chain  
+       ├── Geology Hash Chain
        │   └── Erosion → Deposition → ...
        │
        ├── Climate Hash Chain
@@ -70,7 +73,7 @@ GENESIS_HASH = SHA256(seed + params)
        │
        └── History Hash Chain
            └── FoundingEvent → War → Treaty → ...
-       
+
 CURRENT_WORLD_HASH = Merkle(all layer hashes)
 ```
 
@@ -97,6 +100,7 @@ public record WorldEvent
 ```
 
 **Causality Semantics:**
+
 - `CausalEventId` = The single event that directly triggered this event
 - `CausalChainId` = Groups events into causal chains (e.g., "drought_chain_001" links Drought → Migration → CultureSplit)
 - Chains start when a root-cause event occurs (no upstream cause)
@@ -104,6 +108,7 @@ public record WorldEvent
 - UI can use `CausalChainId` to show "ripple effects" of major events
 
 **Canonical Hash Computation:**
+
 ```csharp
 // CRITICAL: Use sorted keys for deterministic hashing
 var canonical = new {
@@ -125,7 +130,7 @@ var hash = SHA256(CanonicalJson.Serialize(canonical));
 Collections (Documents):
 ├── worlds              # WorldDefinition root documents
 ├── species             # Species nodes
-├── languages           # Language nodes  
+├── languages           # Language nodes
 ├── cultures            # Culture nodes
 ├── settlements         # Settlement nodes
 ├── regions             # Geographic region nodes
@@ -156,7 +161,7 @@ public interface IEventSignificancePolicy
     /// Determines if a candidate event should be emitted based on world state.
     /// </summary>
     bool ShouldEmit(WorldEvent candidate, IWorldStateContext stateContext);
-    
+
     /// <summary>
     /// Returns the minimum interval (in ticks) between events of this type.
     /// </summary>
@@ -180,6 +185,7 @@ public class GeologySignificancePolicy : IEventSignificancePolicy
 ```
 
 **Policy Rules:**
+
 - Each domain layer defines its own significance policy
 - Policies are JSON-configurable for experimentation
 - "Log what a historian would record" - not every micro-step
@@ -199,6 +205,7 @@ public class GeologySignificancePolicy : IEventSignificancePolicy
 ```
 
 This ensures:
+
 - All state changes are captured as events
 - Hash chain integrity is maintained
 - Replay/audit trail is complete
@@ -211,6 +218,7 @@ This ensures:
 ### 4.1 Layer Architecture (Contracts vs Plugins)
 
 **Naming Principles:**
+
 - `contracts/` = Interfaces, models, DTOs (NO behavior, NO external dependencies)
 - `plugins/` = Implementations (HAS behavior, CAN have external dependencies)
 - Folder name provides grouping → no need for redundant prefix in project names
@@ -287,15 +295,15 @@ This ensures:
 
 ### 4.2 Comparison: Build-World → Sim-World
 
-| Build-World | Sim-World | Change |
-|-------------|-----------|--------|
-| `TectonicsWorld` (god object) | `GeologyLayer` + `ClimateLayer` + `HydrologyLayer` | Split responsibilities (see RFC-005) |
-| `VoronoiTectonicsService` (1400 lines) | `GeologyPhase` + `ClimatePhase` + pipeline orchestrator | Decomposed phases |
-| No event log | `WorldEvent` + hash chain | Full traceability |
-| Static generation | `IEvolutionEngine` with time-stepping | Dynamic simulation |
-| Single language model | Multi-script (`LatinScript`, `CjkScript`) | Script diversity |
-| LiteDB storage | ArangoDB (graph + document) | Native graph queries |
-| Ad-hoc history | Event-sourced `WorldHistoryProfile` | Replayable history |
+| Build-World                            | Sim-World                                               | Change                               |
+| -------------------------------------- | ------------------------------------------------------- | ------------------------------------ |
+| `TectonicsWorld` (god object)          | `GeologyLayer` + `ClimateLayer` + `HydrologyLayer`      | Split responsibilities (see RFC-005) |
+| `VoronoiTectonicsService` (1400 lines) | `GeologyPhase` + `ClimatePhase` + pipeline orchestrator | Decomposed phases                    |
+| No event log                           | `WorldEvent` + hash chain                               | Full traceability                    |
+| Static generation                      | `IEvolutionEngine` with time-stepping                   | Dynamic simulation                   |
+| Single language model                  | Multi-script (`LatinScript`, `CjkScript`)               | Script diversity                     |
+| LiteDB storage                         | ArangoDB (graph + document)                             | Native graph queries                 |
+| Ad-hoc history                         | Event-sourced `WorldHistoryProfile`                     | Replayable history                   |
 
 ### 4.3 Unified Spatial Model
 
@@ -325,7 +333,7 @@ public enum RegionType
 {
     VoronoiCell,      // Base topology from Voronoi tessellation
     TectonicPlate,    // Geology layer
-    ClimateZone,      // Climate layer  
+    ClimateZone,      // Climate layer
     Biome,            // Species layer
     CulturalArea,     // Culture layer
     PoliticalUnit,    // Political layer (state, province)
@@ -334,6 +342,7 @@ public enum RegionType
 ```
 
 **Key Principles:**
+
 - All domain layers reference the same `RegionId`
 - Region boundaries can evolve (split, merge, redraw)
 - Changes emit `RegionSplit`, `RegionMerge`, `BoundaryChange` events
@@ -343,6 +352,7 @@ public enum RegionType
 ### 4.4 Simulation Phases & Tick Rates
 
 **Problem**: Different domains evolve at vastly different timescales:
+
 - Geology: millions of years per significant change
 - Species: thousands to millions of years
 - Culture: hundreds of years
@@ -365,13 +375,14 @@ public interface ISimulationScheduler
 {
     SimulationPhase CurrentPhase { get; }
     long TicksPerCanonicalUnit { get; }  // Conversion factor
-    
+
     void TransitionTo(SimulationPhase phase);
     void RunPhase(SimulationPhase phase, long ticks);
 }
 ```
 
 **Phase Transitions:**
+
 1. Start in `Geological` phase - form continents, mountains, rivers
 2. Transition to `Biological` - evolve species, fill ecosystems
 3. Transition to `Cultural` - develop cultures, languages, settlements
@@ -422,7 +433,7 @@ public static string GenerateGlyphCode(string lexemeId, string scriptId, string 
     var input = $"{worldId}:{scriptId}:{lexemeId}";
     var hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
     var offset = BitConverter.ToUInt16(hash, 0) % 6400; // 6400 slots per range
-    
+
     // Use PUA Block: U+E000 to U+F8FF (6,400 code points)
     var codePoint = 0xE000 + offset;
     return $"U+{codePoint:X4}";
@@ -430,6 +441,7 @@ public static string GenerateGlyphCode(string lexemeId, string scriptId, string 
 ```
 
 This ensures:
+
 - Same lexeme + script + world = same glyph code (deterministic)
 - Different worlds don't collide
 - Codes are stable across regeneration
@@ -498,20 +510,21 @@ public record ScriptReformRule(
 
 ### 6.1 Core Technologies
 
-| Component | Technology | Rationale |
-|-----------|------------|-----------|
-| **ECS Framework** | [Arch ECS](https://github.com/genaray/Arch) | High-performance, cache-friendly, C# 11+ |
-| **Database** | ArangoDB Community Edition | Graph + Document, Apache 2.0, no data limits |
-| **C# SDK** | [ArangoDB.Client](https://github.com/ra0o0f/arangoclient.net) or generated via OpenAPI | LINQ support, async |
-| **Rule Engine** | [Microsoft.RulesEngine](https://github.com/microsoft/RulesEngine) | JSON-defined policies |
-| **OpenAPI** | [Microsoft.OpenAPI.NET](https://github.com/microsoft/OpenAPI.NET) | Schema-driven API design |
-| **GPU Compute** | Silk.NET + WebGPU (from Build-World) | Retained for terrain/climate |
-| **Hashing** | SHA256 (System.Security.Cryptography) | Event chain integrity |
-| **Serialization** | System.Text.Json + QuickType | Schema-first DTOs |
+| Component         | Technology                                                                             | Rationale                                    |
+| ----------------- | -------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **ECS Framework** | [Arch ECS](https://github.com/genaray/Arch)                                            | High-performance, cache-friendly, C# 11+     |
+| **Database**      | ArangoDB Community Edition                                                             | Graph + Document, Apache 2.0, no data limits |
+| **C# SDK**        | [ArangoDB.Client](https://github.com/ra0o0f/arangoclient.net) or generated via OpenAPI | LINQ support, async                          |
+| **Rule Engine**   | [Microsoft.RulesEngine](https://github.com/microsoft/RulesEngine)                      | JSON-defined policies                        |
+| **OpenAPI**       | [Microsoft.OpenAPI.NET](https://github.com/microsoft/OpenAPI.NET)                      | Schema-driven API design                     |
+| **GPU Compute**   | Silk.NET + WebGPU (from Build-World)                                                   | Retained for terrain/climate                 |
+| **Hashing**       | SHA256 (System.Security.Cryptography)                                                  | Event chain integrity                        |
+| **Serialization** | System.Text.Json + QuickType                                                           | Schema-first DTOs                            |
 
 ### 6.2 Project Structure
 
 **Key Principles:**
+
 - **`contracts/`** = Interfaces, models, DTOs - the "what" (NO external dependencies)
 - **`plugins/`** = Implementations - the "how" (CAN have external dependencies)
 - **`hosts/`** = Executable applications with `SimWorld.Host.{Technology}` naming
@@ -593,7 +606,7 @@ public struct CultureData { public string[] Traits; public string SettlementPatt
 public class GeologyEvolutionSystem : BaseSystem<World, float>
 {
     private QueryDescription _plateQuery = new QueryDescription().WithAll<Plate, Position>();
-    
+
     public override void Update(in float deltaTime)
     {
         World.Query(in _plateQuery, (ref Plate plate, ref Position pos) => {
@@ -605,7 +618,7 @@ public class GeologyEvolutionSystem : BaseSystem<World, float>
 public class LanguageEvolutionSystem : BaseSystem<World, float>
 {
     private QueryDescription _langQuery = new QueryDescription().WithAll<LanguageData>();
-    
+
     public override void Update(in float deltaTime)
     {
         // Apply sound changes, emit SoundShift events
@@ -617,7 +630,7 @@ public class SimulationWorld
 {
     private readonly Arch.Core.World _ecsWorld;
     private readonly List<ISystem> _systems;
-    
+
     public void Tick(long canonicalTick)
     {
         foreach (var system in _systems)
@@ -627,6 +640,7 @@ public class SimulationWorld
 ```
 
 **Benefits of Arch ECS:**
+
 - **Cache-friendly** - Data-oriented design, components stored contiguously
 - **Decoupled** - Systems don't depend on each other directly
 - **Parallelizable** - Systems can run in parallel if they don't share components
@@ -637,30 +651,35 @@ public class SimulationWorld
 ## 7. Migration Strategy from Build-World
 
 ### Phase 1: Foundation (Weeks 1-2)
+
 - [ ] Set up ArangoDB local dev environment (Docker)
 - [ ] Create `SimWorld.Domain` with core events and hash chain
 - [ ] Implement `WorldEvent` record and `EventStore`
 - [ ] Port `VoronoiGraph` from Build-World
 
 ### Phase 2: Geology & Climate (Weeks 3-4)
+
 - [ ] Port GPU pipelines to `SimWorld.WebGPU`
 - [ ] Create `GeologyLayer` (from `TectonicsWorld`)
 - [ ] Create `ClimateLayer` and `HydrologyLayer`
 - [ ] Add event emission for geological processes
 
 ### Phase 3: Language System (Weeks 5-6)
+
 - [ ] Implement `Lexeme`, `OrthForm`, `Glyph` models
 - [ ] Create `LatinScript` and `CjkScript` generators
 - [ ] Implement `SoundChangeEngine` with rule-based evolution
 - [ ] Add language evolution events to hash chain
 
 ### Phase 4: Species & Culture (Weeks 7-8)
+
 - [ ] Port `Culture`, `Settlement`, `State` models
 - [ ] Add species evolution system (new)
 - [ ] Implement cultural evolution engine
 - [ ] Connect to rule engine for policy decisions
 
 ### Phase 5: Integration (Weeks 9-10)
+
 - [ ] Create OpenAPI specification
 - [ ] Generate C# SDK
 - [ ] Build Avalonia visualizer
@@ -672,13 +691,13 @@ public class SimulationWorld
 
 ### 8.1 Why ArangoDB over SQL/LiteDB?
 
-| Feature | SQL/LiteDB | ArangoDB |
-|---------|------------|----------|
-| Graph traversal | Slow (recursive CTEs) | Native, fast |
-| Language family trees | Multiple joins | Single query |
-| Species ancestry | Complex queries | `FOR v IN OUTBOUND` |
-| Document flexibility | Schema changes hard | Natural |
-| Scale | Good | Better for graphs |
+| Feature               | SQL/LiteDB            | ArangoDB            |
+| --------------------- | --------------------- | ------------------- |
+| Graph traversal       | Slow (recursive CTEs) | Native, fast        |
+| Language family trees | Multiple joins        | Single query        |
+| Species ancestry      | Complex queries       | `FOR v IN OUTBOUND` |
+| Document flexibility  | Schema changes hard   | Natural             |
+| Scale                 | Good                  | Better for graphs   |
 
 ### 8.2 Why Hash Chain over Real Blockchain?
 
@@ -700,21 +719,25 @@ public class SimulationWorld
 ## 9. Success Criteria
 
 1. **Full Traceability**
+
    - Every lexeme has complete etymology chain
    - Every species has verifiable ancestry
    - Every terrain feature has geological history
 
 2. **Replayability**
+
    - World can be regenerated from seed + genesis hash
    - Any historical state can be reconstructed
    - Hash verification passes for all events
 
 3. **Multi-Script Support**
+
    - Same language rendered in Latin and CJK scripts
    - Script evolution (simplification, reform) tracked
    - Click any character → see derivation
 
 4. **Performance**
+
    - Store 10M+ events without explosion
    - Graph queries return in < 100ms
    - Full world generation in < 5 minutes
@@ -729,10 +752,12 @@ public class SimulationWorld
 ## 10. Open Questions
 
 ### Resolved in This RFC:
+
 1. ~~**Granularity**: How often to emit events?~~ → Use `IEventSignificancePolicy` (§3.4)
 2. ~~**CJK Rendering**: Use Unicode PUA or custom font?~~ → PUA with stable hash (§5.1)
 
 ### Still Open:
+
 1. **Compression**: Should old events be archived/compressed? (Consider RFC for event archival)
 2. **Forking**: How to handle "what-if" parallel timelines? (Consider branching world hash)
 3. **Real Chain Anchoring**: Worth publishing world hashes to Ethereum/Solana?
@@ -767,22 +792,47 @@ FOR lex IN lexemes
 
 ---
 
+## Appendix A: Canonical Layer Order
+
+The following layer order is canonical for **causality propagation** (RFC-010) and **projector execution** (RFC-009):
+
+```
+1. World       (Genesis, epochs, cataclysms)
+2. Spatial     (Regions, boundaries, topology)
+3. Geology     (Plates, terrain, volcanism)
+4. Climate     (Temperature, rainfall, ice ages)
+5. Hydrology   (Rivers, lakes, floods)
+6. Species     (Organisms, evolution, extinction)
+7. Culture     (Cultures, traits, values)
+8. Settlement  (Towns, cities, population)
+9. Political   (States, wars, treaties)
+10. Language   (Languages, scripts, evolution)
+```
+
+**Rules**:
+
+- Events flow **downward** (higher layers cannot cause events in lower layers)
+- Projectors execute in this order during replay
+- See RFC-010 §3.1 for causality rules
+
+---
+
 ## Appendix B: Event Types by Domain
 
 > **Note**: This appendix is the **canonical index** of event types. The RFC-002 JSON Schema `eventType` enum is illustrative and derives from this list. Domain RFCs (005–007) may introduce additional event types that should be added here.
 
-| Domain | Event Types |
-|--------|-------------|
-| **Geology** | PlateUplift, PlateCollision, Erosion, Deposition, Volcanism, SeaLevelChange, VolcanicEruption, ErosionEpochSummary, TerrainFormed |
-| **Climate** | IceAge, IceAgeStart, IceAgeEnd, Warming, MonsoonShift, DesertExpansion, Desertification, ClimateZoneShift |
-| **Hydrology** | RiverCourseChange, MegaFlood, LakeFormed, RiverDelta |
-| **Species** | Speciation, Mutation, Extinction, Migration, Hybridization, PopulationShift, Bottleneck |
-| **Language** | SoundShift, SemanticDrift, Borrowing, LanguageSplit, ScriptReform |
-| **Culture** | CultureSplit, TraitAdoption, TraitEvolution, MigrationStart, MigrationEnd, SettlementFounded, ValueShift |
-| **Settlement** | PopulationGrowth, PopulationDecline, SettlementDestroyed, SettlementRebuilt |
-| **Political** | StateFormed, WarDeclared, TreatySigned, DynastyChange, Conquest, SuccessionCrisis, GovernmentChange |
-| **Spatial** | RegionSplit, RegionMerge, BoundaryChange, CoastlineShift |
-| **World** | Genesis, EpochStart, EpochEnd, Cataclysm, DivineIntervention, PhaseTransition, FeatureNamed |
+| Domain         | Event Types                                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Geology**    | PlateUplift, PlateCollision, Erosion, Deposition, Volcanism, SeaLevelChange, VolcanicEruption, ErosionEpochSummary, TerrainFormed                            |
+| **Climate**    | IceAge, IceAgeStart, IceAgeEnd, Warming, MonsoonShift, DesertExpansion, Desertification, ClimateZoneShift                                                    |
+| **Hydrology**  | RiverCourseChange, MegaFlood, LakeFormed, RiverDelta                                                                                                         |
+| **Species**    | Speciation, Mutation, Extinction, Migration, Hybridization, PopulationShift, Bottleneck, Domestication                                                       |
+| **Language**   | SoundShift, SemanticDrift, Borrowing, LanguageSplit, ScriptReform                                                                                            |
+| **Culture**    | CultureSplit, TraitAdoption, TraitEvolution, MigrationStart, MigrationEnd, SettlementFounded, ValueShift, CalendarAdopted, CalendarReform, CalendarAbandoned |
+| **Settlement** | PopulationGrowth, PopulationDecline, SettlementDestroyed, SettlementRebuilt                                                                                  |
+| **Political**  | StateFormed, WarDeclared, TreatySigned, DynastyChange, Conquest, SuccessionCrisis, GovernmentChange                                                          |
+| **Spatial**    | RegionSplit, RegionMerge, BoundaryChange, CoastlineShift                                                                                                     |
+| **World**      | Genesis, EpochStart, EpochEnd, Cataclysm, DivineIntervention, PhaseTransition, FeatureNamed                                                                  |
 
 ---
 
@@ -790,13 +840,13 @@ FOR lex IN lexemes
 
 The following RFCs complete the Sim-World design:
 
-| RFC | Title | Status |
-|-----|-------|--------|
-| **RFC-008** | Spatial Model & Region Topology | ✅ Draft |
+| RFC         | Title                                   | Status   |
+| ----------- | --------------------------------------- | -------- |
+| **RFC-008** | Spatial Model & Region Topology         | ✅ Draft |
 | **RFC-009** | World State Materialization & Snapshots | ✅ Draft |
-| **RFC-010** | Cross-Layer Causality Rules | ✅ Draft |
-| **RFC-011** | Versioning & Migration Strategy | ✅ Draft |
+| **RFC-010** | Cross-Layer Causality Rules             | ✅ Draft |
+| **RFC-011** | Versioning & Migration Strategy         | ✅ Draft |
 
 ---
 
-*This RFC establishes the architectural foundation for Sim-World. Individual RFCs will detail each domain layer and evolution engine.*
+_This RFC establishes the architectural foundation for Sim-World. Individual RFCs will detail each domain layer and evolution engine._

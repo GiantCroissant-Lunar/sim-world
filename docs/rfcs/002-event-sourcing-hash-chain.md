@@ -1,8 +1,11 @@
 # RFC-002: Event Sourcing and Hash Chain Implementation
 
 ## Status: Draft
+
 ## Author: (Planning Document)
+
 ## Created: 2024-12-01
+
 ## Depends On: RFC-001
 
 ---
@@ -22,11 +25,12 @@ Instead of storing "current state", we store **events that produce state**:
 ```
 Traditional: UPDATE species SET fitness = 0.8 WHERE id = 'slime_001'
 
-Event Sourcing: 
+Event Sourcing:
   INSERT event { type: 'FitnessChange', entityId: 'slime_001', oldValue: 0.5, newValue: 0.8 }
 ```
 
 Benefits:
+
 - **Complete history** - Every change is preserved
 - **Audit trail** - "Who changed what, when, why"
 - **Time travel** - Reconstruct any past state
@@ -53,6 +57,7 @@ Event N+1:
 ```
 
 This creates an **immutable, verifiable chain**:
+
 - Any tampering breaks the hash chain
 - Any event can be verified against its predecessor
 - The entire world history is cryptographically sealed
@@ -72,35 +77,35 @@ namespace SimWorld.Events;
 public sealed record WorldEvent
 {
     // Identity
-    public required Guid Id { get; init; }
+    public required string Id { get; init; }
     public required string WorldId { get; init; }      // Which world this belongs to
-    
+
     // Versioning (CRITICAL for migrations)
     public required int SchemaVersion { get; init; }   // Event schema version (start at 1)
-    
+
     // Timing
     public required long Tick { get; init; }           // Canonical simulation tick (see RFC-004 CanonicalTick)
     public required DateTimeOffset RecordedAt { get; init; }  // Real-world time
-    
+
     // Classification
     public required string EventType { get; init; }    // "SoundShift", "Speciation", etc.
-    public required string DomainLayer { get; init; }  // "Language", "Species", "Geology"
-    
+    public required string DomainLayer { get; init; }  // "World", "Spatial", "Geology", "Climate", "Hydrology", "Species", "Culture", "Settlement", "Political", "Language"
+
     // Target Entity
     public required string EntityType { get; init; }   // "Language", "Species", "Region"
     public required string EntityId { get; init; }     // ArangoDB document key
-    
+
     // Payload
     public required JsonDocument Payload { get; init; } // Event-specific data
-    
+
     // Hash Chain
     public required string? PreviousHash { get; init; } // null only for genesis
     public required string Hash { get; init; }          // SHA256 of canonical form
-    
+
     // Causality (optional but important)
     public string? CausalEventId { get; init; }        // Immediate upstream event that triggered this
     public string? CausalChainId { get; init; }        // Groups events into causal chains (see below)
-    
+
     // Metadata
     public string? Description { get; init; }          // Human-readable summary
     public int? SignificanceScore { get; init; }       // 1-10 importance
@@ -108,14 +113,14 @@ public sealed record WorldEvent
 
 /*
  * CAUSALITY SEMANTICS:
- * 
+ *
  * CausalEventId = The single event that DIRECTLY triggered this event.
  *   Example: "Drought" -> "Migration" (Migration.CausalEventId = Drought.Id)
- * 
+ *
  * CausalChainId = A shared identifier that groups all events in a causal cascade.
  *   Example: Drought -> Migration -> CultureSplit -> LanguageDivergence
  *   All four events share the same CausalChainId = "chain_drought_cascade_001"
- * 
+ *
  * Chain Lifecycle:
  *   - Chain STARTS when a root-cause event occurs (CausalEventId = null)
  *   - Chain CONTINUES as downstream events propagate
@@ -132,23 +137,66 @@ public sealed record WorldEvent
   "$id": "https://sim-world.local/schemas/world-event.schema.json",
   "title": "WorldEvent",
   "type": "object",
-  "required": ["id", "worldId", "schemaVersion", "tick", "recordedAt", "eventType", "domainLayer", "entityType", "entityId", "payload", "hash"],
+  "required": [
+    "id",
+    "worldId",
+    "schemaVersion",
+    "tick",
+    "recordedAt",
+    "eventType",
+    "domainLayer",
+    "entityType",
+    "entityId",
+    "payload",
+    "hash"
+  ],
   "properties": {
     "id": { "type": "string", "format": "uuid" },
     "worldId": { "type": "string" },
-    "schemaVersion": { "type": "integer", "minimum": 1, "description": "Event schema version for migration support" },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Event schema version for migration support"
+    },
     "tick": { "type": "integer", "minimum": 0 },
     "recordedAt": { "type": "string", "format": "date-time" },
-    "eventType": { 
+    "eventType": {
       "type": "string",
-      "description": "Event type identifier. This enum is ILLUSTRATIVE; the authoritative list lives in RFC-001 Appendix B. Domain RFCs (005–007) extend this list. Schema may be regenerated from those sources.",
-      "enum": ["Genesis", "SoundShift", "SemanticDrift", "Speciation", "Mutation", 
-               "PlateUplift", "Erosion", "CultureSplit", "SettlementFounded", "StateFormed",
-               "WarDeclared", "TreatySigned", "ScriptReform", "EpochStart", "EpochEnd"]
+      "description": "Event type identifier. This enum is ILLUSTRATIVE; the authoritative list lives in RFC-001 Appendix B. Domain RFCs (005–007) extend this list.",
+      "enum": [
+        "Genesis",
+        "SoundShift",
+        "SemanticDrift",
+        "Speciation",
+        "Mutation",
+        "PlateUplift",
+        "Erosion",
+        "CultureSplit",
+        "SettlementFounded",
+        "StateFormed",
+        "WarDeclared",
+        "TreatySigned",
+        "ScriptReform",
+        "EpochStart",
+        "EpochEnd"
+      ],
+      "$comment": "BUILD NOTE: This enum is generated from RFC-001 Appendix B via codegen tool. The checked-in schema is an artifact. See RFC-011 for versioning."
     },
     "domainLayer": {
-      "type": "string", 
-      "enum": ["World", "Geology", "Climate", "Hydrology", "Species", "Language", "Culture", "Political", "History"]
+      "type": "string",
+      "enum": [
+        "World",
+        "Spatial",
+        "Geology",
+        "Climate",
+        "Hydrology",
+        "Species",
+        "Culture",
+        "Settlement",
+        "Political",
+        "Language"
+      ],
+      "description": "The domain layer that owns this event. See RFC-010 §3.1 for canonical layer ordering."
     },
     "entityType": { "type": "string" },
     "entityId": { "type": "string" },
@@ -158,7 +206,11 @@ public sealed record WorldEvent
     "causalEventId": { "type": ["string", "null"], "format": "uuid" },
     "causalChainId": { "type": ["string", "null"], "format": "uuid" },
     "description": { "type": ["string", "null"] },
-    "significanceScore": { "type": ["integer", "null"], "minimum": 1, "maximum": 10 }
+    "significanceScore": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 10
+    }
   }
 }
 ```
@@ -183,7 +235,7 @@ public static class EventHasher
         // IMPORTANT: evt.Payload.RootElement.ToString() is NOT deterministic!
         // JSON object key order is not guaranteed. We must re-serialize with sorted keys.
         var canonicalPayload = CanonicalJson.Serialize(evt.Payload);
-        
+
         // Canonical form with sorted keys, no whitespace
         var canonical = new
         {
@@ -196,9 +248,9 @@ public static class EventHasher
             payload = canonicalPayload,
             previousHash = previousHash ?? ""
         };
-        
+
         var json = CanonicalJson.Serialize(canonical);
-        
+
         var bytes = Encoding.UTF8.GetBytes(json);
         var hashBytes = SHA256.HashData(bytes);
         return Convert.ToHexString(hashBytes).ToLowerInvariant();
@@ -218,7 +270,7 @@ public static class CanonicalJson
         DefaultIgnoreCondition = JsonIgnoreCondition.Never,
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
-    
+
     public static string Serialize<T>(T obj)
     {
         // Serialize to JSON, then parse and re-serialize with sorted keys
@@ -226,12 +278,12 @@ public static class CanonicalJson
         var doc = JsonDocument.Parse(json);
         return SerializeSorted(doc.RootElement);
     }
-    
+
     public static string Serialize(JsonDocument doc)
     {
         return SerializeSorted(doc.RootElement);
     }
-    
+
     private static string SerializeSorted(JsonElement element)
     {
         return element.ValueKind switch
@@ -241,7 +293,7 @@ public static class CanonicalJson
             _ => element.GetRawText()
         };
     }
-    
+
     private static string SerializeObject(JsonElement obj)
     {
         var properties = obj.EnumerateObject()
@@ -249,7 +301,7 @@ public static class CanonicalJson
             .Select(p => $"\"{p.Name}\":{SerializeSorted(p.Value)}");
         return "{" + string.Join(",", properties) + "}";
     }
-    
+
     private static string SerializeArray(JsonElement arr)
     {
         var items = arr.EnumerateArray().Select(SerializeSorted);
@@ -269,11 +321,11 @@ public static class ChainVerifier
         {
             var evt = events[i];
             var expectedPrevHash = i == 0 ? null : events[i - 1].Hash;
-            
+
             // Check previous hash reference
             if (evt.PreviousHash != expectedPrevHash)
                 return false;
-            
+
             // Recompute hash
             var computedHash = EventHasher.ComputeHash(evt, expectedPrevHash);
             if (evt.Hash != computedHash)
@@ -304,7 +356,7 @@ public interface IEventStore
         long tick,
         string? causalEventId = null,
         CancellationToken ct = default);
-    
+
     // Query
     Task<IReadOnlyList<WorldEvent>> GetEventsAsync(
         string worldId,
@@ -314,15 +366,15 @@ public interface IEventStore
         string? entityType = null,
         string? entityId = null,
         CancellationToken ct = default);
-    
+
     // Chain operations
     Task<WorldEvent?> GetLatestEventAsync(string worldId, CancellationToken ct = default);
     Task<bool> VerifyChainAsync(string worldId, CancellationToken ct = default);
-    
+
     // Genesis
     Task<WorldEvent> CreateGenesisAsync(
-        string worldId, 
-        ulong seed, 
+        string worldId,
+        ulong seed,
         JsonDocument parameters,
         CancellationToken ct = default);
 }
@@ -335,13 +387,13 @@ public class ArangoEventStore : IEventStore
 {
     private readonly IArangoDatabase _db;
     private const string Collection = "events";
-    
+
     public async Task<WorldEvent> AppendAsync(...)
     {
         // Get previous hash
         var latest = await GetLatestEventAsync(worldId, ct);
         var previousHash = latest?.Hash;
-        
+
         // Create event
         var evt = new WorldEvent
         {
@@ -358,16 +410,16 @@ public class ArangoEventStore : IEventStore
             Hash = "", // computed below
             CausalEventId = causalEventId
         };
-        
+
         // Compute hash
         evt = evt with { Hash = EventHasher.ComputeHash(evt, previousHash) };
-        
+
         // Insert (append-only)
         await _db.Document.CreateAsync(Collection, evt);
-        
+
         return evt;
     }
-    
+
     public async Task<IReadOnlyList<WorldEvent>> GetEventsAsync(...)
     {
         var query = $@"
@@ -381,7 +433,7 @@ public class ArangoEventStore : IEventStore
             SORT e.tick ASC, e.recordedAt ASC
             RETURN e
         ";
-        
+
         return await _db.Query<WorldEvent>(query)
             .Bind("worldId", worldId)
             .Bind("fromTick", fromTick)
@@ -405,7 +457,7 @@ public class LanguageEvolutionService
 {
     private readonly IEventStore _events;
     private readonly ILanguageRepository _languages;
-    
+
     public async Task ApplySoundShiftAsync(
         string worldId,
         string languageId,
@@ -415,12 +467,12 @@ public class LanguageEvolutionService
     {
         // Load language
         var language = await _languages.GetAsync(languageId, ct);
-        
+
         // Compute affected lexemes
         var affected = language.Lexemes
             .Where(lex => rule.Matches(lex.ProtoForm))
             .ToList();
-        
+
         // Apply changes
         var changes = new List<(string before, string after)>();
         foreach (var lex in affected)
@@ -430,7 +482,7 @@ public class LanguageEvolutionService
             lex.ProtoForm = after;
             changes.Add((before, after));
         }
-        
+
         // Emit event
         await _events.AppendAsync(
             worldId,
@@ -447,7 +499,7 @@ public class LanguageEvolutionService
             })),
             tick: tick,
             ct: ct);
-        
+
         // Persist updated state
         await _languages.UpdateAsync(language, ct);
     }
@@ -460,9 +512,9 @@ public class LanguageEvolutionService
 public abstract class EventSourcedAggregate
 {
     private readonly List<WorldEvent> _pendingEvents = new();
-    
+
     public IReadOnlyList<WorldEvent> PendingEvents => _pendingEvents;
-    
+
     protected void RaiseEvent(
         string eventType,
         string domainLayer,
@@ -484,13 +536,13 @@ public abstract class EventSourcedAggregate
             PreviousHash = null, // Set by EventStore
             Hash = "" // Set by EventStore
         };
-        
+
         _pendingEvents.Add(evt);
         ApplyEvent(evt); // Update in-memory state
     }
-    
+
     protected abstract void ApplyEvent(WorldEvent evt);
-    
+
     public void ClearPendingEvents() => _pendingEvents.Clear();
 }
 ```
@@ -528,7 +580,7 @@ public static string ComputeWorldHash(Dictionary<string, string> chainHeads)
 {
     // Sort by domain name for determinism
     var sorted = chainHeads.OrderBy(kv => kv.Key);
-    
+
     var combined = string.Join("|", sorted.Select(kv => $"{kv.Key}:{kv.Value}"));
     var bytes = Encoding.UTF8.GetBytes(combined);
     return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
@@ -539,16 +591,16 @@ public static string ComputeWorldHash(Dictionary<string, string> chainHeads)
 
 ## 8. Event Granularity Guidelines
 
-| Scenario | Recommendation | Rationale |
-|----------|---------------|-----------|
-| Every erosion tick | ❌ Don't log | Too many events |
-| Every 1000 erosion ticks | ✅ Log summary | Balance |
-| Species mutation | ✅ Log each | Important lineage |
-| Sound change | ✅ Log each | Etymology tracking |
-| Settlement founding | ✅ Log each | History |
-| Temperature change | ❌ Don't log | Derived from simulation |
-| Epoch transition | ✅ Log | Major milestone |
-| War declaration | ✅ Log | Historical event |
+| Scenario                 | Recommendation | Rationale               |
+| ------------------------ | -------------- | ----------------------- |
+| Every erosion tick       | ❌ Don't log   | Too many events         |
+| Every 1000 erosion ticks | ✅ Log summary | Balance                 |
+| Species mutation         | ✅ Log each    | Important lineage       |
+| Sound change             | ✅ Log each    | Etymology tracking      |
+| Settlement founding      | ✅ Log each    | History                 |
+| Temperature change       | ❌ Don't log   | Derived from simulation |
+| Epoch transition         | ✅ Log         | Major milestone         |
+| War declaration          | ✅ Log         | Historical event        |
 
 **Rule of thumb**: Log events that a "historian" would record, not every micro-step.
 
@@ -576,6 +628,7 @@ public interface ISnapshotStore
 ```
 
 Reconstruction flow:
+
 1. Find nearest snapshot before target tick
 2. Load snapshot state
 3. Replay events from snapshot tick to target tick
@@ -592,12 +645,12 @@ public interface IChainVerificationService
     /// Verify entire chain integrity for a world.
     /// </summary>
     Task<ChainVerificationResult> VerifyWorldAsync(string worldId, CancellationToken ct = default);
-    
+
     /// <summary>
     /// Verify a specific event against its predecessor.
     /// </summary>
     Task<bool> VerifyEventAsync(Guid eventId, CancellationToken ct = default);
-    
+
     /// <summary>
     /// Get proof-of-existence for a specific event (for external anchoring).
     /// </summary>
@@ -626,22 +679,23 @@ public interface IExternalAnchorService
     /// Cost: ~$0.05 per transaction.
     /// </summary>
     Task<string> AnchorWorldHashAsync(
-        string worldId, 
-        string worldHash, 
+        string worldId,
+        string worldHash,
         long tick,
         CancellationToken ct = default);
-    
+
     /// <summary>
     /// Verify a local world against an external anchor.
     /// </summary>
     Task<bool> VerifyAgainstAnchorAsync(
-        string worldId, 
+        string worldId,
         string transactionId,
         CancellationToken ct = default);
 }
 ```
 
 This is **optional** and only needed for:
+
 - Publishing "official" world seeds
 - Multi-player world verification
 - NFT-style world ownership
@@ -705,4 +759,4 @@ This is **optional** and only needed for:
 
 ---
 
-*This RFC defines the event sourcing foundation. For ArangoDB schema examples and graph queries, see RFC-001 Appendix A and domain RFCs (005–007).*
+_This RFC defines the event sourcing foundation. For ArangoDB schema examples and graph queries, see RFC-001 Appendix A and domain RFCs (005–007)._
