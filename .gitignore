@@ -1,0 +1,32 @@
+# Environment variables (contains API keys)
+.env
+
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+
+# Docker volumes (local data)
+*.db
+*.db-shm
+*.db-wal
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+ref-projects/
