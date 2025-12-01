@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup>
+    <!-- Central NuGet package versions for all projects under ./project -->
+    <PackageVersion Include="ArangoDB.Client" Version="0.7.70" />
+    <!-- Add more PackageVersion entries here as needed -->
+  </ItemGroup>
+</Project>

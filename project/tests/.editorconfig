@@ -1,0 +1,9 @@
+# EditorConfig is awesome: https://EditorConfig.org
+
+# Code files
+[*.{cs,vb}]
+
+# Analyzer Rules
+
+# Code quality analyzers
+dotnet_diagnostic.CA1707.severity = suggestion

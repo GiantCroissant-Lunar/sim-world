@@ -23,7 +23,7 @@ Sim-world uses a comprehensive `.agent/` structure for consistent development ac
 
 1. **Build/Test**: After ANY .NET code changes, agents MUST run `dotnet build` and `dotnet test` automatically. NEVER ask users to run these manually.
 
-2. **Git Commits**: Use temp file (`.git/COMMIT_MSG_TEMP`) with `git commit -F`, run sequentially (no `&&` chains), handle pre-commit hook failures automatically, remove temp file after.
+2. **Git Commits**: Use standard temp file (`.git/AGENT_COMMIT_MSG`) with `git commit -F`, run sequentially (no `&&` chains), handle pre-commit hook failures automatically, remove temp file after.
 
 **See**: [.agent/rules/agent-automation.md](mdc:.agent/rules/agent-automation.md) for complete automation rules including git commit patterns.
 
@@ -278,16 +278,16 @@ dotnet test
 
 ## Quick Troubleshooting
 
-| Issue                       | Solution                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| DTOs out of sync            | Run `task generate-dtos`                                                       |
-| Schema validation fails     | Check [.agent/rules/schema-management.md](mdc:.agent/rules/schema-management.md) |
-| Hash chain broken           | Run `task validate-hash-chain`, check event emission logic                     |
-| Graph query slow            | Add indexes, check [.agent/rules/graph-modeling.md](mdc:.agent/rules/graph-modeling.md) |
-| Build fails                 | Run `dotnet build`, fix errors immediately                                     |
-| Tests fail                  | Run `dotnet test`, fix failures immediately                                    |
-| Domain design unclear       | Read [.agent/rules/domain-modeling.md](mdc:.agent/rules/domain-modeling.md)    |
-| Event emission unclear      | Read [.agent/rules/event-sourcing.md](mdc:.agent/rules/event-sourcing.md)      |
+| Issue                   | Solution                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| DTOs out of sync        | Run `task generate-dtos`                                                                |
+| Schema validation fails | Check [.agent/rules/schema-management.md](mdc:.agent/rules/schema-management.md)        |
+| Hash chain broken       | Run `task validate-hash-chain`, check event emission logic                              |
+| Graph query slow        | Add indexes, check [.agent/rules/graph-modeling.md](mdc:.agent/rules/graph-modeling.md) |
+| Build fails             | Run `dotnet build`, fix errors immediately                                              |
+| Tests fail              | Run `dotnet test`, fix failures immediately                                             |
+| Domain design unclear   | Read [.agent/rules/domain-modeling.md](mdc:.agent/rules/domain-modeling.md)             |
+| Event emission unclear  | Read [.agent/rules/event-sourcing.md](mdc:.agent/rules/event-sourcing.md)               |
 
 ## Quick Answers
 

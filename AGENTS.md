@@ -54,9 +54,11 @@ Quick overview of the agent infrastructure for the **sim-world** subproject.
 **Complete principles**: See [`.agent/README.md`](.agent/README.md)
 
 1. **Event-First Design** - Every world change is a `WorldEvent`
+
    - See: [`.agent/rules/event-sourcing.md`](.agent/rules/event-sourcing.md)
 
 2. **Schema-First Design** - JSON Schema → QuickType → DTOs (never hand-write)
+
    - See: [`.agent/rules/schema-management.md`](.agent/rules/schema-management.md)
 
 3. **Graph-Native Thinking** - ArangoDB for relationships (ancestry, etymology, causality)
@@ -77,13 +79,13 @@ Sim-world supports multiple AI platforms:
 
 Sim-world is a ground-up refactoring of build-world:
 
-| Aspect | Build-World | Sim-World |
-|--------|-------------|-----------|
-| Storage | JSON files | ArangoDB (graph DB) |
-| Generation | One-shot | Event-sourced, time-stepped |
-| Traceability | None | Full hash-chained history |
-| Languages | Basic | Multi-script with etymology |
-| Evolution | Static | Dynamic over simulation time |
+| Aspect       | Build-World | Sim-World                    |
+| ------------ | ----------- | ---------------------------- |
+| Storage      | JSON files  | ArangoDB (graph DB)          |
+| Generation   | One-shot    | Event-sourced, time-stepped  |
+| Traceability | None        | Full hash-chained history    |
+| Languages    | Basic       | Multi-script with etymology  |
+| Evolution    | Static      | Dynamic over simulation time |
 
 **Key innovation:** Sim-world adds blockchain-style event sourcing for complete traceability.
 
@@ -124,15 +126,17 @@ Sim-world is a ground-up refactoring of build-world:
 **🤖 CRITICAL FOR AGENTS**:
 
 **After ANY .NET code changes:**
+
 - **AGENT MUST RUN** `dotnet build` automatically (from `project/` directory)
 - **AGENT MUST RUN** `dotnet test` automatically after successful build
 - **NEVER ASK USER** to run these commands manually
 - **FIX ERRORS IMMEDIATELY** if build/test fails before proceeding
 
 **When creating git commits:**
-- **USE TEMP FILE** for commit messages (`.git/COMMIT_MSG_TEMP`)
-- **USE** `git commit -F .git/COMMIT_MSG_TEMP` (not heredoc)
-- **REMOVE** temp file after commit
+
+- **USE STANDARD TEMP FILE** (`.git/AGENT_COMMIT_MSG`) - ALL agents must use this exact name
+- **USE** `git commit -F .git/AGENT_COMMIT_MSG` (not heredoc)
+- **REMOVE** temp file after commit (`rm .git/AGENT_COMMIT_MSG`)
 - **RUN SEQUENTIALLY** - never chain git commands with `&&`
 - **HANDLE PRE-COMMIT HOOKS** - if validation fails, read errors, fix issues, retry automatically
 - **NEVER ASK USER** to fix pre-commit hook failures
@@ -169,6 +173,7 @@ dotnet test
 **🤖 MANDATORY FOR AI AGENTS**: After completing ANY .NET code changes, AGENT MUST AUTOMATICALLY:
 
 1. **Run build**: Execute `dotnet build` from project directory
+
    - Ensures no compilation errors
    - Verifies all references are correct
    - Catches syntax and type errors
@@ -181,6 +186,7 @@ dotnet test
    - **AGENT RUNS THIS - NOT USER**
 
 **CRITICAL**:
+
 - Agent does NOT proceed with commits, additional changes, or PRs until build and tests pass
 - Agent does NOT ask user to run these commands
 - Agent MUST run these commands automatically using the Bash tool

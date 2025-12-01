@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- Enable NuGet Central Package Management for all projects under ./project -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+
+    <!-- Common C# compilation settings for all projects under ./project -->
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

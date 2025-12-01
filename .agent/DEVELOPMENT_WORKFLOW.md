@@ -16,12 +16,14 @@ After making ANY code changes to .NET projects:
 4. **AGENT MUST FIX ERRORS BEFORE PROCEEDING**: If build/test fails, fix immediately, do not move to next task
 
 **WHY THIS RULE EXISTS:**
+
 - Ensures code correctness before proceeding
 - Prevents cascading errors from bad code
 - Saves user time and improves efficiency
 - Catches compilation and type errors immediately
 
 **CORRECT BEHAVIOR:**
+
 ```
 ✅ Agent: "I've updated the code. Now running dotnet build to verify..."
 ✅ Agent: [Runs dotnet build automatically]
@@ -31,6 +33,7 @@ After making ANY code changes to .NET projects:
 ```
 
 **INCORRECT BEHAVIOR:**
+
 ```
 ❌ Agent: "I've updated the code. Please run dotnet build to verify."
 ❌ Agent: "Changes complete. You should test this by running dotnet test."
@@ -38,6 +41,7 @@ After making ANY code changes to .NET projects:
 ```
 
 **EXECUTION DETAILS:**
+
 - Always run from the correct directory (usually `D:\lunar-snake\personal-work\plate-projects\sim-world\project`)
 - Use full solution path if needed: `dotnet build SimWorld.sln`
 - Parse output to detect errors
@@ -45,9 +49,10 @@ After making ANY code changes to .NET projects:
 - Re-run build after fixes until successful
 
 **GIT COMMIT EXECUTION:**
-- Create temp file for commit message: `.git/COMMIT_MSG_TEMP`
-- Use `git commit -F .git/COMMIT_MSG_TEMP` (NOT heredoc)
-- Remove temp file after commit: `rm .git/COMMIT_MSG_TEMP`
+
+- Create temp file for commit message: `.git/AGENT_COMMIT_MSG` (STANDARD - all agents use this)
+- Use `git commit -F .git/AGENT_COMMIT_MSG` (NOT heredoc)
+- Remove temp file after commit: `rm .git/AGENT_COMMIT_MSG`
 - Run git commands SEQUENTIALLY, never chain with `&&`
 - **Pre-commit hook failures**: Read error output, fix issues automatically, retry commit
 - **Never ask user** to fix pre-commit validation errors
@@ -82,6 +87,7 @@ dotnet test
 **MANDATORY FOR AGENTS**: After completing ANY .NET code changes, AGENT MUST AUTOMATICALLY:
 
 1. **Run build**: Execute `dotnet build` from project directory
+
    - Ensures no compilation errors
    - Verifies all references are correct
    - Catches syntax and type errors
@@ -94,6 +100,7 @@ dotnet test
    - **AGENT RUNS THIS - NOT USER**
 
 **CRITICAL**:
+
 - Agent does NOT proceed with commits, additional changes, or PRs until build and tests pass
 - Agent does NOT ask user to run these commands
 - Agent MUST run these commands automatically using the Bash tool
@@ -133,6 +140,7 @@ dotnet test
 **Workflow**: [add-event-type.md](workflows/add-event-type.md)
 
 **Quick steps**:
+
 1. Define event payload schema
 2. Generate DTOs: `task generate-dtos`
 3. Create domain event model
@@ -146,6 +154,7 @@ dotnet test
 **Rules**: [schema-management.md](rules/schema-management.md)
 
 **Quick steps**:
+
 1. Update JSON schema
 2. Version if breaking change
 3. Generate DTOs: `task generate-dtos`
@@ -157,6 +166,7 @@ dotnet test
 **Rules**: [graph-modeling.md](rules/graph-modeling.md)
 
 **Quick steps**:
+
 1. Define edge collection and schema
 2. Create indexes for performance
 3. Write AQL traversal queries

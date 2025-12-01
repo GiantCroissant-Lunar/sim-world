@@ -143,9 +143,10 @@ The agent should use the Bash tool for all command execution:
 ```typescript
 // Agent uses Bash tool like this:
 Bash({
-  command: "cd D:\\lunar-snake\\personal-work\\plate-projects\\sim-world\\project && dotnet build SimWorld.sln",
-  description: "Build the SimWorld solution"
-})
+  command:
+    "cd D:\\lunar-snake\\personal-work\\plate-projects\\sim-world\\project && dotnet build SimWorld.sln",
+  description: "Build the SimWorld solution",
+});
 ```
 
 ### Chaining Commands
@@ -216,6 +217,7 @@ git commit -m "feat: add new event handler"
 This rule is **MANDATORY** and **NON-NEGOTIABLE**.
 
 Any agent that asks users to manually run build/test commands is:
+
 - ❌ Violating the automation rule
 - ❌ Wasting user time
 - ❌ Reducing efficiency
@@ -258,7 +260,7 @@ When creating git commits, agents MUST:
 
 ```bash
 # Step 1: Create temp commit message file
-cat > .git/COMMIT_MSG_TEMP << 'EOF'
+cat > .git/AGENT_COMMIT_MSG << 'EOF'
 feat: add new event handler for species evolution
 
 - Implement SpeciesEvolutionHandler
@@ -275,10 +277,10 @@ EOF
 git add project/contracts/SimWorld.Abstractions/Events/SpeciesEvolutionHandler.cs
 
 # Step 3: Commit using the temp file (separate command)
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # Step 4: Remove temp file (separate command)
-rm .git/COMMIT_MSG_TEMP
+rm .git/AGENT_COMMIT_MSG
 ```
 
 ### ✅ CORRECT: Sequential Commands
@@ -287,16 +289,16 @@ rm .git/COMMIT_MSG_TEMP
 # Agent executes each command separately:
 
 # Command 1
-Agent: [Runs: cat > .git/COMMIT_MSG_TEMP << 'EOF' ...]
+Agent: [Runs: cat > .git/AGENT_COMMIT_MSG << 'EOF' ...]
 
 # Command 2 (after Command 1 completes)
 Agent: [Runs: git add .]
 
 # Command 3 (after Command 2 completes)
-Agent: [Runs: git commit -F .git/COMMIT_MSG_TEMP]
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
 
 # Command 4 (after Command 3 completes)
-Agent: [Runs: rm .git/COMMIT_MSG_TEMP]
+Agent: [Runs: rm .git/AGENT_COMMIT_MSG]
 ```
 
 ### ❌ INCORRECT: Chained Commands
@@ -313,15 +315,27 @@ EOF
 )"
 ```
 
-### Temp File Location
+### Temp File Location (STANDARD - ALL AGENTS)
 
-**Use**: `.git/COMMIT_MSG_TEMP`
+**MANDATORY STANDARD**: `.git/AGENT_COMMIT_MSG`
 
-**Why**:
+**⚠️ CRITICAL**: ALL agents MUST use this exact filename. Do NOT use:
+
+- ❌ `.git/COMMIT_MSG_TEMP` (old, deprecated)
+- ❌ `.git/commit-msg.tmp`
+- ❌ `/tmp/commit_msg.txt`
+- ❌ `commit_temp.txt` in repo root
+- ✅ **ONLY**: `.git/AGENT_COMMIT_MSG`
+
+**Why this standard**:
+
 - `.git/` directory is not tracked by git
-- Standard location that won't clutter workspace
+- Unique name avoids conflicts with git's own files (like `COMMIT_EDITMSG`)
+- Consistent across all agent platforms (Claude, Windsurf, Copilot, Cursor)
 - Easy to find and debug if needed
-- Automatically ignored by git
+- Clear that it's agent-generated
+
+**If you see other temp file names in examples**: They are outdated. Always use `.git/AGENT_COMMIT_MSG`.
 
 ### Error Handling
 
@@ -331,7 +345,7 @@ If commit fails:
 # Agent should handle errors gracefully
 
 # Step 1: Try to commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # If it fails, agent should:
 # 1. Read the error message
@@ -340,7 +354,7 @@ git commit -F .git/COMMIT_MSG_TEMP
 # 4. ALWAYS clean up temp file, even on failure
 
 # Final cleanup (run even if commit fails)
-rm -f .git/COMMIT_MSG_TEMP
+rm -f .git/AGENT_COMMIT_MSG
 ```
 
 ### Complete Commit Workflow
@@ -351,7 +365,7 @@ cd project && dotnet build SimWorld.sln
 cd project && dotnet test
 
 # 2. Create commit message in temp file
-cat > .git/COMMIT_MSG_TEMP << 'EOF'
+cat > .git/AGENT_COMMIT_MSG << 'EOF'
 feat: implement species evolution system
 
 - Add event-sourced species lifecycle
@@ -372,10 +386,10 @@ git add project/contracts/
 git add project/plugins/
 
 # 5. Commit from temp file
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # 6. Clean up temp file
-rm .git/COMMIT_MSG_TEMP
+rm .git/AGENT_COMMIT_MSG
 
 # 7. Verify commit was created
 git log -1 --oneline
@@ -409,7 +423,7 @@ When pre-commit hooks fail, agents MUST:
 
 ```bash
 # 1. Try initial commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # Output:
 # "files were modified by this hook"
@@ -420,10 +434,10 @@ git commit -F .git/COMMIT_MSG_TEMP
 git add -u
 
 # 4. Retry commit with same message file
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # 5. Clean up temp file
-rm .git/COMMIT_MSG_TEMP
+rm .git/AGENT_COMMIT_MSG
 ```
 
 #### Type 2: Hooks That Report Errors (Manual Fix Required)
@@ -432,7 +446,7 @@ rm .git/COMMIT_MSG_TEMP
 
 ```bash
 # 1. Try initial commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # Output:
 # "hook failed with exit code 1"
@@ -445,17 +459,17 @@ git commit -F .git/COMMIT_MSG_TEMP
 git add -u
 
 # 5. Agent retries commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # 6. Clean up temp file
-rm .git/COMMIT_MSG_TEMP
+rm .git/AGENT_COMMIT_MSG
 ```
 
 ### Complete Pre-commit Hook Workflow
 
 ```bash
 # Step 1: Create commit message
-cat > .git/COMMIT_MSG_TEMP << 'EOF'
+cat > .git/AGENT_COMMIT_MSG << 'EOF'
 feat: add new feature
 EOF
 
@@ -463,7 +477,7 @@ EOF
 git add .
 
 # Step 3: Try to commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # Step 4: Check exit code
 # If exit code = 0: Success! Go to cleanup
@@ -473,7 +487,7 @@ git commit -F .git/COMMIT_MSG_TEMP
 # - Stage the modifications
 git add -u
 # - Retry commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 # - Go to cleanup
 
 # Step 5b: If hook REPORTED errors (validation failed)
@@ -484,11 +498,11 @@ git commit -F .git/COMMIT_MSG_TEMP
 # - Stage the fixes
 git add -u
 # - Retry commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 # - If it fails again, repeat from Step 5b
 
 # Step 6: Clean up temp file
-rm .git/COMMIT_MSG_TEMP
+rm .git/AGENT_COMMIT_MSG
 ```
 
 ### Common Pre-commit Failures and Fixes
@@ -496,23 +510,26 @@ rm .git/COMMIT_MSG_TEMP
 #### 1. Code Formatting Issues
 
 **Error Output:**
+
 ```
 [prettier] Code style issues found in src/components/Header.tsx
 [prettier] Run 'prettier --write' to fix
 ```
 
 **Agent Should:**
+
 ```bash
 # 1. Read error - identifies prettier issue in Header.tsx
 # 2. Stage all files (prettier likely auto-fixed them)
 git add -u
 # 3. Retry commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 ```
 
 #### 2. Linting Errors
 
 **Error Output:**
+
 ```
 [eslint] src/utils/helper.ts
   42:10  error  'unused' is assigned a value but never used  no-unused-vars
@@ -520,6 +537,7 @@ git commit -F .git/COMMIT_MSG_TEMP
 ```
 
 **Agent Should:**
+
 ```bash
 # 1. Read error - identifies specific issues
 # 2. Use Read tool to examine src/utils/helper.ts
@@ -528,12 +546,13 @@ git commit -F .git/COMMIT_MSG_TEMP
 # 5. Stage fixes
 git add src/utils/helper.ts
 # 6. Retry commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 ```
 
 #### 3. Test Failures
 
 **Error Output:**
+
 ```
 [run-tests] Tests failed: 2 tests failed
 [run-tests] FAIL src/components/Header.test.tsx
@@ -541,6 +560,7 @@ git commit -F .git/COMMIT_MSG_TEMP
 ```
 
 **Agent Should:**
+
 ```bash
 # 1. Read error - test failures
 # 2. Run tests to see detailed output
@@ -551,18 +571,20 @@ cd project && dotnet test
 # 5. Stage fixes
 git add .
 # 6. Retry commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 ```
 
 #### 4. Schema Validation
 
 **Error Output:**
+
 ```
 [validate-schemas] Invalid JSON schema: project/schemas/event.schema.json
 [validate-schemas] Error: missing required property "type"
 ```
 
 **Agent Should:**
+
 ```bash
 # 1. Read error - schema validation failed
 # 2. Use Read tool to examine the schema
@@ -570,18 +592,20 @@ git commit -F .git/COMMIT_MSG_TEMP
 # 4. Stage fix
 git add project/schemas/event.schema.json
 # 5. Retry commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 ```
 
 #### 5. Build Verification
 
 **Error Output:**
+
 ```
 [build-check] Build failed with 3 errors
 [build-check] CS0246: Type 'Foo' not found
 ```
 
 **Agent Should:**
+
 ```bash
 # 1. Read error - build failure
 # 2. Fix the build errors (should have been caught earlier!)
@@ -590,7 +614,7 @@ cd project && dotnet build SimWorld.sln
 # 4. Stage fixes
 git add .
 # 5. Retry commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 ```
 
 ### Error Detection and Parsing
@@ -614,7 +638,7 @@ git commit -F .git/COMMIT_MSG_TEMP
 
 ```bash
 # Attempt 1: Initial commit
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # Pre-commit hook output:
 # [eslint] error: unused variable at line 42
@@ -626,7 +650,7 @@ git commit -F .git/COMMIT_MSG_TEMP
 
 # Attempt 2: After fixing
 git add src/utils/helper.ts
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # Pre-commit hook output:
 # [prettier] files were modified
@@ -635,14 +659,14 @@ git commit -F .git/COMMIT_MSG_TEMP
 git add -u
 
 # Attempt 3: After staging auto-fixes
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # Success! Output:
 # [main abc1234] feat: add new feature
 #  2 files changed, 15 insertions(+), 3 deletions(-)
 
 # Cleanup
-rm .git/COMMIT_MSG_TEMP
+rm .git/AGENT_COMMIT_MSG
 ```
 
 ### Max Retry Logic
@@ -685,7 +709,7 @@ rm_temp_file()
 
 ```
 Agent: Committing changes...
-Agent: [Runs: git commit -F .git/COMMIT_MSG_TEMP]
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
 
 Agent: Pre-commit hook failed with errors:
 - eslint: unused variable 'temp' at line 42 in EventStore.cs
@@ -700,10 +724,10 @@ Agent: [Uses Edit tool to fix both issues]
 
 Agent: Staging fixes and retrying commit...
 Agent: [Runs: git add project/contracts/EventStore.cs]
-Agent: [Runs: git commit -F .git/COMMIT_MSG_TEMP]
+Agent: [Runs: git commit -F .git/AGENT_COMMIT_MSG]
 
 Agent: Commit successful! Cleaning up...
-Agent: [Runs: rm .git/COMMIT_MSG_TEMP]
+Agent: [Runs: rm .git/AGENT_COMMIT_MSG]
 ```
 
 #### ❌ INCORRECT: Agent Asks User to Fix
@@ -727,7 +751,7 @@ cd project && dotnet build SimWorld.sln
 cd project && dotnet test
 
 # 3. Create commit message
-cat > .git/COMMIT_MSG_TEMP << 'EOF'
+cat > .git/AGENT_COMMIT_MSG << 'EOF'
 feat: add feature
 EOF
 
@@ -735,7 +759,7 @@ EOF
 git add .
 
 # 5. Attempt commit (with pre-commit hook handling)
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 
 # 6. If hook fails, agent automatically:
 #    - Reads error output
@@ -745,7 +769,7 @@ git commit -F .git/COMMIT_MSG_TEMP
 #    (May loop multiple times)
 
 # 7. Clean up temp file (always runs)
-rm .git/COMMIT_MSG_TEMP
+rm .git/AGENT_COMMIT_MSG
 ```
 
 ### Commit Message Format
@@ -781,33 +805,37 @@ Before committing, agent should verify:
 - [ ] Build passed (`dotnet build`)
 - [ ] Tests passed (`dotnet test`)
 - [ ] Changes staged (`git add`)
-- [ ] Commit message created in temp file (`.git/COMMIT_MSG_TEMP`)
-- [ ] Used `git commit -F .git/COMMIT_MSG_TEMP`
+- [ ] Commit message created in temp file (`.git/AGENT_COMMIT_MSG`)
+- [ ] Used `git commit -F .git/AGENT_COMMIT_MSG`
 - [ ] Temp file removed after commit
 - [ ] Commit verified (`git log -1`)
 
 ### Common Mistakes to Avoid
 
 ❌ **Don't chain commit commands**:
+
 ```bash
 git add . && git commit -m "message" && rm tempfile
 ```
 
 ❌ **Don't use heredoc with git commit -m**:
+
 ```bash
 git commit -m "$(cat <<'EOF' ...)"
 ```
 
 ❌ **Don't forget to remove temp file**:
+
 ```bash
-git commit -F .git/COMMIT_MSG_TEMP
-# Missing: rm .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
+# Missing: rm .git/AGENT_COMMIT_MSG
 ```
 
 ❌ **Don't commit without verifying build/tests**:
+
 ```bash
 # Missing: dotnet build && dotnet test
-git commit -F .git/COMMIT_MSG_TEMP
+git commit -F .git/AGENT_COMMIT_MSG
 ```
 
 ## Related Documents

@@ -44,9 +44,11 @@ See [`.agent/README.md`](.agent/README.md) for complete principles documentation
 **Quick overview:**
 
 1. **Event-First Design** - Every world change is a `WorldEvent`
+
    - See: [.agent/rules/event-sourcing.md](.agent/rules/event-sourcing.md)
 
 2. **Schema-First Development** - Define JSON Schema → Generate DTOs → Domain Models
+
    - See: [.agent/rules/schema-management.md](.agent/rules/schema-management.md)
 
 3. **Graph-Native Relationships** - Use ArangoDB edges for ancestry, etymology, causality
@@ -59,15 +61,17 @@ See [`.agent/README.md`](.agent/README.md) for complete principles documentation
 **🤖 CRITICAL FOR AGENTS**:
 
 **After ANY .NET code changes:**
+
 - **AGENT MUST RUN** `dotnet build` automatically (from `project/` directory)
 - **AGENT MUST RUN** `dotnet test` automatically after successful build
 - **NEVER ASK USER** to run these commands manually
 - **FIX ERRORS IMMEDIATELY** if build/test fails before proceeding
 
 **When creating git commits:**
-- **USE TEMP FILE** for commit messages (`.git/COMMIT_MSG_TEMP`)
-- **USE** `git commit -F .git/COMMIT_MSG_TEMP` (not heredoc)
-- **REMOVE** temp file after commit
+
+- **USE STANDARD TEMP FILE** (`.git/AGENT_COMMIT_MSG`) - ALL agents must use this exact name
+- **USE** `git commit -F .git/AGENT_COMMIT_MSG` (not heredoc)
+- **REMOVE** temp file after commit (`rm .git/AGENT_COMMIT_MSG`)
 - **RUN SEQUENTIALLY** - never chain git commands with `&&`
 - **HANDLE PRE-COMMIT HOOKS** - if validation fails, read errors, fix issues, retry commit automatically
 - **NEVER ASK USER** to fix pre-commit hook failures
@@ -94,6 +98,7 @@ dotnet test
 **Complete Q&A**: See [`.agent/QUICK_ANSWERS.md`](.agent/QUICK_ANSWERS.md)
 
 **Most common:**
+
 - Adding events? → [.agent/workflows/add-event-type.md](.agent/workflows/add-event-type.md)
 - Modifying schemas? → [.agent/rules/schema-management.md](.agent/rules/schema-management.md)
 - Graph queries? → [.agent/rules/graph-modeling.md](.agent/rules/graph-modeling.md)
@@ -145,7 +150,7 @@ task validate-hash-chain --world-id=<id>
 
 1. **Always check `.agent/` first** - Rules, workflows, commands are your guides
 2. **🤖 AUTO-VERIFY after code changes** - YOU run `dotnet build && dotnet test` automatically (never ask user)
-3. **📝 Use temp files for commits** - Create `.git/COMMIT_MSG_TEMP`, use `git commit -F`, then remove temp file
+3. **📝 Use standard temp file** - Create `.git/AGENT_COMMIT_MSG` (standard name), use `git commit -F`, then remove
 4. **⚠️ Sequential commands only** - Never chain git commands with `&&`, run one at a time
 5. **🔧 Handle pre-commit hooks** - If validation fails, read errors, fix automatically, retry commit
 6. **Event-first thinking** - If it changes the world, it needs an event

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/world-parameters.schema.json",
+  "title": "WorldParameters",
+  "description": "Parameters used when creating a new simulation world.",
+  "type": "object",
+  "required": ["seed", "plateCount", "speciesCount"],
+  "properties": {
+    "seed": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "plateCount": {
+      "type": "integer",
+      "minimum": 4
+    },
+    "speciesCount": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false
+}
