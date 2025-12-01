@@ -1,0 +1,106 @@
+# Docker Compose for Sim-World Development Infrastructure
+#
+# NOTE: This is intended to run on Mac Mini (juis-mac-mini) via Tailscale
+# Windows development machine connects via Tailscale IP: 100.79.159.89
+#
+# Services:
+#   - ArangoDB: Graph database for world simulation data
+#   - PostgreSQL (PostGIS): Database for Letta agent memory + tile storage
+#   - Letta: AI agent memory/context management system
+#
+# On Mac Mini:
+#   cd /path/to/sim-world && docker compose up -d
+#
+# On Windows (connection strings):
+#   ArangoDB: http://100.79.159.89:8529 (or http://juis-mac-mini:8529)
+#   Letta API: http://100.79.159.89:8283 (or http://juis-mac-mini:8283)
+#   PostgreSQL: postgresql://letta:letta_dev@100.79.159.89:5432/letta
+
+version: '3.8'
+
+services:
+  # ArangoDB - Graph database for sim-world data
+  arangodb:
+    image: arangodb:latest
+    container_name: simworld-arangodb
+    restart: unless-stopped
+    environment:
+      ARANGO_ROOT_PASSWORD: simworld_dev
+    ports:
+      - "8529:8529"
+    volumes:
+      - arangodb_data:/var/lib/arangodb3
+      - arangodb_apps:/var/lib/arangodb3-apps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8529/_api/version"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - simworld-network
+
+  # PostgreSQL with PostGIS - Database for Letta memory + tile storage
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: simworld-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: letta
+      POSTGRES_PASSWORD: letta_dev
+      POSTGRES_DB: letta
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-postgres.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U letta"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - simworld-network
+
+  # Letta - AI agent memory and context management
+  letta:
+    image: lettaai/letta:latest
+    container_name: simworld-letta
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Database connection
+      LETTA_PG_URI: postgresql://letta:letta_dev@postgres:5432/letta
+
+      # OpenAI configuration (cost-effective embeddings)
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      LETTA_LLM_ENDPOINT_TYPE: openai
+      LETTA_EMBEDDING_ENDPOINT_TYPE: openai
+      LETTA_EMBEDDING_MODEL: text-embedding-3-small
+
+      # Server configuration
+      LETTA_SERVER_PORT: 8283
+      LETTA_SERVER_HOST: 0.0.0.0
+
+    ports:
+      - "8283:8283"
+    volumes:
+      - letta_data:/root/.letta
+    networks:
+      - simworld-network
+
+volumes:
+  arangodb_data:
+    name: simworld_arangodb_data
+  arangodb_apps:
+    name: simworld_arangodb_apps
+  postgres_data:
+    name: simworld_postgres_data
+  letta_data:
+    name: simworld_letta_data
+
+networks:
+  simworld-network:
+    name: simworld_network
+    driver: bridge
