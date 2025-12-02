@@ -234,6 +234,320 @@ After making .NET code changes:
 
 If you answered "No" to any of these, you are not following the agent automation rules.
 
+## Spec-Kit Workflow for RFC Implementation (CRITICAL)
+
+**WHEN IMPLEMENTING RFCs, AGENTS MUST USE SPEC-KIT SLASH COMMANDS**
+
+### The Spec-Kit Rule
+
+When a user asks you to implement or handle an RFC document, you MUST:
+
+1. ✅ **USE** `/speckit.specify` to create spec.md (WHAT to build)
+2. ✅ **USE** `/speckit.plan` to create plan.md (HOW to build it)
+3. ✅ **USE** `/speckit.tasks` to create tasks.md (actionable breakdown)
+4. ❌ **NEVER** manually create these files without using the slash commands
+5. ❌ **NEVER** skip the spec-kit workflow and jump straight to implementation
+
+### Why This Rule Exists
+
+- **Structured Workflow**: Spec-kit enforces a proven development workflow
+- **Consistency**: All RFCs are handled the same way across all agents
+- **Quality**: Forces thorough planning before implementation
+- **Traceability**: Creates clear documentation trail from requirements to tasks
+- **Collaboration**: Other agents can pick up implementation from the tasks.md file
+
+### Correct Behavior Examples
+
+#### ✅ CORRECT: Agent Uses Spec-Kit Workflow
+
+```
+User: Let's follow spec-kit flow to handle "docs/rfcs/002-event-sourcing-hash-chain.md"
+
+Agent: I'll follow the spec-kit workflow for RFC-002. Starting with /speckit.specify...
+
+Agent: [Invokes SlashCommand: /speckit.specify]
+Agent: [Creates .specify/specs/event-sourcing-hash-chain/spec.md following the prompted format]
+
+Agent: Spec created. Now creating the technical plan with /speckit.plan...
+
+Agent: [Invokes SlashCommand: /speckit.plan]
+Agent: [Creates .specify/specs/event-sourcing-hash-chain/plan.md with implementation details]
+
+Agent: Plan created. Now breaking it down into tasks with /speckit.tasks...
+
+Agent: [Invokes SlashCommand: /speckit.tasks]
+Agent: [Creates .specify/specs/event-sourcing-hash-chain/tasks.md with 14 actionable tasks]
+
+Agent: ✅ Spec-kit workflow complete! Created:
+- spec.md (requirements and user stories)
+- plan.md (technical architecture)
+- tasks.md (14 tasks ready for implementation)
+
+The implementing agent can now start with Task 1 and work through the phases.
+```
+
+#### ✅ CORRECT: Agent Recognizes RFC Context
+
+```
+User: I need help implementing the event sourcing RFC
+
+Agent: I see you want to implement an RFC. Let me use the spec-kit workflow for this.
+
+Agent: [Invokes /speckit.specify]
+Agent: [Invokes /speckit.plan]
+Agent: [Invokes /speckit.tasks]
+
+Agent: Spec-kit workflow complete! The RFC has been properly broken down into specs, plan, and tasks.
+```
+
+### Incorrect Behavior Examples
+
+#### ❌ INCORRECT: Manually Creating Files
+
+```
+User: Let's follow spec-kit flow to handle RFC-002
+
+Agent: I'll create the task list for implementing RFC-002.
+
+Agent: [Uses Write tool to create .specify/specs/event-sourcing-hash-chain/tasks.md directly]
+
+Agent: I've created a comprehensive tasks.md file with 14 tasks...
+```
+
+**Why this is wrong**: Agent should use the `/speckit.tasks` slash command, not manually create the file. The slash command provides structured guidance and ensures consistency.
+
+#### ❌ INCORRECT: Skipping Spec-Kit Workflow
+
+```
+User: Implement RFC-002 event sourcing
+
+Agent: I'll start implementing the event sourcing system right away.
+
+Agent: [Starts writing code without creating spec/plan/tasks]
+```
+
+**Why this is wrong**: Agent should use spec-kit workflow first to plan before implementing. Jumping straight to code skips critical planning steps.
+
+#### ❌ INCORRECT: Partial Workflow
+
+```
+User: Handle RFC-002 using spec-kit
+
+Agent: [Invokes /speckit.specify]
+Agent: [Creates spec.md]
+
+Agent: Spec created! Now I'll start implementing the code...
+```
+
+**Why this is wrong**: Agent must complete ALL three steps (specify, plan, tasks), not just the first one.
+
+### The Complete Spec-Kit Workflow
+
+```
+┌─────────────────────────────────────────────────────────┐
+│ User: "Follow spec-kit flow for RFC-XXX"                │
+└───────────────────┬─────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────────────────────┐
+│ Step 1: /speckit.specify                                 │
+│ Creates: .specify/specs/[feature]/spec.md                │
+│ Focus: WHAT to build (requirements, user stories)       │
+└───────────────────┬─────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────────────────────┐
+│ Step 2: /speckit.plan                                    │
+│ Creates: .specify/specs/[feature]/plan.md                │
+│ Focus: HOW to build it (architecture, components)       │
+└───────────────────┬─────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────────────────────┐
+│ Step 3: /speckit.tasks                                   │
+│ Creates: .specify/specs/[feature]/tasks.md               │
+│ Focus: Actionable breakdown (tasks with acceptance)     │
+└───────────────────┬─────────────────────────────────────┘
+                    │
+                    ▼
+┌─────────────────────────────────────────────────────────┐
+│ Result: Complete spec ready for implementation          │
+│ Another agent can pick up from tasks.md                 │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Spec-Kit File Structure
+
+After running the complete workflow, you should have:
+
+```
+.specify/specs/[feature-name]/
+├── spec.md       # WHAT to build (requirements, user stories, success criteria)
+├── plan.md       # HOW to build it (architecture, data models, integration)
+└── tasks.md      # Actionable breakdown (14+ tasks with acceptance criteria)
+```
+
+### Integration with Other Workflows
+
+**After Spec-Kit Workflow**:
+
+```bash
+# 1. Spec-kit workflow completed (spec, plan, tasks created)
+# 2. Another agent (or same agent) starts implementation
+# 3. For each task in tasks.md:
+#    a. Implement the task
+#    b. Run dotnet build (from main automation rule)
+#    c. Run dotnet test (from main automation rule)
+#    d. Mark task complete
+#    e. Commit changes (following git commit rules)
+# 4. Repeat until all tasks complete
+```
+
+### When to Use Spec-Kit Workflow
+
+**ALWAYS Use Spec-Kit When**:
+
+- ✅ User explicitly mentions "spec-kit flow" or "follow spec-kit"
+- ✅ User asks to "handle" or "implement" an RFC document
+- ✅ User provides an RFC file path and asks for implementation planning
+- ✅ User says "create tasks for RFC-XXX"
+- ✅ Starting a major new feature that requires planning
+
+**DON'T Use Spec-Kit When**:
+
+- ❌ User asks a simple question about an RFC (just answer the question)
+- ❌ Making small bug fixes or minor changes
+- ❌ User explicitly asks to "just implement X" without planning
+- ❌ Reading or analyzing RFCs (only when implementing them)
+
+### Slash Command Usage
+
+Use the SlashCommand tool to invoke spec-kit commands:
+
+```typescript
+// Step 1: Invoke specify
+SlashCommand({ command: "/speckit.specify" });
+
+// Step 2: Invoke plan (after specify completes)
+SlashCommand({ command: "/speckit.plan" });
+
+// Step 3: Invoke tasks (after plan completes)
+SlashCommand({ command: "/speckit.tasks" });
+```
+
+### Quick Checklist for Spec-Kit
+
+When user mentions implementing an RFC:
+
+- [ ] Did I invoke `/speckit.specify`?
+- [ ] Did I wait for it to complete and create spec.md?
+- [ ] Did I invoke `/speckit.plan`?
+- [ ] Did I wait for it to complete and create plan.md?
+- [ ] Did I invoke `/speckit.tasks`?
+- [ ] Did I wait for it to complete and create tasks.md?
+- [ ] Did I inform user all three files are created?
+
+If you answered "No" to any of these, you are not following the spec-kit workflow.
+
+### Common Mistakes to Avoid
+
+❌ **Don't manually write spec files**:
+
+```
+# Wrong: Using Write tool directly
+Write({ file_path: ".specify/specs/feature/spec.md", content: "..." })
+```
+
+❌ **Don't skip steps**:
+
+```
+# Wrong: Only running specify, not plan and tasks
+SlashCommand({ command: "/speckit.specify" })
+# Missing: /speckit.plan and /speckit.tasks
+```
+
+❌ **Don't chain all commands at once**:
+
+```
+# Wrong: Trying to run all at once without waiting
+SlashCommand({ command: "/speckit.specify" })
+SlashCommand({ command: "/speckit.plan" })     # Don't do this immediately
+SlashCommand({ command: "/speckit.tasks" })   # Wait for each to complete
+```
+
+✅ **Correct: Sequential invocation**:
+
+```
+# Step 1
+SlashCommand({ command: "/speckit.specify" })
+# [Wait for completion, agent creates spec.md]
+
+# Step 2
+SlashCommand({ command: "/speckit.plan" })
+# [Wait for completion, agent creates plan.md]
+
+# Step 3
+SlashCommand({ command: "/speckit.tasks" })
+# [Wait for completion, agent creates tasks.md]
+```
+
+### Example: Complete RFC Handling Session
+
+```
+User: Let's follow spec-kit flow to handle "docs/rfcs/002-event-sourcing-hash-chain.md"
+
+Agent: I'll follow the spec-kit workflow for RFC-002 (Event Sourcing and Hash Chain Implementation).
+
+Agent: Starting Step 1: Creating specification...
+Agent: [Invokes /speckit.specify]
+Agent: [Creates .specify/specs/event-sourcing-hash-chain/spec.md with:
+        - Feature overview
+        - Requirements (functional and non-functional)
+        - 7 user stories with acceptance criteria
+        - Success criteria
+        - Out of scope items]
+
+Agent: ✅ Step 1 complete: spec.md created
+
+Agent: Starting Step 2: Creating technical plan...
+Agent: [Invokes /speckit.plan]
+Agent: [Creates .specify/specs/event-sourcing-hash-chain/plan.md with:
+        - Architecture overview
+        - 6 implementation phases
+        - Data models and schemas
+        - Integration points
+        - Testing strategy
+        - Performance targets]
+
+Agent: ✅ Step 2 complete: plan.md created
+
+Agent: Starting Step 3: Creating actionable tasks...
+Agent: [Invokes /speckit.tasks]
+Agent: [Creates .specify/specs/event-sourcing-hash-chain/tasks.md with:
+        - 14 tasks across 6 phases
+        - Each task has priority, complexity, dependencies
+        - Acceptance criteria with checkboxes
+        - Exact file paths
+        - Testing requirements]
+
+Agent: ✅ Step 3 complete: tasks.md created
+
+Agent: 🎉 Spec-kit workflow complete!
+
+Created:
+- .specify/specs/event-sourcing-hash-chain/spec.md (requirements)
+- .specify/specs/event-sourcing-hash-chain/plan.md (technical design)
+- .specify/specs/event-sourcing-hash-chain/tasks.md (14 actionable tasks)
+
+The implementing agent can now start with Task 1 and work sequentially through the phases.
+```
+
+### Reference Documentation
+
+- **Spec-Kit README**: `.specify/README.md`
+- **Spec-Kit Commands**: `.agent/commands/speckit.*.md`
+- **Example Spec**: `.specify/specs/sim-world-foundation/`
+
 ## Git Commit Automation (CRITICAL)
 
 **AGENTS MUST FOLLOW THESE GIT COMMIT RULES**

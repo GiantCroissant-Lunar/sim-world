@@ -7,3 +7,11 @@
 
 # Code quality analyzers
 dotnet_diagnostic.CA1707.severity = suggestion
+
+# Relax some rules for test code
+# Nested types in test classes
+dotnet_diagnostic.CA1034.severity = none
+# Globalization: culture-aware string formatting
+dotnet_diagnostic.CA1305.severity = none
+# Globalization: casing rules
+dotnet_diagnostic.CA1308.severity = none

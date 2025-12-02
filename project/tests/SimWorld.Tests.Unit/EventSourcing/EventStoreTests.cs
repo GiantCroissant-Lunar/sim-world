@@ -121,4 +121,67 @@ public class EventStoreTests
             expectedPrevious = evt.Hash;
         }
     }
+
+    [Fact]
+    public void Constructor_Throws_WhenRepositoryIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new EventStore(null!));
+    }
+
+    [Fact]
+    public async Task AppendEvent_Throws_WhenEventIsNull()
+    {
+        var repo = new InMemoryEventStoreRepository();
+        var store = new EventStore(repo);
+
+        await Assert.ThrowsAsync<ArgumentNullException>(() => store.AppendEvent(null!));
+    }
+
+    [Fact]
+    public async Task GetLastEvent_Throws_WhenWorldIdIsNull()
+    {
+        var repo = new InMemoryEventStoreRepository();
+        var store = new EventStore(repo);
+
+        await Assert.ThrowsAsync<ArgumentNullException>(() => store.GetLastEvent(null!));
+    }
+
+    [Fact]
+    public async Task QueryEvents_Throws_WhenQueryIsNull()
+    {
+        var repo = new InMemoryEventStoreRepository();
+        var store = new EventStore(repo);
+
+        await Assert.ThrowsAsync<ArgumentNullException>(() => store.QueryEvents(null!));
+    }
+
+    [Fact]
+    public async Task VerifyIntegrity_Throws_WhenWorldIdIsNull()
+    {
+        var repo = new InMemoryEventStoreRepository();
+        var store = new EventStore(repo);
+
+        await Assert.ThrowsAsync<ArgumentNullException>(() => store.VerifyIntegrity(null!));
+    }
+
+    [Fact]
+    public async Task GetLastEvent_ReturnsLastEventForSpecificWorld()
+    {
+        var repo = new InMemoryEventStoreRepository();
+        var store = new EventStore(repo);
+
+        await store.AppendEvent(CreateEvent(0));
+        await store.AppendEvent(CreateEvent(1));
+
+        var other1 = CreateEvent(2) with { WorldId = "world_002", EntityId = "world_002" };
+        var other2 = CreateEvent(3) with { WorldId = "world_002", EntityId = "world_002" };
+        await store.AppendEvent(other1);
+        await store.AppendEvent(other2);
+
+        var lastForWorld1 = await store.GetLastEvent("world_001");
+
+        Assert.NotNull(lastForWorld1);
+        Assert.Equal("world_001", lastForWorld1!.WorldId);
+        Assert.Equal(1, lastForWorld1.Tick);
+    }
 }

@@ -348,6 +348,7 @@ public enum RegionType
 - Changes emit `RegionSplit`, `RegionMerge`, `BoundaryChange` events
 - Voronoi graph from Build-World provides base topology
 - Detailed spatial model in **RFC-008** (planned)
+- See **RFC-008** for region topology details and **RFC-012** for how regions are used as ECS components across Physical, Eco, and Socio-Cultural worlds
 
 ### 4.4 Simulation Phases & Tick Rates
 
@@ -626,6 +627,14 @@ public class LanguageEvolutionSystem : BaseSystem<World, float>
 }
 
 // World = Container for all entities and systems
+// NOTE: This shows the conceptual single-world design.
+// RFC-012 extends this to multiple domain-aligned ECS worlds
+// (Physical, Eco, Socio-Cultural) for better separation of concerns.
+//
+// In the final implementation, SimulationWorld is a façade over multiple
+// underlying Arch ECS worlds (Physical, Eco, Socio-Cultural), as defined
+// in RFC-012. The façade presents a unified API while internally delegating
+// to domain-specific worlds with their own tick rates and components.
 public class SimulationWorld
 {
     private readonly Arch.Core.World _ecsWorld;
@@ -846,6 +855,9 @@ The following RFCs complete the Sim-World design:
 | **RFC-009** | World State Materialization & Snapshots | ✅ Draft |
 | **RFC-010** | Cross-Layer Causality Rules             | ✅ Draft |
 | **RFC-011** | Versioning & Migration Strategy         | ✅ Draft |
+| **RFC-012** | ECS Architecture & Multi-World Strategy | ✅ Draft |
+| **RFC-013** | WebGPU Compute Pipeline Architecture    | ✅ Draft |
+| **RFC-014** | Avalonia Desktop Host & Dev Inspector   | ✅ Draft |
 
 ---
 

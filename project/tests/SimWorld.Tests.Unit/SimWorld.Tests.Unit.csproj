@@ -8,6 +8,8 @@
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Time.Runtime\SimWorld.Time.Runtime.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Ecs\SimWorld.Ecs.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Projectors\SimWorld.Projectors.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

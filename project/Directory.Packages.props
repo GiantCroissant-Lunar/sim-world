@@ -2,6 +2,7 @@
   <ItemGroup>
     <!-- Central NuGet package versions for all projects under ./project -->
     <PackageVersion Include="ArangoDB.Client" Version="0.7.70" />
+    <PackageVersion Include="Arch" Version="2.1.0" />
     <!-- Add more PackageVersion entries here as needed -->
   </ItemGroup>
 </Project>
