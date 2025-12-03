@@ -84,7 +84,7 @@ public sealed class DefaultEventSignificancePolicy : IEventSignificancePolicy
         if (candidate is null) throw new ArgumentNullException(nameof(candidate));
         if (stateContext is null) throw new ArgumentNullException(nameof(stateContext));
 
-        // Always emit certain event types
+        // Always emit certain event types (bypass all checks)
         if (_alwaysEmitEventTypes.Contains(candidate.EventType))
         {
             return true;
@@ -100,9 +100,27 @@ public sealed class DefaultEventSignificancePolicy : IEventSignificancePolicy
             return false;
         }
 
-        // Check minimum interval (caller should track last event timestamps)
-        // For this default implementation, we always pass interval checks
-        // Real implementations would query stateContext for last event of same type
+        // Check minimum interval using state context
+        var minimumInterval = GetMinimumInterval(candidate.EventType, candidate.DomainLayer);
+
+        // First try entity-specific last event tick
+        var lastEventTick = stateContext.GetLastEventTickForEntity(
+            candidate.EventType,
+            candidate.DomainLayer,
+            candidate.EntityId);
+
+        // Fall back to domain-level last event tick if no entity-specific event found
+        lastEventTick ??= stateContext.GetLastEventTick(candidate.EventType, candidate.DomainLayer);
+
+        if (lastEventTick.HasValue)
+        {
+            var elapsed = candidate.Tick - lastEventTick.Value;
+            if (elapsed < minimumInterval)
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 

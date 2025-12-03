@@ -205,11 +205,101 @@ public sealed class CausalityEngine : ICausalityEngine
         return true;
     }
 
+    /// <inheritdoc />
+    public async Task<int> GetChainDepthAsync(
+        WorldEvent evt,
+        Func<string, CancellationToken, Task<WorldEvent?>> eventLookup,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(evt);
+        ArgumentNullException.ThrowIfNull(eventLookup);
+
+        if (string.IsNullOrEmpty(evt.CausalEventId))
+        {
+            return 0;
+        }
+
+        var depth = 0;
+        var currentEventId = evt.CausalEventId;
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+
+        while (!string.IsNullOrEmpty(currentEventId) && depth < 1000)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            if (!visited.Add(currentEventId))
+            {
+                _logger?.LogWarning("Circular reference detected in causal chain at event {EventId}", currentEventId);
+                break;
+            }
+
+            var parentEvent = await eventLookup(currentEventId, ct).ConfigureAwait(false);
+            if (parentEvent is null)
+            {
+                _logger?.LogDebug("Causal parent event {EventId} not found, stopping depth calculation", currentEventId);
+                break;
+            }
+
+            depth++;
+            currentEventId = parentEvent.CausalEventId;
+        }
+
+        return depth;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<WorldEvent>> GetCausalChainAsync(
+        WorldEvent evt,
+        Func<string, CancellationToken, Task<WorldEvent?>> eventLookup,
+        int maxDepth = 100,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(evt);
+        ArgumentNullException.ThrowIfNull(eventLookup);
+
+        if (maxDepth < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maxDepth), "Max depth must be non-negative.");
+        }
+
+        var chain = new List<WorldEvent>();
+
+        if (string.IsNullOrEmpty(evt.CausalEventId))
+        {
+            return chain;
+        }
+
+        var currentEventId = evt.CausalEventId;
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+
+        while (!string.IsNullOrEmpty(currentEventId) && chain.Count < maxDepth)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            if (!visited.Add(currentEventId))
+            {
+                _logger?.LogWarning("Circular reference detected in causal chain at event {EventId}", currentEventId);
+                break;
+            }
+
+            var parentEvent = await eventLookup(currentEventId, ct).ConfigureAwait(false);
+            if (parentEvent is null)
+            {
+                _logger?.LogDebug("Causal parent event {EventId} not found, stopping chain traversal", currentEventId);
+                break;
+            }
+
+            chain.Add(parentEvent);
+            currentEventId = parentEvent.CausalEventId;
+        }
+
+        return chain;
+    }
+
     private static int GetChainDepth(WorldEvent evt)
     {
-        // In a full implementation, this would query the event store
-        // to count the depth of the causal chain.
-        // For now, we'll use a simple heuristic based on presence of causal fields.
+        // Simple heuristic for use during evaluation when we don't have event lookup.
+        // For accurate depth, use GetChainDepthAsync with an event lookup function.
         return evt.CausalEventId == null ? 0 : 1;
     }
 

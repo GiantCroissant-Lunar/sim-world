@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
+using SimWorld.Abstractions.Space;
 
 namespace SimWorld.Core.Services;
 
@@ -15,11 +16,11 @@ public sealed class SimulationScheduler : ISimulationScheduler
     private static readonly IReadOnlyDictionary<SimulationPhase, long> DefaultTicksPerUnit =
         new Dictionary<SimulationPhase, long>
         {
-            [SimulationPhase.Geological] = 1_000_000,  // 1 tick = 1 million years
-            [SimulationPhase.Biological] = 10_000,     // 1 tick = 10,000 years
-            [SimulationPhase.Cultural] = 100,          // 1 tick = 100 years
-            [SimulationPhase.Political] = 10,          // 1 tick = 10 years
-            [SimulationPhase.Historical] = 1           // 1 tick = 1 year
+            [SimulationPhase.Geological] = EarthDefaults.TickRates.GeologicalTickYears,
+            [SimulationPhase.Biological] = EarthDefaults.TickRates.BiologicalTickYears,
+            [SimulationPhase.Cultural] = EarthDefaults.TickRates.CulturalTickYears,
+            [SimulationPhase.Political] = EarthDefaults.TickRates.PoliticalTickYears,
+            [SimulationPhase.Historical] = EarthDefaults.TickRates.HistoricalTickYears
         };
 
     private static readonly IReadOnlyDictionary<SimulationPhase, HashSet<string>> DefaultActiveLayers =
@@ -164,11 +165,11 @@ public sealed class SimulationScheduler : ISimulationScheduler
     {
         return phase switch
         {
-            SimulationPhase.Geological => "1 tick = 1 million years",
-            SimulationPhase.Biological => "1 tick = 10,000 years",
-            SimulationPhase.Cultural => "1 tick = 100 years",
-            SimulationPhase.Political => "1 tick = 10 years",
-            SimulationPhase.Historical => "1 tick = 1 year",
+            SimulationPhase.Geological => $"1 tick = {EarthDefaults.TickRates.GeologicalTickYears:N0} years",
+            SimulationPhase.Biological => $"1 tick = {EarthDefaults.TickRates.BiologicalTickYears:N0} years",
+            SimulationPhase.Cultural => $"1 tick = {EarthDefaults.TickRates.CulturalTickYears:N0} years",
+            SimulationPhase.Political => $"1 tick = {EarthDefaults.TickRates.PoliticalTickYears:N0} years",
+            SimulationPhase.Historical => $"1 tick = {EarthDefaults.TickRates.HistoricalTickYears:N0} year",
             _ => "Unknown time scale"
         };
     }
