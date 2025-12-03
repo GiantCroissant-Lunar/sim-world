@@ -45,7 +45,7 @@ curl http://juis-mac-mini:8529/_api/version
 Open in browser: `http://100.79.159.89:8529`
 
 - Username: `root`
-- Password: `simworld_dev`
+- Password: `simworld_dev` # pragma: allowlist secret
 
 ### Configuration
 
@@ -57,7 +57,7 @@ Create `appsettings.Development.json` in your API project:
     "Url": "http://100.79.159.89:8529",
     "Database": "simworld",
     "Username": "root",
-    "Password": "simworld_dev"
+    "Password": "simworld_dev" // pragma: allowlist secret
   }
 }
 ```
@@ -68,7 +68,7 @@ Or use environment variables:
 $env:ARANGODB_URL = "http://100.79.159.89:8529"
 $env:ARANGODB_DATABASE = "simworld"
 $env:ARANGODB_USERNAME = "root"
-$env:ARANGODB_PASSWORD = "simworld_dev"
+$env:ARANGODB_PASSWORD = "simworld_dev"  # pragma: allowlist secret
 ```
 
 ## Development Workflow
