@@ -23,14 +23,13 @@ public static class CanonicalJsonSerializer
     /// Serializes a value to canonical JSON with sorted object keys.
     /// </summary>
     /// <typeparam name="T">The value type.</typeparam>
-    /// <param name="value">The value to serialize.</param>
+    /// <param name="value">The value to serialize. When <c>null</c>, the string "null" is returned.</param>
     /// <returns>A canonical JSON string representation of the value.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when <paramref name="value"/> is <c>null</c>.</exception>
     public static string Serialize<T>(T value)
     {
         if (value is null)
         {
-            throw new ArgumentNullException(nameof(value));
+            return "null";
         }
 
         var json = JsonSerializer.Serialize(value, BaseOptions);
@@ -66,7 +65,12 @@ public static class CanonicalJsonSerializer
         var properties = obj
             .EnumerateObject()
             .OrderBy(p => p.Name, StringComparer.Ordinal)
-            .Select(p => $"\"{p.Name}\":{SerializeSorted(p.Value)}");
+            .Select(p =>
+            {
+                var encodedName = JsonEncodedText.Encode(p.Name, BaseOptions.Encoder).ToString();
+                var value = SerializeSorted(p.Value);
+                return $"\"{encodedName}\":{value}";
+            });
 
         return "{" + string.Join(",", properties) + "}";
     }
