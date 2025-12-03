@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -8,6 +9,38 @@ using SimWorld.Abstractions.Time;
 using SimWorld.Core.Events.Materialization;
 
 namespace SimWorld.Projectors;
+
+public enum SettlementStatus
+{
+    Active,
+    Abandoned,
+    Destroyed
+}
+
+public sealed record MaterializedSettlement
+{
+    public required string Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public required SettlementType Type { get; init; }
+
+    public required string RegionId { get; init; }
+
+    public required string CultureId { get; init; }
+
+    public string? StateId { get; init; }
+
+    public required long Population { get; init; }
+
+    public required CanonicalTick FoundedTick { get; init; }
+
+    public CanonicalTick? AbandonedTick { get; init; }
+
+    public required bool IsCapital { get; init; }
+
+    public required SettlementStatus Status { get; init; }
+}
 
 /// <summary>
 /// Projects settlement-related events into materialized settlement state.
@@ -98,7 +131,7 @@ public sealed class SettlementProjector : IEventProjector
         var cultureId = GetStringProperty(payload, "founderCultureId") ?? GetStringProperty(payload, "FounderCultureId") ?? GetStringProperty(payload, "cultureId") ?? string.Empty;
         var initialPopulation = GetLongProperty(payload, "initialPopulation") ?? GetLongProperty(payload, "InitialPopulation") ?? 100;
 
-        var settlement = new Settlement
+        var settlement = new MaterializedSettlement
         {
             Id = evt.EntityId,
             Name = name,
@@ -106,6 +139,7 @@ public sealed class SettlementProjector : IEventProjector
             CultureId = cultureId,
             Population = initialPopulation,
             FoundedTick = CanonicalTick.FromLong(evt.Tick),
+            IsCapital = false,
             Status = SettlementStatus.Active,
             Type = ClassifySettlementType(initialPopulation)
         };
@@ -118,7 +152,7 @@ public sealed class SettlementProjector : IEventProjector
         IProjectionContext context,
         CancellationToken cancellationToken)
     {
-        var settlement = await context.GetAsync<Settlement>(CollectionName, evt.EntityId, cancellationToken)
+        var settlement = await context.GetAsync<MaterializedSettlement>(CollectionName, evt.EntityId, cancellationToken)
             .ConfigureAwait(false);
 
         if (settlement is null)
@@ -141,7 +175,7 @@ public sealed class SettlementProjector : IEventProjector
         IProjectionContext context,
         CancellationToken cancellationToken)
     {
-        var settlement = await context.GetAsync<Settlement>(CollectionName, evt.EntityId, cancellationToken)
+        var settlement = await context.GetAsync<MaterializedSettlement>(CollectionName, evt.EntityId, cancellationToken)
             .ConfigureAwait(false);
 
         if (settlement is null)
@@ -173,7 +207,7 @@ public sealed class SettlementProjector : IEventProjector
         IProjectionContext context,
         CancellationToken cancellationToken)
     {
-        var settlement = await context.GetAsync<Settlement>(CollectionName, evt.EntityId, cancellationToken)
+        var settlement = await context.GetAsync<MaterializedSettlement>(CollectionName, evt.EntityId, cancellationToken)
             .ConfigureAwait(false);
 
         if (settlement is null)
@@ -200,7 +234,7 @@ public sealed class SettlementProjector : IEventProjector
         IProjectionContext context,
         CancellationToken cancellationToken)
     {
-        var settlement = await context.GetAsync<Settlement>(CollectionName, evt.EntityId, cancellationToken)
+        var settlement = await context.GetAsync<MaterializedSettlement>(CollectionName, evt.EntityId, cancellationToken)
             .ConfigureAwait(false);
 
         if (settlement is null)
@@ -222,7 +256,7 @@ public sealed class SettlementProjector : IEventProjector
         IProjectionContext context,
         CancellationToken cancellationToken)
     {
-        var settlement = await context.GetAsync<Settlement>(CollectionName, evt.EntityId, cancellationToken)
+        var settlement = await context.GetAsync<MaterializedSettlement>(CollectionName, evt.EntityId, cancellationToken)
             .ConfigureAwait(false);
 
         if (settlement is null)
@@ -256,7 +290,7 @@ public sealed class SettlementProjector : IEventProjector
         // Remove capital status from old capital
         if (!string.IsNullOrEmpty(oldCapitalId))
         {
-            var oldCapital = await context.GetAsync<Settlement>(CollectionName, oldCapitalId, cancellationToken)
+            var oldCapital = await context.GetAsync<MaterializedSettlement>(CollectionName, oldCapitalId, cancellationToken)
                 .ConfigureAwait(false);
 
             if (oldCapital is not null)
@@ -267,7 +301,7 @@ public sealed class SettlementProjector : IEventProjector
         }
 
         // Set capital status on new capital
-        var newCapital = await context.GetAsync<Settlement>(CollectionName, newCapitalId, cancellationToken)
+        var newCapital = await context.GetAsync<MaterializedSettlement>(CollectionName, newCapitalId, cancellationToken)
             .ConfigureAwait(false);
 
         if (newCapital is not null)

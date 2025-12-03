@@ -1,13 +1,48 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Culture;
 using SimWorld.Abstractions.Time;
 using SimWorld.Core.Events.Materialization;
 
 namespace SimWorld.Projectors;
+
+public enum CultureStatus
+{
+    Active,
+    Declining,
+    Absorbed,
+    Extinct
+}
+
+public sealed record Culture
+{
+    public required string Id { get; init; }
+
+    public required string Name { get; init; }
+
+    public string? ParentCultureId { get; init; }
+
+    public required string PrimaryLanguageId { get; init; }
+
+    public IReadOnlyList<string> RegionIds { get; init; } = Array.Empty<string>();
+
+    public required CanonicalTick EmergenceTick { get; init; }
+
+    public required CultureStatus Status { get; init; }
+
+    public IReadOnlyList<string> Traits { get; init; } = Array.Empty<string>();
+
+    public long Population { get; init; }
+
+    public CanonicalTick? ExtinctTick { get; init; }
+
+    public string? AbsorbedIntoCultureId { get; init; }
+
+    public IReadOnlyList<string> ChildCultureIds { get; init; } = Array.Empty<string>();
+}
 
 /// <summary>
 /// Projects culture-related events into materialized culture state.

@@ -2,6 +2,8 @@ using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Storage;
 using SimWorld.Abstractions.Time;
+using SimWorld.Abstractions.Space;
+using SimWorld.Abstractions;
 
 namespace SimWorld.Infrastructure.Materialization.Readers;
 
@@ -85,4 +87,20 @@ public sealed class ArangoWorldStateReader : IWorldStateReader
     /// <inheritdoc />
     public IRegionReader Regions =>
         _regionReader ??= new ArangoRegionReader(_documentStore, _graphStore, _worldId);
+
+    /// <inheritdoc />
+    public Task<CanonicalScale> GetWorldScaleAsync(string worldId, CancellationToken cancellationToken = default)
+    {
+        // Return Earth-like scale as default for now
+        // In future, this could be loaded from world metadata
+        return Task.FromResult(WorldScalePresets.EarthLike);
+    }
+
+    /// <inheritdoc />
+    public Task<SimulationPhase> GetCurrentPhaseAsync(string worldId, CancellationToken cancellationToken = default)
+    {
+        // Return default geological phase for now
+        // In future, this could be loaded from simulation state
+        return Task.FromResult(SimulationPhase.Geological);
+    }
 }
