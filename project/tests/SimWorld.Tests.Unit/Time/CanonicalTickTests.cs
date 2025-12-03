@@ -1,3 +1,4 @@
+using System;
 using SimWorld.Abstractions.Time;
 using Xunit;
 
@@ -45,16 +46,13 @@ public class CanonicalTickTests
     }
 
     [Fact]
-    public void Add_WithNegativeDelta_ShouldSubtractCorrectly()
+    public void Add_WithNegativeDelta_ShouldThrow()
     {
         // Arrange
         var tick = new CanonicalTick(100);
 
-        // Act
-        var result = tick.Add(-30);
-
-        // Assert
-        Assert.Equal(70, result.Value);
+        // Act & Assert - Per RFC-004, delta must be non-negative; use Subtract instead
+        Assert.Throws<ArgumentOutOfRangeException>(() => tick.Add(-30));
     }
 
     [Fact]

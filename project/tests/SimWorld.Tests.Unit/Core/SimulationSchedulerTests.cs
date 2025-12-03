@@ -26,7 +26,7 @@ public sealed class SimulationSchedulerTests
     }
 
     [Theory]
-    [InlineData(SimulationPhase.Geological, 1_000_000)]
+    [InlineData(SimulationPhase.Geological, 100_000)]
     [InlineData(SimulationPhase.Biological, 10_000)]
     [InlineData(SimulationPhase.Cultural, 100)]
     [InlineData(SimulationPhase.Political, 10)]
@@ -190,7 +190,7 @@ public sealed class SimulationSchedulerTests
     }
 
     [Theory]
-    [InlineData(SimulationPhase.Geological, "1 tick = 1 million years")]
+    [InlineData(SimulationPhase.Geological, "1 tick = 100,000 years")]
     [InlineData(SimulationPhase.Biological, "1 tick = 10,000 years")]
     [InlineData(SimulationPhase.Cultural, "1 tick = 100 years")]
     [InlineData(SimulationPhase.Political, "1 tick = 10 years")]

@@ -287,6 +287,15 @@ public class WorldMigrationServiceTests
             return Task.FromResult(_chainValid);
         }
 
+        public Task<IReadOnlyDictionary<string, string>> GetChainHeadsAsync(string worldId, CancellationToken cancellationToken = default)
+        {
+            var heads = _events
+                .Where(e => e.WorldId == worldId)
+                .GroupBy(e => e.DomainLayer)
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(e => e.Tick).First().Hash);
+            return Task.FromResult<IReadOnlyDictionary<string, string>>(heads);
+        }
+
         public Task<string> ComputeWorldHashAsync(string worldId, CancellationToken cancellationToken = default)
         {
             return Task.FromResult("test_world_hash");

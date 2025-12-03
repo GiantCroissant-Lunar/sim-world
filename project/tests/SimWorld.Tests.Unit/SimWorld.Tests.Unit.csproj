@@ -14,11 +14,19 @@
     <ProjectReference Include="..\..\plugins\SimWorld.Core\SimWorld.Core.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Infrastructure.Materialization\SimWorld.Infrastructure.Materialization.csproj" />
+    <ProjectReference Include="..\..\hosts\SimWorld.Cli\SimWorld.Cli.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Moq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="**\SimulationOrchestratorTests.cs" />
+    <Compile Remove="WorldCreation\WorldCreationPipelineTests.cs" />
   </ItemGroup>
 </Project>

@@ -76,7 +76,7 @@ public sealed class SettlementProjectorTests
 
         await projector.ApplyAsync(evt, context, CancellationToken.None);
 
-        var settlement = await context.GetAsync<Settlement>(
+        var settlement = await context.GetAsync<MaterializedSettlement>(
             SettlementProjector.CollectionName,
             "settlement_rivendell",
             CancellationToken.None);
@@ -107,7 +107,7 @@ public sealed class SettlementProjectorTests
 
         await projector.ApplyAsync(evt, context, CancellationToken.None);
 
-        var settlement = await context.GetAsync<Settlement>(
+        var settlement = await context.GetAsync<MaterializedSettlement>(
             SettlementProjector.CollectionName,
             "settlement_minas_tirith",
             CancellationToken.None);
@@ -138,7 +138,7 @@ public sealed class SettlementProjectorTests
 
         await projector.ApplyAsync(growthEvt, context, CancellationToken.None);
 
-        var settlement = await context.GetAsync<Settlement>(
+        var settlement = await context.GetAsync<MaterializedSettlement>(
             SettlementProjector.CollectionName,
             "settlement_rivendell",
             CancellationToken.None);
@@ -169,7 +169,7 @@ public sealed class SettlementProjectorTests
 
         await projector.ApplyAsync(abandonedEvt, context, CancellationToken.None);
 
-        var settlement = await context.GetAsync<Settlement>(
+        var settlement = await context.GetAsync<MaterializedSettlement>(
             SettlementProjector.CollectionName,
             "settlement_rivendell",
             CancellationToken.None);

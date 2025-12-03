@@ -262,6 +262,16 @@ public class CausalityEngineTests
         public ICultureReader Cultures => new TestCultureReader();
         public ISettlementReader Settlements => new TestSettlementReader();
         public IRegionReader Regions => new TestRegionReader();
+
+        public Task<CanonicalScale> GetWorldScaleAsync(string worldId, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(WorldScalePresets.EarthLike);
+        }
+
+        public Task<SimulationPhase> GetCurrentPhaseAsync(string worldId, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(SimulationPhase.Geological);
+        }
     }
 
     private sealed class TestSpeciesReader : ISpeciesReader
