@@ -548,4 +548,132 @@ public sealed class ArangoEventStoreTests
 
         Assert.Equal(string.Empty, hash);
     }
+
+    [Fact]
+    public async Task GetChainHeadsAsync_ReturnsEmptyDictionary_WhenNoEvents_when_enabled()
+    {
+        if (!IntegrationEnabled)
+        {
+            return;
+        }
+
+        var options = CreateOptions();
+        using var context = new ArangoDbContext(options);
+        var store = new ArangoEventStore(context.Database);
+
+        var worldId = $"world_chainheads_empty_{Guid.NewGuid():N}";
+
+        var chainHeads = await store.GetChainHeadsAsync(worldId);
+
+        Assert.Empty(chainHeads);
+    }
+
+    [Fact]
+    public async Task GetChainHeadsAsync_ReturnsLatestHashPerDomain_when_enabled()
+    {
+        if (!IntegrationEnabled)
+        {
+            return;
+        }
+
+        var options = CreateOptions();
+        using var context = new ArangoDbContext(options);
+        var store = new ArangoEventStore(context.Database);
+
+        var worldId = $"world_chainheads_multi_{Guid.NewGuid():N}";
+
+        // Build two domain chains: World and Language
+        await store.AppendAsync(worldId, "TestEvent", "World", "World", "world-entity", EmptyPayload(), 1);
+        var worldLatest = await store.AppendAsync(worldId, "TestEvent", "World", "World", "world-entity", EmptyPayload(), 2);
+
+        await store.AppendAsync(worldId, "TestEvent", "Language", "Language", "lang-1", EmptyPayload(), 1);
+        var langLatest = await store.AppendAsync(worldId, "TestEvent", "Language", "Language", "lang-1", EmptyPayload(), 3);
+
+        var chainHeads = await store.GetChainHeadsAsync(worldId);
+
+        Assert.Equal(2, chainHeads.Count);
+        Assert.True(chainHeads.ContainsKey("World"));
+        Assert.True(chainHeads.ContainsKey("Language"));
+        Assert.Equal(worldLatest.Hash, chainHeads["World"]);
+        Assert.Equal(langLatest.Hash, chainHeads["Language"]);
+    }
+
+    [Fact]
+    public async Task GetChainHeadsAsync_UpdatesWhenNewEventAppended_when_enabled()
+    {
+        if (!IntegrationEnabled)
+        {
+            return;
+        }
+
+        var options = CreateOptions();
+        using var context = new ArangoDbContext(options);
+        var store = new ArangoEventStore(context.Database);
+
+        var worldId = $"world_chainheads_update_{Guid.NewGuid():N}";
+
+        var e1 = await store.AppendAsync(worldId, "TestEvent", "World", "World", worldId, EmptyPayload(), 1);
+
+        var headsBefore = await store.GetChainHeadsAsync(worldId);
+        Assert.Single(headsBefore);
+        Assert.Equal(e1.Hash, headsBefore["World"]);
+
+        var e2 = await store.AppendAsync(worldId, "TestEvent", "World", "World", worldId, EmptyPayload(), 2);
+
+        var headsAfter = await store.GetChainHeadsAsync(worldId);
+        Assert.Single(headsAfter);
+        Assert.Equal(e2.Hash, headsAfter["World"]);
+        Assert.NotEqual(headsBefore["World"], headsAfter["World"]);
+    }
+
+    [Fact]
+    public async Task ComputeWorldHashAsync_UsesChainHeads_when_enabled()
+    {
+        if (!IntegrationEnabled)
+        {
+            return;
+        }
+
+        var options = CreateOptions();
+        using var context = new ArangoDbContext(options);
+        var store = new ArangoEventStore(context.Database);
+
+        var worldId = $"world_chainheads_worldhash_{Guid.NewGuid():N}";
+
+        // Build two domain chains
+        await store.AppendAsync(worldId, "TestEvent", "World", "World", "world-entity", EmptyPayload(), 1);
+        await store.AppendAsync(worldId, "TestEvent", "Language", "Language", "lang-1", EmptyPayload(), 1);
+
+        var chainHeads = await store.GetChainHeadsAsync(worldId);
+        var worldHash = await store.ComputeWorldHashAsync(worldId);
+
+        // Verify that chain heads were used to compute world hash
+        Assert.Equal(2, chainHeads.Count);
+        Assert.False(string.IsNullOrWhiteSpace(worldHash));
+
+        // Manually compute expected Merkle root from chain heads
+        var sortedHashes = chainHeads
+            .OrderBy(k => k.Key, StringComparer.Ordinal)
+            .Select(k => Convert.FromHexString(k.Value))
+            .ToList();
+
+        var currentLevel = sortedHashes;
+        while (currentLevel.Count > 1)
+        {
+            var nextLevel = new List<byte[]>((currentLevel.Count + 1) / 2);
+            for (var i = 0; i < currentLevel.Count; i += 2)
+            {
+                var left = currentLevel[i];
+                var right = i + 1 < currentLevel.Count ? currentLevel[i + 1] : left;
+                var combined = new byte[left.Length + right.Length];
+                Buffer.BlockCopy(left, 0, combined, 0, left.Length);
+                Buffer.BlockCopy(right, 0, combined, left.Length, right.Length);
+                nextLevel.Add(SHA256.HashData(combined));
+            }
+            currentLevel = nextLevel;
+        }
+
+        var expectedHash = Convert.ToHexString(currentLevel[0]).ToLowerInvariant();
+        Assert.Equal(expectedHash, worldHash);
+    }
 }
