@@ -6,7 +6,7 @@
 
 ## Created: 2024-12-01
 
-## Depends On: RFC-001, RFC-002
+## Depends On: RFC-001, RFC-002, RFC-004, RFC-008, RFC-010, RFC-011
 
 ---
 
@@ -539,7 +539,7 @@ public interface IStateVerifier
     /// <summary>
     /// Verify that replaying events produces the same state hash.
     /// </summary>
-    Task<bool> VerifyReplayConsistencyAsync(
+    Task<VerificationResult> VerifyReplayConsistencyAsync(
         string worldId,
         CanonicalTick tick,
         Dictionary<string, string> expectedHashes,
@@ -573,6 +573,12 @@ public class ConsistencyChecker
 
         return report;
     }
+}
+
+public record VerificationResult
+{
+    public bool IsValid { get; init; }
+    public IReadOnlyList<string> Errors { get; init; } = Array.Empty<string>();
 }
 
 public record ConsistencyReport
@@ -721,6 +727,7 @@ This enables the "traceable world" vision: complete history via events, fast que
 | ------- | ------------------------------------------------- |
 | RFC-001 | Architecture overview                             |
 | RFC-002 | Event sourcing foundation                         |
+| RFC-004 | CanonicalTick time model for ticks and snapshots  |
 | RFC-008 | Region state materialization                      |
 | RFC-010 | Cross-layer causality affects projection order    |
 | RFC-011 | Schema versioning affects projector compatibility |

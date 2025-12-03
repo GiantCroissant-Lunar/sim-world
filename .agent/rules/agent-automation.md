@@ -548,6 +548,453 @@ The implementing agent can now start with Task 1 and work sequentially through t
 - **Spec-Kit Commands**: `.agent/commands/speckit.*.md`
 - **Example Spec**: `.specify/specs/sim-world-foundation/`
 
+## Spec-Kit Task Status Management (CRITICAL)
+
+**AGENTS MUST UPDATE TASK STATUS WHEN WORKING ON SPEC-KIT TASKS**
+
+### The Task Status Rule
+
+When implementing tasks from a spec-kit `tasks.md` file, agents MUST:
+
+1. ✅ **READ** the tasks.md file before starting work
+2. ✅ **UPDATE** task status to "🔄 In Progress" when starting a task
+3. ✅ **UPDATE** task status to "✅ Done" when completing a task
+4. ✅ **COMMIT** the updated tasks.md file after status changes
+5. ❌ **NEVER** skip updating task status
+6. ❌ **NEVER** mark a task as complete without actually completing it
+
+### Why This Rule Exists
+
+- **Progress Tracking**: User and other agents can see what's been completed
+- **Coordination**: Multiple agents can work without duplicating effort
+- **Accountability**: Clear record of what was implemented vs. what remains
+- **Transparency**: User knows exactly where the project stands
+- **Context Preservation**: Future agents can pick up where others left off
+
+### Task Status Values
+
+Spec-kit tasks.md files use these status markers:
+
+```markdown
+- [ ] **Task 1**: Description - Status: ⏳ Pending
+- [ ] **Task 2**: Description - Status: 🔄 In Progress
+- [x] **Task 3**: Description - Status: ✅ Done
+```
+
+**Status meanings:**
+
+- `⏳ Pending` - Task not started yet
+- `🔄 In Progress` - Agent is currently working on this task
+- `✅ Done` - Task completed and verified
+
+### Correct Behavior Examples
+
+#### ✅ CORRECT: Agent Updates Status Before and After Work
+
+```
+User: Please implement Task 1 from .specify/specs/event-sourcing-hash-chain/tasks.md
+
+Agent: I'll implement Task 1. Let me first read the tasks.md file and update the status.
+
+Agent: [Uses Read tool to read tasks.md]
+
+Agent: Task 1: "Create EventStore interface with AppendEvent method"
+Status: ⏳ Pending
+
+Agent: Updating status to "In Progress"...
+
+Agent: [Uses Edit tool to change Task 1 status from "⏳ Pending" to "🔄 In Progress"]
+
+Agent: [Commits the status update]
+git add .specify/specs/event-sourcing-hash-chain/tasks.md
+git commit -F .git/AGENT_COMMIT_MSG  # Message: "chore(spec): mark Task 1 as in progress"
+
+Agent: Now implementing the EventStore interface...
+
+Agent: [Implements the code]
+Agent: [Runs dotnet build && dotnet test - both pass]
+
+Agent: Implementation complete! Updating task status to "Done"...
+
+Agent: [Uses Edit tool to change Task 1 status from "🔄 In Progress" to "✅ Done"]
+Agent: [Updates checkbox from [ ] to [x]]
+
+Agent: [Commits both the implementation AND the status update]
+git add .
+git commit -F .git/AGENT_COMMIT_MSG  # Message: "feat(events): implement EventStore interface
+
+Completes Task 1 from spec-kit."
+
+Agent: ✅ Task 1 is complete and marked as done in tasks.md
+```
+
+#### ✅ CORRECT: Agent Updates Multiple Tasks
+
+```
+User: Implement Tasks 1-3 from the spec
+
+Agent: I'll implement Tasks 1-3. Starting with Task 1...
+
+Agent: [Reads tasks.md]
+Agent: [Updates Task 1: ⏳ Pending → 🔄 In Progress]
+Agent: [Commits status update]
+
+Agent: [Implements Task 1]
+Agent: [Runs build && test]
+
+Agent: [Updates Task 1: 🔄 In Progress → ✅ Done]
+Agent: [Updates checkbox: [ ] → [x]]
+Agent: [Commits implementation + status update]
+
+Agent: Task 1 complete. Moving to Task 2...
+
+Agent: [Updates Task 2: ⏳ Pending → 🔄 In Progress]
+Agent: [Commits status update]
+
+Agent: [Implements Task 2]
+Agent: [Runs build && test]
+
+Agent: [Updates Task 2: 🔄 In Progress → ✅ Done]
+Agent: [Updates checkbox: [ ] → [x]]
+Agent: [Commits implementation + status update]
+
+Agent: Task 2 complete. Moving to Task 3...
+
+[Repeats for Task 3]
+
+Agent: ✅ All three tasks (1-3) are complete and marked as done.
+```
+
+### Incorrect Behavior Examples
+
+#### ❌ INCORRECT: Skipping Status Updates
+
+```
+User: Implement Task 1 from the spec
+
+Agent: I'll implement the EventStore interface...
+
+Agent: [Implements the code without updating tasks.md]
+
+Agent: Implementation complete!
+```
+
+**Why this is wrong**: The tasks.md file still shows Task 1 as "Pending" even though it's been completed. User and other agents have no visibility into progress.
+
+#### ❌ INCORRECT: Updating Status Only at the End
+
+```
+User: Implement Tasks 1-5
+
+Agent: [Implements all 5 tasks without updating status]
+
+Agent: All tasks complete! Updating tasks.md now...
+
+Agent: [Updates all 5 tasks to "Done" at once]
+```
+
+**Why this is wrong**: No progress visibility during implementation. If agent is interrupted, there's no record of what was completed.
+
+#### ❌ INCORRECT: Marking Task Complete Without Actually Completing It
+
+```
+Agent: Task 1 implementation failed with build errors.
+
+Agent: Marking Task 1 as complete anyway...
+
+Agent: [Updates Task 1 to "✅ Done"]
+```
+
+**Why this is wrong**: Task status must reflect reality. If implementation failed, keep status as "In Progress" or "Pending" and fix the issues first.
+
+### Task Status Update Workflow
+
+**Complete workflow for each task:**
+
+```bash
+# 1. READ tasks.md to identify the task
+Read tool: .specify/specs/[feature]/tasks.md
+
+# 2. UPDATE status to "In Progress"
+Edit tool: Change "Status: ⏳ Pending" to "Status: 🔄 In Progress"
+
+# 3. COMMIT the status update
+git add .specify/specs/[feature]/tasks.md
+git commit -F .git/AGENT_COMMIT_MSG  # "chore(spec): mark Task N as in progress"
+rm .git/AGENT_COMMIT_MSG
+
+# 4. IMPLEMENT the task
+# - Write code
+# - Create tests
+# - Update documentation
+
+# 5. VERIFY build and tests (from main automation rule)
+cd project && dotnet build SimWorld.sln
+cd project && dotnet test
+
+# 6. UPDATE status to "Done" and check the checkbox
+Edit tool:
+  - Change "Status: 🔄 In Progress" to "Status: ✅ Done"
+  - Change "- [ ]" to "- [x]"
+
+# 7. COMMIT implementation AND status update together
+git add .
+git commit -F .git/AGENT_COMMIT_MSG  # "feat: implement X (completes Task N)"
+rm .git/AGENT_COMMIT_MSG
+
+# 8. VERIFY the commit includes tasks.md update
+git log -1 --stat  # Should show tasks.md in the changed files
+```
+
+### Status Update Commit Messages
+
+**For status updates only:**
+
+```
+chore(spec): mark Task 1 as in progress
+
+Starting implementation of EventStore interface.
+```
+
+**For implementation with status update:**
+
+```
+feat(events): implement EventStore interface
+
+- Create IEventStore abstraction
+- Implement AppendEvent with hash chain
+- Add unit tests
+- Update documentation
+
+Completes Task 1 from spec-kit: event-sourcing-hash-chain
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
+
+### Finding Spec-Kit Tasks
+
+Tasks are located in `.specify/specs/[feature-name]/tasks.md`:
+
+```bash
+# Example paths:
+.specify/specs/event-sourcing-hash-chain/tasks.md
+.specify/specs/sim-world-foundation/tasks.md
+.specify/specs/ecs-architecture/tasks.md
+```
+
+**Task format in tasks.md:**
+
+```markdown
+## Phase 1: Core Event Sourcing (Tasks 1-4)
+
+- [ ] **Task 1**: Create EventStore interface - Status: ⏳ Pending
+
+  - Priority: High
+  - Complexity: Medium
+  - Dependencies: None
+
+  **Acceptance Criteria:**
+
+  - [ ] IEventStore interface defined in contracts/
+  - [ ] AppendEvent method signature includes hash chain params
+  - [ ] Unit tests created
+
+- [ ] **Task 2**: Implement hash computation - Status: ⏳ Pending
+      ...
+```
+
+### Handling Blocked Tasks
+
+If a task cannot be completed:
+
+```
+✅ CORRECT: Keep status as "In Progress" and document blockers
+
+Agent: Task 5 requires the database schema from Task 4, which isn't complete yet.
+
+Agent: I'll keep Task 5 as "In Progress" and add a note about the blocker.
+
+Agent: [Adds comment to tasks.md]:
+<!-- Task 5: Blocked - waiting for database schema from Task 4 -->
+
+Agent: [Commits the note]
+
+Agent: Moving to Task 6 which has no dependencies...
+```
+
+### Integration with TodoWrite Tool
+
+Agents should coordinate spec-kit task status with the TodoWrite tool:
+
+**Spec-kit tasks.md** (persistent, in git):
+
+- Source of truth for the complete implementation plan
+- Tracks all tasks across the entire feature
+- Persisted in git repository
+- Updated as tasks complete
+
+**TodoWrite tool** (session-only):
+
+- Current agent session's immediate work
+- Subset of spec-kit tasks being worked on now
+- Not persisted across sessions
+- More granular than spec-kit tasks
+
+**Example coordination:**
+
+```
+Spec-kit tasks.md shows:
+- [ ] Task 1: Implement EventStore - Status: 🔄 In Progress
+- [ ] Task 2: Add hash verification - Status: ⏳ Pending
+
+Agent's TodoWrite (current session):
+1. Create IEventStore interface - Status: in_progress
+2. Implement AppendEvent method - Status: pending
+3. Add unit tests for EventStore - Status: pending
+4. Update tasks.md to mark Task 1 complete - Status: pending
+
+When session completes:
+- TodoWrite tasks are cleared (session over)
+- tasks.md is updated: Task 1 → ✅ Done (persisted in git)
+```
+
+### Quick Checklist for Spec-Kit Tasks
+
+When working on spec-kit tasks:
+
+- [ ] Did I read the tasks.md file before starting?
+- [ ] Did I update status to "🔄 In Progress" when starting?
+- [ ] Did I commit the status update to git?
+- [ ] Did I implement the task completely?
+- [ ] Did I run `dotnet build && dotnet test` successfully?
+- [ ] Did I update status to "✅ Done" after completing?
+- [ ] Did I check the checkbox `[x]`?
+- [ ] Did I commit the implementation WITH the status update?
+- [ ] Does the commit message reference the task number?
+
+### Common Mistakes to Avoid
+
+❌ **Don't forget to update tasks.md**:
+
+```bash
+# Wrong: Only committing implementation
+git add project/
+git commit -m "feat: add EventStore"
+
+# Correct: Commit implementation AND tasks.md update
+git add project/ .specify/specs/event-sourcing-hash-chain/tasks.md
+git commit -m "feat: add EventStore (completes Task 1)"
+```
+
+❌ **Don't update status without committing**:
+
+```bash
+# Wrong: Edit tasks.md but don't commit
+Edit tool: Update Task 1 to "In Progress"
+# ... implement code ...
+# ... commit code but forget tasks.md ...
+
+# Correct: Commit each status change
+Edit tool: Update Task 1 to "In Progress"
+git add .specify/specs/[feature]/tasks.md
+git commit -m "chore(spec): mark Task 1 as in progress"
+```
+
+❌ **Don't mark incomplete tasks as done**:
+
+```bash
+# Wrong: Build failed but marking as done anyway
+dotnet build  # Error!
+Edit tool: Mark Task 1 as "✅ Done"
+
+# Correct: Keep as "In Progress" until actually complete
+dotnet build  # Error!
+Agent: Build failed. Keeping Task 1 as "In Progress" and fixing the errors...
+```
+
+### Example: Complete Task Implementation Session
+
+```
+User: Implement Task 3 from the event-sourcing spec
+
+Agent: I'll implement Task 3. Let me read the tasks.md file.
+
+Agent: [Read: .specify/specs/event-sourcing-hash-chain/tasks.md]
+
+Task 3: Implement HashChainVerifier
+- Status: ⏳ Pending
+- Priority: High
+- Complexity: Medium
+
+Agent: Updating status to "In Progress"...
+
+Agent: [Edit: Change Task 3 status from "⏳ Pending" to "🔄 In Progress"]
+
+Agent: [Bash: cat > .git/AGENT_COMMIT_MSG << 'EOF'
+chore(spec): mark Task 3 as in progress
+
+Starting implementation of HashChainVerifier.
+EOF
+]
+
+Agent: [Bash: git add .specify/specs/event-sourcing-hash-chain/tasks.md]
+Agent: [Bash: git commit -F .git/AGENT_COMMIT_MSG]
+Agent: [Bash: rm .git/AGENT_COMMIT_MSG]
+
+Agent: Status updated. Now implementing HashChainVerifier...
+
+Agent: [Write: project/contracts/SimWorld.Abstractions/EventSourcing/IHashChainVerifier.cs]
+Agent: [Write: project/plugins/SimWorld.Core/EventSourcing/HashChainVerifier.cs]
+Agent: [Write: project/tests/SimWorld.Tests.Unit/EventSourcing/HashChainVerifierTests.cs]
+
+Agent: Implementation complete. Running build and tests...
+
+Agent: [Bash: cd project && dotnet build SimWorld.sln]
+Build succeeded. 0 Error(s)
+
+Agent: [Bash: cd project && dotnet test]
+Passed! - 12 test(s), Total: 12
+
+Agent: Build and tests passed! Updating task status to "Done"...
+
+Agent: [Edit:
+  - Change Task 3 status from "🔄 In Progress" to "✅ Done"
+  - Change "- [ ] **Task 3**" to "- [x] **Task 3**"
+]
+
+Agent: [Bash: cat > .git/AGENT_COMMIT_MSG << 'EOF'
+feat(events): implement hash chain verification
+
+- Create IHashChainVerifier interface
+- Implement VerifyChain method with backward traversal
+- Add comprehensive unit tests
+- Verify hash chain integrity validation
+
+Completes Task 3 from spec-kit: event-sourcing-hash-chain
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+]
+
+Agent: [Bash: git add .]
+Agent: [Bash: git commit -F .git/AGENT_COMMIT_MSG]
+Agent: [Bash: rm .git/AGENT_COMMIT_MSG]
+
+Agent: ✅ Task 3 is complete and marked as done in tasks.md.
+
+The HashChainVerifier has been implemented with:
+- Hash chain integrity validation
+- Backward traversal through event history
+- Detection of broken links
+- Comprehensive test coverage (12 tests)
+
+Tasks.md has been updated to reflect completion.
+```
+
 ## Git Commit Automation (CRITICAL)
 
 **AGENTS MUST FOLLOW THESE GIT COMMIT RULES**

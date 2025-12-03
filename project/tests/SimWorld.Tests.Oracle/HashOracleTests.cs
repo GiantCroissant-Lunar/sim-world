@@ -7,6 +7,7 @@ using Xunit;
 
 namespace SimWorld.Tests.Oracle.EventSourcing;
 
+[Trait("Category", "Oracle")]
 public class HashOracleTests
 {
     private const string CanonicalJsonCase1 =

@@ -1,4 +1,4 @@
-# RFC-004: Canonical Time and Primordial Language
+# RFC-004: Canonical Time, Space & Primordial Language
 
 ## Status: Draft
 
@@ -6,18 +6,23 @@
 
 ## Created: 2024-12-01
 
+## Updated: 2024-12-02 (Added Canonical Space/Scale)
+
 ## Depends On: RFC-001, RFC-002
 
 ---
 
 ## 1. Overview
 
-This RFC defines two foundational concepts for Sim-World:
+This RFC defines three foundational concepts for Sim-World:
 
 1. **Canonical Time** - The absolute, monotonic time that drives all evolution
-2. **Primordial Language** - The meta-language that exists before cultures, providing "true names"
+2. **Canonical Space** - The unified spatial unit for all distances, areas, and heights
+3. **Primordial Language** - The meta-language that exists before cultures, providing "true names"
 
 These concepts separate the **simulation substrate** from **cultural constructs**.
+
+> **Design Principle**: Just as calendars are cultural projections of canonical ticks, maps and legends are cultural projections of canonical spatial units. The simulation operates in abstract units; real-world interpretations are per-world mappings.
 
 ---
 
@@ -224,6 +229,442 @@ All `WorldEvent` records use canonical ticks, never calendar dates:
   }
 }
 ```
+
+---
+
+## 2.7 Canonical Space & Scale
+
+### 2.7.1 Design Principle
+
+> **Space exists before maps. Maps are cultural inventions that project canonical spatial units to human-meaningful measurements.**
+
+Just as time has a canonical representation (ticks) with cultural projections (calendars), space has a canonical representation (canonical length units) with cultural projections (maps, legends, measurement systems).
+
+### 2.7.2 The Problem
+
+Without canonical spatial units:
+
+- Distance constraints ("towns 10km apart") are ad-hoc and inconsistent
+- Importing real-world data requires custom scaling each time
+- Regions might accidentally represent wildly different real scales between worlds
+- Erosion/climate tuning can't be meaningfully transferred ("does this make sense for a 1,000km-wide map or a 50km region?")
+
+### 2.7.3 CanonicalLength Type
+
+```csharp
+/// <summary>
+/// Canonical length unit for Sim-World.
+/// This is the only "official" distance unit inside the simulation.
+/// Real-world mappings (e.g., meters, kilometers) are defined per world.
+/// </summary>
+/// <remarks>
+/// <b>Wire/Storage Format</b>: In storage (ArangoDB) and wire formats (JSON),
+/// canonical length is represented as a <c>double</c> field named <c>length</c>,
+/// <c>radius</c>, <c>elevation</c>, <c>distance</c>, etc.
+/// This is identical to <c>CanonicalLength.Value</c> in code.
+/// </remarks>
+public readonly record struct CanonicalLength(double Value)
+    : IComparable<CanonicalLength>
+{
+    public static readonly CanonicalLength Zero = new(0);
+
+    public CanonicalLength Add(CanonicalLength other) => new(Value + other.Value);
+    public CanonicalLength Subtract(CanonicalLength other) => new(Value - other.Value);
+    public CanonicalLength Scale(double factor) => new(Value * factor);
+
+    public int CompareTo(CanonicalLength other) => Value.CompareTo(other.Value);
+
+    public static bool operator <(CanonicalLength a, CanonicalLength b) => a.Value < b.Value;
+    public static bool operator >(CanonicalLength a, CanonicalLength b) => a.Value > b.Value;
+    public static bool operator <=(CanonicalLength a, CanonicalLength b) => a.Value <= b.Value;
+    public static bool operator >=(CanonicalLength a, CanonicalLength b) => a.Value >= b.Value;
+
+    public static CanonicalLength operator +(CanonicalLength a, CanonicalLength b) => a.Add(b);
+    public static CanonicalLength operator -(CanonicalLength a, CanonicalLength b) => a.Subtract(b);
+    public static CanonicalLength operator *(CanonicalLength a, double factor) => a.Scale(factor);
+}
+```
+
+### 2.7.4 Derived Types: Area
+
+```csharp
+/// <summary>
+/// Canonical area unit for Sim-World (derived from CanonicalLength).
+/// </summary>
+public readonly record struct CanonicalArea(double Value)
+{
+    public static readonly CanonicalArea Zero = new(0);
+
+    public static CanonicalArea FromSquare(CanonicalLength side)
+        => new(side.Value * side.Value);
+
+    public static CanonicalArea FromRectangle(CanonicalLength width, CanonicalLength height)
+        => new(width.Value * height.Value);
+
+    public CanonicalLength ToEquivalentSquareSide()
+        => new(Math.Sqrt(Value));
+}
+```
+
+### 2.7.5 Per-World Scale Mapping
+
+Each world defines how canonical units map to real-world measurements:
+
+```csharp
+/// <summary>
+/// Defines how canonical spatial units map to real-world measurements.
+/// Stored in WorldMetadata and used for import/export/display.
+/// </summary>
+public record CanonicalScale
+{
+    /// <summary>
+    /// Length of 1 canonical length unit (CLU) in meters.
+    /// Example: 1000.0 means 1 CLU = 1 kilometer.
+    /// </summary>
+    public required double LengthInMeters { get; init; }
+
+    /// <summary>
+    /// Approximate radius of this world in canonical units.
+    /// Useful for converting lat/lon or Earth-sized assumptions.
+    /// Example: 6371.0 for Earth-like world where 1 CLU = 1 km.
+    /// </summary>
+    public required CanonicalLength WorldRadius { get; init; }
+
+    /// <summary>
+    /// Optional: average surface gravity in m/s², if needed for physics.
+    /// Earth = 9.81 m/s².
+    /// </summary>
+    public double? GravityInMetersPerSecondSquared { get; init; }
+
+    /// <summary>
+    /// Optional: world surface area in canonical area units.
+    /// Derived from WorldRadius if not specified.
+    /// </summary>
+    public CanonicalArea? SurfaceArea { get; init; }
+
+    /// <summary>
+    /// Canonical extent of the world for tile schema mapping.
+    /// Defines the bounding box in canonical units.
+    /// Used by BruTile to map world coordinates to tile XYZ indices.
+    /// </summary>
+    public required CanonicalExtent WorldExtent { get; init; }
+}
+
+/// <summary>
+/// Bounding box in canonical units, used for tile schema mapping.
+/// </summary>
+public readonly record struct CanonicalExtent(
+    double MinX,
+    double MinY,
+    double MaxX,
+    double MaxY
+)
+{
+    public double Width => MaxX - MinX;
+    public double Height => MaxY - MinY;
+
+    /// <summary>Standard unit square extent (0,0) to (1,1).</summary>
+    public static readonly CanonicalExtent UnitSquare = new(0, 0, 1, 1);
+
+    /// <summary>Centered extent from (-R,-R) to (R,R).</summary>
+    public static CanonicalExtent Centered(double radius) =>
+        new(-radius, -radius, radius, radius);
+}
+```
+
+### 2.7.6 Tile Schema Mapping
+
+The `CanonicalExtent` enables BruTile to generate tiles over the fantasy world:
+
+```csharp
+/// <summary>
+/// Custom tile schema for a sim-world world.
+/// Maps canonical world coordinates to BruTile XYZ tile indices.
+/// </summary>
+public class WorldTileSchema : ITileSchema
+{
+    private readonly CanonicalExtent _worldExtent;
+    private readonly int _tileSize;
+    private readonly int _maxZoom;
+
+    public WorldTileSchema(
+        CanonicalExtent worldExtent,
+        int tileSize = 256,
+        int maxZoom = 10)
+    {
+        _worldExtent = worldExtent;
+        _tileSize = tileSize;
+        _maxZoom = maxZoom;
+
+        // BruTile requires extent in its coordinate system
+        Extent = new Extent(
+            worldExtent.MinX,
+            worldExtent.MinY,
+            worldExtent.MaxX,
+            worldExtent.MaxY);
+    }
+
+    public Extent Extent { get; }
+    public string Name => "SimWorld";
+    public string Format => "png";
+    public string Srs => "SIMWORLD:1";  // Custom SRS for fantasy world
+
+    // ... resolution and tile calculation methods
+}
+```
+
+> **Note**: Unlike Earth maps (EPSG:3857), sim-world uses a custom "projection" that directly maps canonical coordinates to a tile grid. This avoids unnecessary spherical projection math for flat fantasy maps.
+
+````
+
+### 2.7.6 Example Configurations
+
+**Earth-like World (1 CLU = 1 km)**:
+```json
+{
+  "canonicalScale": {
+    "lengthInMeters": 1000.0,
+    "worldRadius": 6371.0,
+    "gravityInMetersPerSecondSquared": 9.81
+  }
+}
+````
+
+**High-Detail Regional Map (1 CLU = 100 m)**:
+
+```json
+{
+  "canonicalScale": {
+    "lengthInMeters": 100.0,
+    "worldRadius": 63710.0,
+    "gravityInMetersPerSecondSquared": 9.81
+  }
+}
+```
+
+**Coarse Continental View (1 CLU = 10 km)**:
+
+```json
+{
+  "canonicalScale": {
+    "lengthInMeters": 10000.0,
+    "worldRadius": 637.1,
+    "gravityInMetersPerSecondSquared": 9.81
+  }
+}
+```
+
+### 2.7.7 Conversion Utilities
+
+```csharp
+public static class CanonicalScaleExtensions
+{
+    /// <summary>
+    /// Convert canonical length to meters using world scale.
+    /// </summary>
+    public static double ToMeters(this CanonicalLength length, CanonicalScale scale)
+        => length.Value * scale.LengthInMeters;
+
+    /// <summary>
+    /// Convert meters to canonical length using world scale.
+    /// </summary>
+    public static CanonicalLength FromMeters(double meters, CanonicalScale scale)
+        => new(meters / scale.LengthInMeters);
+
+    /// <summary>
+    /// Convert canonical area to square meters.
+    /// </summary>
+    public static double ToSquareMeters(this CanonicalArea area, CanonicalScale scale)
+        => area.Value * scale.LengthInMeters * scale.LengthInMeters;
+
+    /// <summary>
+    /// Convert canonical area to square kilometers.
+    /// </summary>
+    public static double ToSquareKilometers(this CanonicalArea area, CanonicalScale scale)
+        => area.ToSquareMeters(scale) / 1_000_000.0;
+
+    /// <summary>
+    /// Convert canonical length to kilometers for display.
+    /// </summary>
+    public static double ToKilometers(this CanonicalLength length, CanonicalScale scale)
+        => length.ToMeters(scale) / 1000.0;
+}
+```
+
+### 2.7.8 Usage in Domain Rules
+
+All internal simulation rules use canonical units:
+
+```csharp
+public static class SettlementRules
+{
+    /// <summary>
+    /// Minimum distance between major settlements in canonical units.
+    /// At Earth scale (1 CLU = 1 km), this is ~10 km.
+    /// </summary>
+    public static readonly CanonicalLength MinTownSpacing = new(10.0);
+
+    /// <summary>
+    /// Typical region radius for cultural zones.
+    /// At Earth scale, this is ~50 km.
+    /// </summary>
+    public static readonly CanonicalLength DefaultRegionRadius = new(50.0);
+
+    /// <summary>
+    /// Default grid cell size for tactical overlays.
+    /// At Earth scale, this is ~1 km per cell.
+    /// </summary>
+    public static readonly CanonicalLength DefaultGridCellSize = new(1.0);
+}
+
+public static class GeologyRules
+{
+    /// <summary>
+    /// Erosion simulation cell size.
+    /// At Earth scale, this is ~500 meters.
+    /// </summary>
+    public static readonly CanonicalLength ErosionCellSize = new(0.5);
+
+    /// <summary>
+    /// Maximum mountain height (extreme peaks like Everest).
+    /// At Earth scale, this is ~9 km.
+    /// </summary>
+    public static readonly CanonicalLength MaxMountainHeight = new(9.0);
+}
+```
+
+### 2.7.9 Importing Real-World Data
+
+With canonical scale defined, importing real-world data becomes straightforward:
+
+```csharp
+public class RealWorldImporter
+{
+    private readonly CanonicalScale _scale;
+
+    public RealWorldImporter(CanonicalScale scale)
+    {
+        _scale = scale;
+    }
+
+    /// <summary>
+    /// Import elevation data (meters) to canonical units.
+    /// </summary>
+    public CanonicalLength ImportElevation(double metersAboveSeaLevel)
+        => CanonicalScaleExtensions.FromMeters(metersAboveSeaLevel, _scale);
+
+    /// <summary>
+    /// Import distance (kilometers) to canonical units.
+    /// </summary>
+    public CanonicalLength ImportDistanceKm(double kilometers)
+        => CanonicalScaleExtensions.FromMeters(kilometers * 1000.0, _scale);
+
+    /// <summary>
+    /// Import area (square kilometers) to canonical units.
+    /// </summary>
+    public CanonicalArea ImportAreaKm2(double squareKilometers)
+    {
+        var metersPerClu = _scale.LengthInMeters;
+        var km2PerClu2 = (metersPerClu * metersPerClu) / 1_000_000.0;
+        return new CanonicalArea(squareKilometers / km2PerClu2);
+    }
+}
+```
+
+### 2.7.10 Schema Addition: WorldMetadata
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/canonical-scale.schema.json",
+  "title": "CanonicalScale",
+  "type": "object",
+  "required": ["lengthInMeters", "worldRadius"],
+  "properties": {
+    "lengthInMeters": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Length of 1 canonical length unit in meters"
+    },
+    "worldRadius": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "World radius in canonical length units"
+    },
+    "gravityInMetersPerSecondSquared": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "Surface gravity in m/s² (optional)"
+    },
+    "surfaceArea": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "Surface area in canonical area units (optional, derived from radius if not specified)"
+    }
+  }
+}
+```
+
+### 2.7.11 Integration with Build-World
+
+**Build-world RFC-018** defines world coordinates for Voronoi cells, grid overlays, and all spatial structures. To ensure consistency:
+
+> **Rule**: All build-world world coordinates and lengths are interpreted as **CanonicalLength** units in sim-world.
+
+This means:
+
+| Build-World Concept                | Sim-World Interpretation            |
+| ---------------------------------- | ----------------------------------- |
+| `Point2<double>.X/Y`               | Position in canonical length units  |
+| `ICell.Position`                   | Cell center in CLU                  |
+| `ICell.Area`                       | Cell area in CLU² (`CanonicalArea`) |
+| `CellEdge.Length`                  | Edge length in CLU                  |
+| `HierarchicalVoronoiCell.Vertices` | Polygon vertices in CLU             |
+| `GridOverlayCell.WorldCenter`      | Grid cell center in CLU             |
+
+**Bridge Code:**
+
+```csharp
+/// <summary>
+/// Converts build-world spatial values to sim-world canonical types.
+/// </summary>
+public static class BuildWorldBridge
+{
+    public static CanonicalLength ToCanonicalLength(double buildWorldValue)
+        => new(buildWorldValue);
+
+    public static CanonicalArea ToCanonicalArea(double buildWorldArea)
+        => new(buildWorldArea);
+
+    /// <summary>
+    /// Converts a build-world HierarchicalVoronoiCell to sim-world Region geometry.
+    /// </summary>
+    public static RegionGeometry ToRegionGeometry(
+        HierarchicalVoronoiCell cell,
+        string worldId)
+    {
+        return new RegionGeometry
+        {
+            RegionId = RegionId.Create(worldId, cell.HierarchicalId),
+            Site = cell.Site,
+            Vertices = cell.Vertices,
+            Area = new CanonicalArea(ComputePolygonArea(cell.Vertices)),
+            Level = cell.Level,
+            ParentId = cell.ParentId != null
+                ? RegionId.Create(worldId, cell.ParentId)
+                : null
+        };
+    }
+}
+```
+
+This ensures a **single coherent scale** across:
+
+- Voronoi cells (build-world)
+- Region entities (sim-world)
+- Grid overlays (build-world)
+- Physical ECS world (sim-world)
+- Erosion, climate, settlement rules (both)
 
 ---
 
@@ -478,9 +919,11 @@ FOR ancestor, edge, path IN 1..20 OUTBOUND modernWord derived_from
 
 ---
 
-## 4. Integration: Time + Primordial Language
+## 4. Integration: Time + Space + Primordial Language
 
 ### 4.1 World Genesis Event
+
+The genesis event includes canonical scale configuration:
 
 ```json
 {
@@ -494,6 +937,11 @@ FOR ancestor, edge, path IN 1..20 OUTBOUND modernWord derived_from
   "payload": {
     "seed": 12345678901234567890,
     "primordialVocabularySize": 500,
+    "canonicalScale": {
+      "lengthInMeters": 1000.0,
+      "worldRadius": 6371.0,
+      "gravityInMetersPerSecondSquared": 9.81
+    },
     "parameters": {
       "plateCount": 8,
       "simulationScale": "geological"
@@ -547,7 +995,27 @@ Note: No culture exists at tick 500,000, but the mountain already has its "true 
 
 ## 5. Schema Updates
 
-### 5.1 WorldEvent Schema Addition
+### 5.1 WorldMetadata Schema (with CanonicalScale)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/world-metadata.schema.json",
+  "title": "WorldMetadata",
+  "type": "object",
+  "required": ["id", "name", "seed", "canonicalScale"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "seed": { "type": "integer" },
+    "canonicalScale": { "$ref": "canonical-scale.schema.json" },
+    "createdTick": { "type": "integer", "minimum": 0 },
+    "currentTick": { "type": "integer", "minimum": 0 }
+  }
+}
+```
+
+### 5.2 WorldEvent Schema Addition
 
 ```json
 {
@@ -604,6 +1072,8 @@ Note: No culture exists at tick 500,000, but the mountain already has its "true 
 - Cultures "discover" these names, filtered through their phonology
 - Different cultures may have wildly different names for the same feature
 - Scholars/mages might seek "true names" for power
+- Worlds can represent any scale from a single region to an entire planet
+- Real-world data can be imported with explicit scale mapping
 
 ### 6.2 For Language Evolution
 
@@ -623,13 +1093,17 @@ Note: No culture exists at tick 500,000, but the mountain already has its "true 
 
 ## 7. Summary
 
-| Concept                 | Description                                                   |
-| ----------------------- | ------------------------------------------------------------- |
-| **Canonical Tick**      | Absolute simulation time, drives all evolution                |
-| **Calendar**            | Cultural projection of ticks to named periods                 |
-| **Primordial Language** | Meta-language existing from tick 0, source of all words       |
-| **True Name**           | Primordial name of any entity, exists before cultural naming  |
-| **Cultural Language**   | Derived from Primordial via sound changes + imperfect hearing |
+| Concept                 | Description                                                     |
+| ----------------------- | --------------------------------------------------------------- |
+| **Canonical Tick**      | Absolute simulation time, drives all evolution                  |
+| **Canonical Length**    | Absolute spatial unit for distances, heights, radii             |
+| **Canonical Area**      | Derived from length (length²), for region sizes                 |
+| **Canonical Scale**     | Per-world mapping of canonical units to real-world measurements |
+| **Calendar**            | Cultural projection of ticks to named periods                   |
+| **Map/Legend**          | Cultural projection of canonical space to local measurements    |
+| **Primordial Language** | Meta-language existing from tick 0, source of all words         |
+| **True Name**           | Primordial name of any entity, exists before cultural naming    |
+| **Cultural Language**   | Derived from Primordial via sound changes + imperfect hearing   |
 
 This design:
 
@@ -638,6 +1112,9 @@ This design:
 - Enables deep etymology tracking
 - Opens magic/lore possibilities
 - Keeps hash-chain as the primary traceability mechanism
+- Enables consistent spatial reasoning across all domain layers
+- Allows importing/exporting real-world data with explicit scale mapping
+- Supports worlds of any scale (region to planet) with the same rules
 
 ---
 

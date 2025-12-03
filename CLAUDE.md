@@ -13,6 +13,7 @@ Quick reference for AI agents working on sim-world.
 3. **[.agent/rules/event-sourcing.md](.agent/rules/event-sourcing.md)** - Event-first design
 4. **[.agent/rules/schema-management.md](.agent/rules/schema-management.md)** - JSON Schema + QuickType
 5. **[.agent/rules/graph-modeling.md](.agent/rules/graph-modeling.md)** - ArangoDB patterns
+6. **[.agent/rules/testing-conventions.md](.agent/rules/testing-conventions.md)** - Test naming conventions
 
 ## 📁 Directory Structure
 
@@ -76,6 +77,25 @@ See [`.agent/README.md`](.agent/README.md) for complete principles documentation
 - **HANDLE PRE-COMMIT HOOKS** - if validation fails, read errors, fix issues, retry commit automatically
 - **NEVER ASK USER** to fix pre-commit hook failures
 - **See**: [.agent/rules/agent-automation.md](.agent/rules/agent-automation.md) for complete git commit rules
+
+**When writing tests:**
+
+- **NEVER** include RFC numbers in test file names (e.g., NOT `RFC002EventStoreTests.cs`)
+- **NEVER** include RFC numbers in test method names (e.g., NOT `RFC002_AppendEvent_Test()`)
+- **USE** behavior-focused names: `{Method}_{Scenario}_{Outcome}` (e.g., `AppendEvent_WithValidEvent_MaintainsHashChain`)
+- **USE** file pattern: `{ConceptUnderTest}Tests.cs` (e.g., `EventStoreTests.cs`)
+- **RFC REFERENCES** are OK as comments inside test files for context
+- **See**: [.agent/rules/testing-conventions.md](.agent/rules/testing-conventions.md) for complete testing conventions
+
+**When working on spec-kit tasks:**
+
+- **READ** the tasks.md file before starting work
+- **UPDATE** task status to "🔄 In Progress" when starting a task
+- **COMMIT** the status update to git
+- **UPDATE** task status to "✅ Done" when completing a task
+- **COMMIT** implementation AND status update together
+- **NEVER** skip updating task status or mark incomplete tasks as done
+- **See**: [.agent/rules/agent-automation.md](.agent/rules/agent-automation.md#spec-kit-task-status-management-critical) for complete spec-kit task workflow
 
 **Quick reference:**
 
@@ -153,10 +173,12 @@ task validate-hash-chain --world-id=<id>
 3. **📝 Use standard temp file** - Create `.git/AGENT_COMMIT_MSG` (standard name), use `git commit -F`, then remove
 4. **⚠️ Sequential commands only** - Never chain git commands with `&&`, run one at a time
 5. **🔧 Handle pre-commit hooks** - If validation fails, read errors, fix automatically, retry commit
-6. **Event-first thinking** - If it changes the world, it needs an event
-7. **Schema-first development** - Never hand-write DTOs
-8. **Graph-native queries** - Use AQL for relationships, not client-side joins
-9. **Fix errors immediately** - Don't proceed to next task if build/tests fail
+6. **📋 Update spec-kit task status** - Mark tasks "In Progress" when starting, "Done" when complete, commit updates
+7. **🧪 Test naming conventions** - NEVER use RFC numbers in test file/method names; use behavior-focused names only
+8. **Event-first thinking** - If it changes the world, it needs an event
+9. **Schema-first development** - Never hand-write DTOs
+10. **Graph-native queries** - Use AQL for relationships, not client-side joins
+11. **Fix errors immediately** - Don't proceed to next task if build/tests fail
 
 ---
 

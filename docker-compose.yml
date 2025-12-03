@@ -21,7 +21,7 @@ version: "3.8"
 services:
   # ArangoDB - Graph database for sim-world data
   arangodb:
-    image: arangodb:latest
+    image: arangodb:3.11
     container_name: simworld-arangodb
     restart: unless-stopped
     environment:

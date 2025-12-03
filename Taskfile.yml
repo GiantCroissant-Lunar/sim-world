@@ -237,10 +237,10 @@ tasks:
       - docker compose ps
       - echo "✅ Deployment complete!"
       - echo ""
-      - echo "📍 Service URLs:"
-      - echo "  - ArangoDB: http://localhost:8529 (root/simworld_dev)"
-      - echo "  - Letta API: http://localhost:8283"
-      - echo "  - PostgreSQL: postgresql://letta:letta_dev@localhost:5432/letta"
+      - echo "Service URLs:"
+      - echo "  ArangoDB at http://localhost:8529 (root/simworld_dev)"
+      - echo "  Letta API at http://localhost:8283"
+      - echo "  PostgreSQL at postgresql://letta:letta_dev@localhost:5432/letta"
 
   deploy:restart:
     desc: Restart all services
@@ -279,7 +279,7 @@ tasks:
         git commit -m "$message"
       - git push
       - echo "✅ Pushed to origin"
-      - echo "📡 Next: SSH to Mac Mini and run 'task git:pull deploy'"
+      - echo "Next step - SSH to Mac Mini and run task git pull then task deploy"
 
   git:pull:
     desc: Pull latest changes from origin (run on Mac Mini)
@@ -287,7 +287,7 @@ tasks:
     cmds:
       - git pull
       - echo "✅ Pulled latest changes"
-      - echo "🚀 Next: Run 'task deploy' to update services"
+      - echo "Next: run 'task deploy' to update services"
 
   # === Remote Management (from Windows) ===
 

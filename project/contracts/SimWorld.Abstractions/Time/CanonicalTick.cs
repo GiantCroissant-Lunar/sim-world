@@ -20,6 +20,19 @@ public readonly record struct CanonicalTick(long Value) : IComparable<CanonicalT
     public static readonly CanonicalTick Genesis = new(0);
 
     /// <summary>
+    /// Creates a CanonicalTick from a long value.
+    /// </summary>
+    /// <param name="value">The tick value. Must be non-negative.</param>
+    /// <returns>A new CanonicalTick.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when value is negative.</exception>
+    public static CanonicalTick FromLong(long value)
+    {
+        if (value < 0)
+            throw new ArgumentOutOfRangeException(nameof(value), "Value must be non-negative.");
+        return new(value);
+    }
+
+    /// <summary>
     /// Returns the next tick in the simulation (current + 1).
     /// </summary>
     /// <returns>A new CanonicalTick representing the next simulation step.</returns>

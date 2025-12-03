@@ -6,13 +6,17 @@
 
 ## Created: 2024-12-01
 
-## Depends On: RFC-001, RFC-002, RFC-005
+## Updated: 2024-12-02 (Clarified canonical spatial units)
+
+## Depends On: RFC-001, RFC-002, RFC-004, RFC-005
 
 ---
 
 ## 1. Overview
 
 This RFC defines the **Unified Spatial Model** for Sim-World, addressing how regions are represented, evolve, split, merge, and relate across all domain layers.
+
+> **Canonical Spatial Units**: All spatial measurements in this RFC (area, length, radius, distances) use **canonical units** as defined in **RFC-004 §2.7**. Real-world interpretations depend on the world's `CanonicalScale` configuration.
 
 The core insight from Build-World RFC-018 is that **all spatial structures can be viewed as cell graphs**. This RFC extends that concept with:
 
@@ -64,30 +68,32 @@ public readonly record struct RegionId(string Value)
 
 ### 2.3 Hierarchy Levels
 
+> **Scale Examples**: The scales shown below assume an Earth-like world where 1 CLU = 1 km. For other world scales, multiply by the world's `CanonicalScale.LengthInMeters / 1000`.
+
 ```
 Level 0: World / Tectonic Plates
 ├── ~100-2000 cells
 ├── Formed at world genesis
 ├── Stores: PlateId, Velocity, BoundaryType
-└── Scale: continental (1000s km)
+└── Scale: continental (~1000+ CLU diameter)
 
 Level 1: Realms / Macro Regions
 ├── 5-20 child cells per parent
 ├── Formed during geological stabilization
 ├── Stores: RealmType, DominantBiome, PrimaryCulture
-└── Scale: regional (100s km)
+└── Scale: regional (~100-500 CLU diameter)
 
 Level 2: Provinces / Districts
 ├── 3-10 child cells per parent
 ├── Formed as cultures develop
 ├── Stores: ProvinceType, LocalEconomy, Settlement density
-└── Scale: provincial (10s km)
+└── Scale: provincial (~10-100 CLU diameter)
 
 Level 3+: Grid/Hex Overlay (tactical)
 ├── Regular grid over world
 ├── Each cell assigned to containing Voronoi region
 ├── Stores: Terrain, Vegetation, Buildings
-└── Scale: local (km to meters)
+└── Scale: local (~0.1-10 CLU per cell)
 ```
 
 ---
@@ -99,6 +105,8 @@ Level 3+: Grid/Hex Overlay (tactical)
 ```csharp
 /// <summary>
 /// A spatial region in the world. Core entity for all spatial operations.
+/// All spatial values (Area, Site coordinates, Vertices) are in canonical units.
+/// See RFC-004 §2.7 for CanonicalLength/CanonicalArea definitions.
 /// </summary>
 public record Region
 {
@@ -111,10 +119,10 @@ public record Region
     public required List<RegionId> ChildIds { get; init; }   // empty if not subdivided
     public required List<RegionId> NeighborIds { get; init; }
 
-    // Geometry
-    public required Point2 Site { get; init; }               // Generator/centroid
-    public required List<Point2> Vertices { get; init; }     // Polygon boundary
-    public required double Area { get; init; }               // km²
+    // Geometry (all in canonical units)
+    public required Point2 Site { get; init; }               // Generator/centroid (CLU)
+    public required List<Point2> Vertices { get; init; }     // Polygon boundary (CLU)
+    public required CanonicalArea Area { get; init; }        // Region area (CLU²)
 
     // Voronoi Mapping (for L0-L2)
     public List<int>? VoronoiCellIds { get; init; }         // Underlying Voronoi cells
@@ -150,6 +158,7 @@ public enum RegionType
 /// <summary>
 /// An edge between two adjacent regions.
 /// Stored in ArangoDB edge collection: region_borders
+/// All spatial values are in canonical units.
 /// </summary>
 public record RegionBoundary
 {
@@ -157,9 +166,9 @@ public record RegionBoundary
     public required RegionId FromRegionId { get; init; }
     public required RegionId ToRegionId { get; init; }
 
-    // Geometry
-    public required List<Point2> EdgeVertices { get; init; }  // Polyline
-    public required double Length { get; init; }               // km
+    // Geometry (in canonical units)
+    public required List<Point2> EdgeVertices { get; init; }  // Polyline (CLU)
+    public required CanonicalLength Length { get; init; }     // Edge length (CLU)
 
     // Classification
     public required BoundaryType Type { get; init; }
@@ -412,8 +421,12 @@ public interface IHierarchicalVoronoiSubdivider
 
 public record SubdivisionParams
 {
-    /// <summary>Minimum area for a child region (prevents tiny slivers)</summary>
-    public double MinChildArea { get; init; } = 100.0;
+    /// <summary>
+    /// Minimum area for a child region (prevents tiny slivers).
+    /// Value is in canonical area units (CLU²).
+    /// Default: 100 CLU² (at Earth scale with 1 CLU = 1 km, this is 100 km²).
+    /// </summary>
+    public CanonicalArea MinChildArea { get; init; } = new(100.0);
 
     /// <summary>Site placement strategy</summary>
     public SitePlacementStrategy SitePlacement { get; init; } = SitePlacementStrategy.PoissonDisk;
@@ -506,7 +519,140 @@ db.regions.ensureIndex({ type: "geo", fields: ["site"], geoJson: false });
 
 ---
 
-## 10. Summary
+## 10. Implementation via Build-World RFC-018
+
+Sim-world's spatial model is **implemented on top of build-world RFC-018: Hierarchical Voronoi Subdivision with Hybrid Grid System**. This section defines the exact mapping between the two systems.
+
+### 10.1 Region ↔ HierarchicalVoronoiCell
+
+Sim-world `Region` entities wrap build-world `HierarchicalVoronoiCell` geometry:
+
+| Sim-World (RFC-008)  | Build-World (RFC-018)              | Notes                               |
+| -------------------- | ---------------------------------- | ----------------------------------- |
+| `Region`             | `HierarchicalVoronoiCell`          | Sim-world adds history/events       |
+| `RegionId`           | `HierarchicalId`                   | `region_{worldId}_{hierarchicalId}` |
+| `Region.Site`        | `HierarchicalVoronoiCell.Site`     | Same value (in CLU)                 |
+| `Region.Vertices`    | `HierarchicalVoronoiCell.Vertices` | Same values (in CLU)                |
+| `Region.Area`        | Computed from vertices             | `CanonicalArea` type                |
+| `Region.Level`       | `HierarchicalVoronoiCell.Level`    | 0, 1, 2, ...                        |
+| `Region.ParentId`    | `HierarchicalVoronoiCell.ParentId` | Converted to `RegionId`             |
+| `Region.NeighborIds` | Graph adjacency                    | From `ICellGraph<T>.GetNeighbors()` |
+
+### 10.2 Hierarchy Level Mapping
+
+```
+Build-World Level          Sim-World Region Type       Scale (Earth-like)
+──────────────────────────────────────────────────────────────────────────
+Level 0                     TectonicPlate / Realm       ~1000+ CLU diameter
+Level 1                     Realm / Kingdom             ~100-500 CLU
+Level 2                     Province / District         ~10-100 CLU
+Level 3+ (Grid Overlay)     GridCell                    ~0.1-10 CLU per cell
+```
+
+### 10.3 GridCell ↔ GridOverlayCell
+
+For tactical/detailed scales, sim-world uses build-world's grid overlay:
+
+| Sim-World (RFC-008/012) | Build-World (RFC-018)                    |
+| ----------------------- | ---------------------------------------- |
+| Grid-based ECS entity   | `GridOverlayCell`                        |
+| `GridRef` component     | `GridOverlayCell.Coord`                  |
+| `ContainingRegionId`    | `GridOverlayCell.ContainingCellIds`      |
+| Terrain/Climate data    | `GridOverlayCell.Properties` (inherited) |
+
+### 10.4 Workflow: Creating Regions from Build-World
+
+```csharp
+/// <summary>
+/// Creates sim-world Region entities from build-world hierarchical Voronoi.
+/// </summary>
+public class RegionFactory
+{
+    private readonly IHierarchicalVoronoiSubdivider _subdivider;
+    private readonly string _worldId;
+
+    /// <summary>
+    /// Imports a build-world hierarchical level into sim-world regions.
+    /// </summary>
+    public IReadOnlyList<Region> ImportLevel(
+        HierarchicalVoronoiLevel buildWorldLevel,
+        CanonicalTick formedTick)
+    {
+        return buildWorldLevel.Cells.Select(cell => new Region
+        {
+            Id = RegionId.Create(_worldId, ParseHierarchyPath(cell.HierarchicalId)),
+            WorldId = _worldId,
+            Level = cell.Level,
+            ParentId = cell.ParentId != null
+                ? RegionId.Create(_worldId, ParseHierarchyPath(cell.ParentId))
+                : null,
+            ChildIds = cell.ChildIds
+                .Select(id => RegionId.Create(_worldId, ParseHierarchyPath(id)))
+                .ToList(),
+            NeighborIds = new List<RegionId>(), // Populated from graph
+            Site = cell.Site,
+            Vertices = cell.Vertices.ToList(),
+            Area = new CanonicalArea(ComputePolygonArea(cell.Vertices)),
+            VoronoiCellIds = null, // Only for leaf regions mapping to base cells
+            FormedTick = formedTick,
+            DissolvedTick = null,
+            Status = RegionStatus.Active,
+            Type = LevelToRegionType(cell.Level)
+        }).ToList();
+    }
+
+    private static RegionType LevelToRegionType(int level) => level switch
+    {
+        0 => RegionType.TectonicPlate,
+        1 => RegionType.Realm,
+        2 => RegionType.Province,
+        _ => RegionType.District
+    };
+}
+```
+
+### 10.5 Spatial Queries Delegation
+
+Sim-world delegates pure geometric queries to build-world:
+
+| Query                               | Delegated To                        |
+| ----------------------------------- | ----------------------------------- |
+| "Which region contains this point?" | Build-world point-in-polygon        |
+| "What are this region's neighbors?" | `ICellGraph<T>.GetNeighbors()`      |
+| "Subdivide this region"             | `IHierarchicalVoronoiSubdivider`    |
+| "Generate grid for viewport"        | `IHybridGridOverlay.GenerateGrid()` |
+
+Sim-world handles:
+
+| Query                               | Sim-World Responsibility     |
+| ----------------------------------- | ---------------------------- |
+| "What happened to this region?"     | Event log query              |
+| "Who controls this region?"         | Cross-layer attribute lookup |
+| "When did this region form?"        | `Region.FormedTick`          |
+| "What events affected this region?" | ArangoDB graph traversal     |
+
+### 10.6 Tile Schema & Visualization
+
+Regions are rendered to tiles via the BruTile/MBTiles pipeline (RFC-014 §7):
+
+1. **Canonical Extent** (RFC-004 §2.7.5) defines the world's bounding box in `CanonicalLength` units
+2. **WorldTileSchema** (RFC-014 §7.3) maps canonical extent to tile XYZ indices
+3. **RegionRenderer** clips and renders region polygons at each zoom level
+
+```
+Tile Zoom Level → Region Detail Level Mapping:
+
+  Tile Z0-Z2   ─┬─▶  L0 Regions (tectonic plates, continental masses)
+  Tile Z3-Z5   ─┼─▶  L1 Regions (realms, kingdoms)
+  Tile Z6-Z8   ─┼─▶  L2 Regions (provinces, biome patches)
+  Tile Z9+     ─┴─▶  L3+ Grid cells (tactical scale)
+```
+
+This alignment ensures that each tile zoom level renders appropriate region detail.
+
+---
+
+## 11. Summary
 
 RFC-008 establishes:
 
@@ -516,6 +662,7 @@ RFC-008 establishes:
 4. **Mutation operations** - Split, merge, boundary change with full event logging
 5. **Cross-layer alignment** - Same region, multiple layer attributes
 6. **Graph queries** - Ancestry, neighbors, affected regions
+7. **Build-World Integration** - Geometry backed by RFC-018 `HierarchicalVoronoiCell` and `GridOverlayCell`
 
 This forms the spatial foundation for all other domain layers (Geology, Climate, Culture, Species).
 
@@ -523,11 +670,15 @@ This forms the spatial foundation for all other domain layers (Geology, Climate,
 
 ## Appendix A: Related RFCs
 
-| RFC                 | Relationship                                      |
-| ------------------- | ------------------------------------------------- |
-| RFC-001             | Architecture foundation, unified RegionId concept |
-| RFC-002             | Event sourcing for region mutations               |
-| RFC-005             | Geology/climate layer uses regions                |
-| RFC-006             | Culture/political layer uses regions              |
-| RFC-009             | Snapshots include region state                    |
-| Build-World RFC-018 | Hierarchical Voronoi source design                |
+| RFC                     | Relationship                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| RFC-001                 | Architecture foundation, unified RegionId concept                                           |
+| RFC-002                 | Event sourcing for region mutations                                                         |
+| RFC-004                 | Canonical spatial units (CanonicalLength, CanonicalArea, CanonicalScale, CanonicalExtent)   |
+| RFC-005                 | Geology/climate layer uses regions                                                          |
+| RFC-006                 | Culture/political layer uses regions                                                        |
+| RFC-009                 | Snapshots include region state                                                              |
+| RFC-012                 | ECS worlds use regions and grid cells                                                       |
+| RFC-014                 | Tile rendering pipeline using region polygons                                               |
+| **Build-World RFC-018** | **Geometry provider**: Hierarchical Voronoi cells, grid overlay, cell graph abstractions    |
+| **Build-World RFC-021** | **Tile caching pattern**: BruTile + MBTiles for visualization (adopted pattern, not LiteDB) |

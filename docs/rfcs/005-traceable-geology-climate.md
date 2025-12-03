@@ -6,7 +6,9 @@
 
 ## Created: 2024-12-01
 
-## Depends On: RFC-001, RFC-002
+## Updated: 2024-12-02 (Added external heightfield sources and terrain source events)
+
+## Depends On: RFC-001, RFC-002, RFC-004
 
 ---
 
@@ -19,6 +21,8 @@ The core principle is **"Simulation vs. History"**:
 - **Simulation** runs at high resolution (GPU, millions of ticks).
 - **History** records only significant state changes (Epochs, Cataclysms, Formation events).
 
+> **Spatial Units**: All spatial measurements in this RFC (elevation, distances, areas, volumes) use **canonical units** as defined in **RFC-004 §2.7**. Real-world interpretations (meters, km², etc.) depend on the world's `CanonicalScale` configuration.
+
 ---
 
 ## 2. Geology Layer
@@ -29,17 +33,19 @@ Plates are the fundamental movers of the world. In Sim-World, they are entities 
 
 #### Data Model (ArangoDB `plates` collection)
 
+> **Note**: All spatial values (`Center`, `Velocity`, `ElevationBase`) are in canonical units. See RFC-004 §2.7.
+
 ```csharp
 public record Plate
 {
     public required string Id { get; init; }           // "plate_001"
     public required string WorldId { get; init; }
 
-    // Physical Properties
+    // Physical Properties (all in canonical units)
     public required Vector2 Center { get; init; }
-    public required Vector2 Velocity { get; init; }    // Drift direction/speed
+    public required Vector2 Velocity { get; init; }    // Drift direction/speed (CLU/tick)
     public required float Density { get; init; }       // Oceanic vs Continental
-    public required float ElevationBase { get; init; }
+    public required CanonicalLength ElevationBase { get; init; }  // Base elevation
 
     // History
     public required CanonicalTick FormedTick { get; init; }
@@ -47,13 +53,97 @@ public record Plate
 }
 ```
 
-### 2.2 Geological Events
+### 2.2 Terrain Heightfield Sources
+
+The geology subsystem operates on a **heightfield** per region/grid. The origin of this heightfield is abstracted behind a `TerrainSource` concept:
+
+- **`ProceduralTectonics`** – Heightfield is generated entirely by tectonic and erosion simulation (default).
+- **`ExternalHeightfieldFixed`** – Heightfield is imported from external data (e.g., DEM, SRTM, PaleoDEM) and treated as authoritative; tectonic processes that would modify elevation are disabled.
+- **`ExternalHeightfieldSeeded`** – Heightfield is imported from external data as the initial condition; tectonics and erosion may modify elevation thereafter.
+- **`ExternalKeyframed`** – Terrain is defined by a timeline of terrain keyframes; tectonics/erosion interpolate/extrapolate between them with configurable anchoring. See **RFC-015** for details.
+
+The chosen `TerrainSource` is recorded in world configuration and in the geology event stream so that world evolution is fully reproducible.
+
+When using an external source, all elevation values are first converted into canonical units as defined in RFC-004 §2.7.
+
+#### Terrain Source Configuration
+
+```csharp
+/// <summary>
+/// Configuration for terrain heightfield source.
+/// Maps directly to WorldMetadata.terrain in JSON schema (RFC-015 §4.1).
+/// </summary>
+public record TerrainConfig
+{
+    /// <summary>
+    /// Source type for terrain heightfield.
+    /// </summary>
+    public required TerrainSourceKind TerrainSource { get; init; }
+
+    /// <summary>
+    /// Logical identifier for external dataset (e.g., "SRTM-1arcsec", "PaleoDEM-100Ma").
+    /// Required when TerrainSource is ExternalHeightfieldFixed or ExternalHeightfieldSeeded.
+    /// For ExternalKeyframed, external sources are defined per keyframe (see RFC-015).
+    /// </summary>
+    public string? ExternalSourceId { get; init; }
+
+    /// <summary>
+    /// Semantic version or timestamp of the external dataset.
+    /// Required when TerrainSource is ExternalHeightfieldFixed or ExternalHeightfieldSeeded.
+    /// For ExternalKeyframed, external sources are defined per keyframe (see RFC-015).
+    /// </summary>
+    public string? ExternalSourceVersion { get; init; }
+
+    /// <summary>
+    /// Keyframe timeline for ExternalKeyframed mode.
+    /// See RFC-015 for details.
+    /// </summary>
+    public List<TerrainKeyframe>? Keyframes { get; init; }
+
+    /// <summary>
+    /// How to handle simulation beyond the last keyframe.
+    /// Only applies when TerrainSource is ExternalKeyframed.
+    /// </summary>
+    public TerrainExtrapolationMode ExtrapolationMode { get; init; } = TerrainExtrapolationMode.HoldLastKeyframe;
+}
+
+/// <summary>
+/// Terrain source kinds for world/region configuration.
+/// </summary>
+public enum TerrainSourceKind
+{
+    ProceduralTectonics,
+    ExternalHeightfieldFixed,
+    ExternalHeightfieldSeeded,
+    ExternalKeyframed
+}
+
+/// <summary>
+/// How to handle simulation beyond the last keyframe.
+/// </summary>
+public enum TerrainExtrapolationMode
+{
+    HoldLastKeyframe,
+    FreeTectonics
+}
+```
+
+#### Scope & Resolution Rules
+
+- **World-level** `TerrainConfig.TerrainSource` is the **default** for all regions in that world.
+- **Region-level** overrides are possible via `TerrainSourceChanged` events targeting a specific region.
+- When both world-level and region-level sources exist, **region-level takes precedence** for that region from the event's tick onwards.
+- Simulation systems **MUST** query the effective terrain source per region before modifying elevation.
+
+### 2.3 Geological Events
 
 Instead of logging every millimeter of drift, we log **macro-events**.
 
 #### Event: `PlateUplift`
 
 Occurs when plates collide and create mountain ranges.
+
+> **Spatial values**: `upliftAmount` and `affectedArea` are in canonical units. For an Earth-scale world (1 CLU = 1 km), `upliftAmount: 4.5` means 4.5 km of uplift.
 
 ```json
 {
@@ -66,8 +156,8 @@ Occurs when plates collide and create mountain ranges.
     "plateA": "plate_india",
     "plateB": "plate_eurasia",
     "collisionType": "Convergent",
-    "upliftAmount": 4500, // meters
-    "affectedArea": 125000 // sq km
+    "upliftAmount": 4.5,
+    "affectedArea": 125000
   }
 }
 ```
@@ -75,6 +165,8 @@ Occurs when plates collide and create mountain ranges.
 #### Event: `VolcanicEruption`
 
 Occurs at hotspots or divergent boundaries.
+
+> **Spatial values**: `ejectaVolume` is in cubic canonical units (CLU³).
 
 ```json
 {
@@ -84,20 +176,84 @@ Occurs at hotspots or divergent boundaries.
   "entityType": "TerrainFeature",
   "entityId": "feature_volcano_001",
   "payload": {
-    "magnitude": 7, // VEI
-    "ejectaVolume": 50, // km3
-    "climateImpact": -0.5 // Global temp drop
+    "magnitude": 7,
+    "ejectaVolume": 50,
+    "climateImpact": -0.5
   }
 }
 ```
 
-### 2.3 Erosion & Sedimentation
+#### Event: `ExternalHeightfieldImported`
+
+Records that a heightfield tile or region was populated from an external dataset.
+
+```json
+{
+  "eventType": "ExternalHeightfieldImported",
+  "tick": 0,
+  "domainLayer": "Geology",
+  "entityType": "Region",
+  "entityId": "region_001",
+  "payload": {
+    "sourceId": "SRTM-1arcsec",
+    "sourceVersion": "2023.1.0",
+    "regionId": "region_001",
+    "tileId": "tile_N45E010",
+    "resolutionMeters": 30.0,
+    "crs": "EPSG:4326",
+    "importMode": "Seeded",
+    "checksum": "sha256:a3f2b8c9d4e5f6..."
+  }
+}
+```
+
+**Payload Schema (v1):**
+
+| Field              | Type    | Description                                                                                                                 |
+| ------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `sourceId`         | string  | Logical identifier for the external dataset (e.g., "SRTM-1arcsec", "PaleoDEM-100Ma")                                        |
+| `sourceVersion`    | string  | Version or timestamp of the dataset                                                                                         |
+| `regionId`         | string  | Which region this import applies to                                                                                         |
+| `tileId`           | string? | Optional tile identifier within the dataset                                                                                 |
+| `resolutionMeters` | float   | Nominal cell size in meters                                                                                                 |
+| `crs`              | string  | Coordinate reference system description                                                                                     |
+| `importMode`       | enum    | `Fixed` or `Seeded` (maps to `TerrainSourceKind.ExternalHeightfieldFixed` or `TerrainSourceKind.ExternalHeightfieldSeeded`) |
+| `checksum`         | string  | Hash of the raw heightfield bytes for verification                                                                          |
+
+#### Event: `TerrainSourceChanged`
+
+Records a change in terrain source for a world or region (e.g., from procedural to external or vice versa).
+
+- When `entityType` is `"World"`, the change applies as the new default for all regions.
+- When `entityType` is `"Region"`, the change overrides the world default for that specific region.
+
+```json
+{
+  "eventType": "TerrainSourceChanged",
+  "tick": 1000000,
+  "domainLayer": "Geology",
+  "entityType": "World",
+  "entityId": "world_001",
+  "payload": {
+    "previousSource": "ProceduralTectonics",
+    "newSource": "ExternalHeightfieldSeeded",
+    "externalSourceId": "PaleoDEM-100Ma",
+    "reason": "Switching to paleographic reconstruction for Mesozoic simulation"
+  }
+}
+```
+
+> **Policy:** Tectonic and erosion systems **MUST** check the active `TerrainSource` for each affected region/tile. If the source is `ExternalHeightfieldFixed`, they emit summary events (e.g., `TectonicsEpochSummary`) but do **not** modify elevation.
+
+### 2.4 Erosion & Sedimentation
 
 Erosion is continuous. We log it via **Epoch Summaries**.
 
 #### Event: `ErosionEpochSummary`
 
 Logged every X ticks (e.g., 10,000 years).
+
+> **Spatial values**: `totalSedimentMoved`, `growth`, and `amount` are in canonical units. Mass values remain in real-world units (tons, kg) as they depend on physical constants.
 
 ```json
 {
@@ -108,18 +264,16 @@ Logged every X ticks (e.g., 10,000 years).
   "entityId": "world_001",
   "payload": {
     "duration": 10000,
-    "totalSedimentMoved": 5000000000, // tons
-    "majorRiverDeltas": [
-      { "regionId": "region_nile_delta", "growth": 50 } // sq km
-    ],
-    "maxErosionPoint": { "x": 100, "y": 50, "amount": -200 }
+    "totalSedimentMoved": 5000000000,
+    "majorRiverDeltas": [{ "regionId": "region_nile_delta", "growth": 50 }],
+    "maxErosionPoint": { "x": 100, "y": 50, "amount": -0.2 }
   }
 }
 ```
 
 ---
 
-## 2.4 Region Boundary Evolution
+## 2.5 Region Boundary Evolution
 
 Geological events can modify region boundaries. This section defines how regions split, merge, and redraw.
 
@@ -423,11 +577,15 @@ RFC-005 brings the physical world into the **Traceable** paradigm. By discretizi
 
 ## Appendix: Related RFCs
 
-| RFC               | Relationship                                  |
-| ----------------- | --------------------------------------------- |
-| RFC-001           | Architecture foundation                       |
-| RFC-002           | Event sourcing details                        |
-| RFC-004           | Primordial naming for terrain features        |
-| RFC-006           | Cultural responses to geological events       |
-| RFC-007           | Species responses to environmental changes    |
-| RFC-008 (Planned) | Spatial model and Voronoi integration details |
+| RFC     | Relationship                                                               |
+| ------- | -------------------------------------------------------------------------- |
+| RFC-001 | Architecture foundation                                                    |
+| RFC-002 | Event sourcing details                                                     |
+| RFC-004 | Canonical time, space (CanonicalLength, CanonicalScale), primordial naming |
+| RFC-006 | Cultural responses to geological events                                    |
+| RFC-007 | Species responses to environmental changes                                 |
+| RFC-008 | Spatial model and Voronoi integration details                              |
+| RFC-011 | Versioning and migration for external heightfield events                   |
+| RFC-012 | ECS architecture, Physical World heightfield initialization                |
+| RFC-013 | WebGPU pipeline, GPU buffer upload for external heightfields               |
+| RFC-015 | Temporal terrain keyframes, ExternalKeyframed mode, anchored simulation    |

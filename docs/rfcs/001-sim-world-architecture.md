@@ -84,7 +84,7 @@ CURRENT_WORLD_HASH = Merkle(all layer hashes)
 ```csharp
 public record WorldEvent
 {
-    public Guid Id { get; init; }
+    public Guid Id { get; init; }                // GUID in 'N' format (32 hex chars), globally unique
     public int SchemaVersion { get; init; }      // Event schema version (for migrations)
     public long Tick { get; init; }              // Canonical simulation tick (see RFC-004 CanonicalTick)
     public string EventType { get; init; }       // "SpeciesMutation", "SoundShift", "PlateUplift"
@@ -211,6 +211,88 @@ This ensures:
 - Replay/audit trail is complete
 - Systems remain decoupled from storage
 
+### 3.6 Integration with Build-World
+
+Sim-World builds upon **build-world** as its **geometry and LOD provider**. The key integration points are:
+
+- **build-world RFC-018**: Hierarchical Voronoi Subdivision with Hybrid Grid System
+- **build-world RFC-021**: LiteDB + BruTile Storage (adopted: BruTile/MBTiles pattern only)
+
+#### Build-World Provides:
+
+| Capability               | RFC          | Description                                              |
+| ------------------------ | ------------ | -------------------------------------------------------- |
+| **Unified Cell Graph**   | RFC-018 §2   | `ICell`, `ICellGraph<T>`, `IScalarField<T>` abstractions |
+| **Hierarchical Voronoi** | RFC-018 §3-4 | L0→L1→L2 subdivision with `HierarchicalVoronoiCell`      |
+| **Hybrid Grid Overlay**  | RFC-018 §4.4 | Square/hex grid for tactical scales                      |
+| **Zoom-Level Mapping**   | RFC-018 §3.2 | Planetary→Continental→Regional→Province→District         |
+| **Tile Caching Pattern** | RFC-021 §3-4 | BruTile + MBTiles for rendered tile storage              |
+
+#### Sim-World Consumes:
+
+| Sim-World Concept           | Build-World Source        | Relationship                                     |
+| --------------------------- | ------------------------- | ------------------------------------------------ |
+| `Region` (RFC-008)          | `HierarchicalVoronoiCell` | Sim-world wraps geometry with history/events     |
+| `RegionId`                  | `HierarchicalId`          | `region_{worldId}_{hierarchicalId}`              |
+| Physical ECS grid (RFC-012) | `GridOverlayCell`         | Grid cells become ECS entities                   |
+| Canonical units (RFC-004)   | World coordinates         | All build-world lengths are in `CanonicalLength` |
+
+#### Division of Responsibility:
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Build-World (Geometry Layer)                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│  • Cell topology: vertices, neighbors, parent-child                      │
+│  • Voronoi generation and subdivision                                    │
+│  • Grid overlay generation                                               │
+│  • Point-in-polygon assignment                                           │
+│  • Zoom-level to cell-level mapping                                      │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Sim-World (Simulation Layer)                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│  • Event sourcing and hash chains                                        │
+│  • Historical region state (formedTick, dissolvedTick)                   │
+│  • Cross-layer attributes (culture, species, politics)                   │
+│  • ECS simulation on grid/Voronoi cells                                  │
+│  • Causality tracking                                                    │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+> **Key Principle**: Build-world owns "how polygons are shaped"; sim-world owns "what happened to them over time".
+
+### 3.7 Tile Output & Map Interoperability
+
+Sim-world uses **BruTile + MBTiles** as the canonical visualization tile format. This enables:
+
+- **Standard map clients** - Worlds can be browsed in Mapsui, QGIS, MapTiler, mobile SDKs
+- **OSM-style tile pyramid** - XYZ/TMS schema with quadtree structure (zoom → 4ᶻ tiles)
+- **Efficient caching** - Rendered PNG/WebP tiles cached separately from structured data
+
+#### Architecture (adapted from build-world RFC-021)
+
+| Data Type            | Storage                      | Purpose                   |
+| -------------------- | ---------------------------- | ------------------------- |
+| **Structured Data**  | ArangoDB + event projections | Authoritative world state |
+| **Rendered Tiles**   | MBTiles (SQLite)             | Visualization cache       |
+| **Export Artifacts** | JSON files                   | MCP server, debugging     |
+
+> **Key Insight**: Rendered tiles are **not** the world data—they are a visualization cache. The rendering pipeline converts ArangoDB projections → PNG/WebP images → MBTiles cache.
+
+#### Why MBTiles?
+
+- Industry standard format (SQLite-based)
+- Interoperable with GIS ecosystem (QGIS, MapTiler, Leaflet)
+- Single file per world for map tiles (`tiles.mbtiles`)
+- BruTile provides .NET integration for Mapsui
+
+> **Note**: Sim-world adopts the **BruTile/MBTiles pattern** from build-world RFC-021, but **not** LiteDB. Sim-world uses ArangoDB as its primary database (RFC-001 §3.3). MBTiles is used solely for visualization tile caching.
+
+**See RFC-014 §7** for tile rendering pipeline details.
+
 ---
 
 ## 4. Domain Layers (Refactored from Build-World)
@@ -311,6 +393,8 @@ This ensures:
 
 **Solution**: `SimWorld.Spatial/` provides a unified region contract:
 
+> **Canonical Spatial Units**: All spatial measurements (distances, heights, areas, radii) use `CanonicalLength` units. Real-world interpretations (meters, kilometers) are defined per-world via `CanonicalScale`. See **RFC-004 §2.7** for the complete specification.
+
 ```csharp
 /// <summary>
 /// Unified region identifier used across all domain layers.
@@ -319,12 +403,14 @@ This ensures:
 
 /// <summary>
 /// Core spatial region - shared by geology, climate, culture, etc.
+/// All distances and areas are in canonical units (see RFC-004).
 /// </summary>
 public interface IRegion
 {
     RegionId Id { get; }
     RegionType Type { get; }           // Voronoi, Administrative, Biome, etc.
     Polygon Boundary { get; }          // Bounding polygon (WKT or GeoJSON)
+    CanonicalArea Area { get; }        // Region area in canonical units
     long VersionTick { get; }          // Last modification tick
     RegionId? ParentId { get; }        // Hierarchical containment
 }

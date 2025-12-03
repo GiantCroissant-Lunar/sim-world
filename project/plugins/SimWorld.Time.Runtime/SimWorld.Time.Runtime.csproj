@@ -8,4 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NJsonSchema" />
+  </ItemGroup>
 </Project>

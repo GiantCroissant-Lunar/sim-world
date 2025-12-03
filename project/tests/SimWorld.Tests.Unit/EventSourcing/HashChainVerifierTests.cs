@@ -20,7 +20,7 @@ public class HashChainVerifierTests
 
             var evt = new WorldEvent
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = Guid.NewGuid().ToString("N"),
                 WorldId = "world_001",
                 SchemaVersion = 1,
                 Tick = i,

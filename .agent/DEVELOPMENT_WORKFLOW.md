@@ -61,25 +61,39 @@ After making ANY code changes to .NET projects:
 ## Workflow Steps
 
 ```bash
-# 1. Identify task from backlog or RFC
+# 1. Identify task from backlog, RFC, or spec-kit tasks.md
 
-# 2. Read relevant documentation
+# 2. IF working on spec-kit task: Update status to "🔄 In Progress" and commit
+# Read: .specify/specs/[feature]/tasks.md
+# Edit: Change status from "⏳ Pending" to "🔄 In Progress"
+# git add .specify/specs/[feature]/tasks.md
+# git commit -F .git/AGENT_COMMIT_MSG  # "chore(spec): mark Task N as in progress"
+# rm .git/AGENT_COMMIT_MSG
+
+# 3. Read relevant documentation
 cat .agent/rules/event-sourcing.md
 cat .agent/workflows/add-event-type.md
 
-# 3. Implement using commands
+# 4. Implement using commands
 task generate-dtos
 task validate-schemas
 
-# 4. VERIFY BUILD (.NET projects - MANDATORY before proceeding)
+# 5. VERIFY BUILD (.NET projects - MANDATORY before proceeding)
 dotnet build
 dotnet test
 
-# 5. Additional validation
+# 6. Additional validation
 # - Hash chain integrity (if touching events)
 # - Graph relationships (if touching graph)
 
-# 6. Commit with conventional commit message
+# 7. IF working on spec-kit task: Update status to "✅ Done" and commit with implementation
+# Edit: Change status from "🔄 In Progress" to "✅ Done"
+# Edit: Change checkbox from "- [ ]" to "- [x]"
+# git add .  # Includes both implementation AND tasks.md update
+# git commit -F .git/AGENT_COMMIT_MSG  # "feat: implement X (completes Task N)"
+# rm .git/AGENT_COMMIT_MSG
+
+# 8. Commit with conventional commit message (if not spec-kit task)
 ```
 
 ## ⚠️ .NET Verification Rule
@@ -124,6 +138,10 @@ dotnet test
 - [ ] DTOs regenerated if schemas changed: `task generate-dtos`
 - [ ] Hash chain integrity verified (if touching events)
 - [ ] Graph relationships tested (if touching graph)
+- [ ] **Spec-kit task status updated** (if working on spec-kit task):
+  - [ ] Task marked "✅ Done" in tasks.md
+  - [ ] Checkbox changed from `[ ]` to `[x]`
+  - [ ] tasks.md file included in commit
 - [ ] Conventional commit message
 
 ### Before Creating PR

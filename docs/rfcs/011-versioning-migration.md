@@ -146,13 +146,24 @@ schemas/
 │   ├── speciation.v1.schema.json
 │   ├── speciation.v2.schema.json
 │   ├── extinction.v1.schema.json
-│   └── extinction.v2.schema.json
+│   ├── extinction.v2.schema.json
+│   ├── external_heightfield_imported.v1.schema.json
+│   ├── terrain_source_changed.v1.schema.json
+│   ├── terrain_keyframe_registered.v1.schema.json
+│   └── terrain_keyframe_applied.v1.schema.json
 ├── entities/
 │   ├── species.v1.schema.json
 │   ├── species.v2.schema.json
-│   └── settlement.v1.schema.json
+│   ├── settlement.v1.schema.json
+│   ├── terrain_keyframe.v1.schema.json
+│   ├── terrain_timeline.v1.schema.json
+│   └── terrain_anchoring_config.v1.schema.json
 └── registry.json  # Maps versions to files
 ```
+
+New geology-related events such as `ExternalHeightfieldImported` and `TerrainSourceChanged` (see RFC-005 §2.3) are versioned and migrated using the same mechanism, ensuring older worlds remain compatible as external terrain import evolves.
+
+Temporal terrain keyframe events (`TerrainKeyframeRegistered`, `TerrainKeyframeApplied`) and related entity schemas are introduced in RFC-015 and follow the same versioning pattern.
 
 ---
 

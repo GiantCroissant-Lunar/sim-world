@@ -5,11 +5,15 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Text\SimWorld.Text.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Time.Runtime\SimWorld.Time.Runtime.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Ecs\SimWorld.Ecs.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Projectors\SimWorld.Projectors.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Core\SimWorld.Core.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Infrastructure.Materialization\SimWorld.Infrastructure.Materialization.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

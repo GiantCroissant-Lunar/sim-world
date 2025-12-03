@@ -6,6 +6,7 @@ using Xunit;
 
 namespace SimWorld.Tests.Oracle.EventSourcing;
 
+[Trait("Category", "Oracle")]
 public class CanonicalJsonOracleTests
 {
     [Fact]

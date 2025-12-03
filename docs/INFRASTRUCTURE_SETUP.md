@@ -36,6 +36,7 @@ This guide explains how to set up the sim-world development infrastructure on yo
 ### 1. ArangoDB (Port 8529)
 
 - **Purpose**: Graph database for world simulation data
+- **Version**: 3.11.x (Minimum supported)
 - **Use Cases**:
   - Species evolution trees
   - Language etymology chains
@@ -421,6 +422,39 @@ var db = await arango.DatabaseAsync("simworld");
 using var client = new HttpClient { BaseAddress = new Uri("http://juis-mac-mini:8283") };
 var response = await client.GetAsync("/v1/agents");
 ```
+
+## ArangoDB Compatibility Matrix
+
+### Minimum Supported Version
+
+- **Version**: 3.11.x
+- **Tested on**: ArangoDB 3.11 (as pinned in `docker-compose.yml`)
+
+### Feature Requirements
+
+Sim-World relies only on standard ArangoDB features:
+
+- **Document collections** - Standard JSON document storage for `worlds` and `events`
+- **AQL queries** - Standard AQL for filtering and querying events (by tick range, domain, entity)
+- **Indexes** - Standard persistent indexes on:
+  - `events.tick`
+  - `events.domainLayer`
+  - `events.eventType`
+  - Compound index on `tick + domainLayer`
+
+**No bleeding-edge features are required.** Other 3.x versions may work but are not actively tested.
+
+### Version Pinning Rationale
+
+The docker-compose configuration pins to `arangodb:3.11` (not `latest`) to ensure:
+
+- **Reproducibility** - Same version across development and testing environments
+- **Stability** - Avoid breaking changes from automatic upgrades
+- **Debuggability** - Clear version for troubleshooting and issue reporting
+
+If you need to test against a different ArangoDB version, update the `image:` tag in `docker-compose.yml` and document any compatibility issues discovered.
+
+---
 
 ## Next Steps
 

@@ -10,6 +10,8 @@ Agent rules specific to sim-world development. These rules build on parent proje
 2. **[schema-management.md](schema-management.md)** - JSON Schema + QuickType workflow
 3. **[graph-modeling.md](graph-modeling.md)** - ArangoDB patterns for evolutionary relationships
 4. **[domain-modeling.md](domain-modeling.md)** - DDD patterns for event-sourced systems
+5. **[agent-automation.md](agent-automation.md)** - Agent automation rules (build, test, git commit)
+6. **[testing-conventions.md](testing-conventions.md)** - Test naming and organization conventions
 
 ### Parent Rules (Always Apply)
 
@@ -70,6 +72,31 @@ DDD patterns adapted for event sourcing:
 - State materialization strategies
 - Validation in event context
 
+### Agent Automation
+
+**File**: [agent-automation.md](agent-automation.md)
+
+Rules for automated build, test, and commit workflows:
+
+- Mandatory build and test execution after code changes
+- Git commit automation with temp files
+- Pre-commit hook handling
+- Security hook compliance (detect-secrets)
+- Spec-kit workflow for RFC implementation
+
+### Testing Conventions
+
+**File**: [testing-conventions.md](testing-conventions.md)
+
+Test naming and organization standards:
+
+- NEVER include RFC numbers in test file names
+- NEVER include RFC numbers in test method names
+- RFC references allowed as comments only
+- Behavior-focused naming patterns
+- Test file organization structure
+- Migration and refactoring guidelines
+
 ## Quick Reference
 
 ### When Creating New Events
@@ -106,6 +133,15 @@ DDD patterns adapted for event sourcing:
 4. Implement validation logic
 5. Create event handlers for projections
 6. Write state materialization queries
+
+### When Writing Tests
+
+1. Check [testing-conventions.md](testing-conventions.md) - Naming standards
+2. NEVER use RFC numbers in file or method names
+3. Use behavior-focused names: `{Method}_{Scenario}_{Outcome}`
+4. Add RFC references as comments for context
+5. Follow `{Concept}Tests.cs` file naming pattern
+6. Run `dotnet build && dotnet test` per [agent-automation.md](agent-automation.md)
 
 ## Rule Priority
 

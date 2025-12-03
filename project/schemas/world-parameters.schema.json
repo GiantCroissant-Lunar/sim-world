@@ -4,7 +4,13 @@
   "title": "WorldParameters",
   "description": "Parameters used when creating a new simulation world.",
   "type": "object",
-  "required": ["seed", "plateCount", "speciesCount"],
+  "required": [
+    "seed",
+    "plateCount",
+    "speciesCount",
+    "canonicalScale",
+    "terrainConfig"
+  ],
   "properties": {
     "seed": {
       "type": "integer",
@@ -17,6 +23,66 @@
     "speciesCount": {
       "type": "integer",
       "minimum": 1
+    },
+    "canonicalScale": {
+      "type": "object",
+      "description": "Defines how canonical spatial units map to real-world measurements.",
+      "required": ["lengthInMeters", "worldRadius", "worldExtent"],
+      "properties": {
+        "lengthInMeters": {
+          "type": "number",
+          "minimum": 0.001,
+          "description": "Length of 1 CLU in meters. Example: 1000.0 = 1 CLU is 1 kilometer."
+        },
+        "worldRadius": {
+          "type": "number",
+          "minimum": 1,
+          "description": "World radius in canonical units. Example: 6371.0 for Earth-like world at 1 CLU = 1 km."
+        },
+        "gravityInMetersPerSecondSquared": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Surface gravity in m/s² (optional). Earth = 9.81 m/s²."
+        },
+        "surfaceArea": {
+          "type": "number",
+          "minimum": 0,
+          "description": "World surface area (optional, derived from radius if not specified)."
+        },
+        "worldExtent": {
+          "type": "object",
+          "description": "World extent for tile schema mapping.",
+          "required": ["minX", "minY", "maxX", "maxY"],
+          "properties": {
+            "minX": {
+              "type": "number",
+              "description": "Minimum X coordinate in canonical units."
+            },
+            "minY": {
+              "type": "number",
+              "description": "Minimum Y coordinate in canonical units."
+            },
+            "maxX": {
+              "type": "number",
+              "description": "Maximum X coordinate in canonical units."
+            },
+            "maxY": {
+              "type": "number",
+              "description": "Maximum Y coordinate in canonical units."
+            }
+          }
+        }
+      }
+    },
+    "terrainConfig": {
+      "$ref": "https://sim-world.local/schemas/geology/terrain-config.v1.schema.json",
+      "description": "Configuration for terrain heightfield source. Defines how the world's terrain is initialized and managed (procedural tectonics vs external data)."
+    },
+    "primordialVocabularySize": {
+      "type": "integer",
+      "minimum": 100,
+      "default": 500,
+      "description": "Number of Primordial lexemes to generate at world genesis."
     }
   },
   "additionalProperties": false

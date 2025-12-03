@@ -3,139 +3,130 @@ using System;
 namespace SimWorld.Time;
 
 /// <summary>
-/// Represents the canonical simulation tick in Sim-World.
-/// Ticks are absolute, monotonic, and non-negative.
+/// Canonical time - absolute simulation clock.
+/// All events, changes, and evolution are indexed by tick.
+/// Storage format: long field named "tick" in JSON/ArangoDB.
 /// </summary>
-public readonly struct CanonicalTick : IComparable<CanonicalTick>, IComparable, IEquatable<CanonicalTick>
+/// <remarks>
+/// <b>Wire/Storage Format</b>: In storage (ArangoDB) and wire formats (JSON),
+/// canonical time is represented as a <c>long</c> integer field named <c>tick</c>.
+/// This is identical to <c>CanonicalTick.Value</c> in code.
+/// See RFC-002 WorldEvent schema where <c>tick</c> is the serialized form.
+/// </remarks>
+public readonly record struct CanonicalTick : IComparable<CanonicalTick>
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="CanonicalTick"/> struct.
-    /// </summary>
-    /// <param name="value">The tick value. Must be greater than or equal to zero.</param>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="value"/> is negative.</exception>
-    public CanonicalTick(long value)
-    {
-        if (value < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(value), "Tick value must be non-negative.");
-        }
-
-        Value = value;
-    }
-
-    /// <summary>
-    /// Gets the underlying tick value.
+    /// Underlying tick value. Must be non-negative.
     /// </summary>
     public long Value { get; }
 
     /// <summary>
-    /// Creates a new <see cref="CanonicalTick"/> from the specified value.
+    /// Initializes a new instance of <see cref="CanonicalTick"/>.
+    /// Throws if <paramref name="value"/> is negative.
+    /// </summary>
+    /// <param name="value">Tick value (must be non-negative).</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when value is negative.</exception>
+    public CanonicalTick(long value)
+    {
+        if (value < 0)
+            throw new ArgumentOutOfRangeException(nameof(value), "Value must be non-negative.");
+        Value = value;
+    }
+
+    /// <summary>
+    /// Genesis tick - world creation at tick 0.
+    /// </summary>
+    public static readonly CanonicalTick Genesis = new(0);
+
+    /// <summary>
+    /// Creates a CanonicalTick from a long value.
     /// </summary>
     /// <param name="value">The tick value. Must be non-negative.</param>
-    /// <returns>A new <see cref="CanonicalTick"/>.</returns>
+    /// <returns>A new CanonicalTick.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when value is negative.</exception>
     public static CanonicalTick FromLong(long value) => new(value);
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Gets the next tick.
+    /// </summary>
+    /// <returns>A new CanonicalTick with value incremented by 1.</returns>
+    public CanonicalTick Next() => FromLong(Value + 1);
+
+    /// <summary>
+    /// Adds a delta to the current tick.
+    /// </summary>
+    /// <param name="delta">The number of ticks to add. Must be non-negative.</param>
+    /// <returns>A new CanonicalTick with the delta applied.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when delta is negative.</exception>
+    public CanonicalTick Add(long delta)
+    {
+        if (delta < 0)
+            throw new ArgumentOutOfRangeException(nameof(delta), "Delta must be non-negative.");
+        return FromLong(Value + delta);
+    }
+
+    /// <summary>
+    /// Subtracts a delta from the current tick.
+    /// </summary>
+    /// <param name="delta">The number of ticks to subtract. Must be non-negative.</param>
+    /// <returns>A new CanonicalTick with the delta subtracted.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when delta is negative or result would be negative.</exception>
+    public CanonicalTick Subtract(long delta)
+    {
+        if (delta < 0)
+            throw new ArgumentOutOfRangeException(nameof(delta), "Delta must be non-negative.");
+
+        var result = Value - delta;
+        if (result < 0)
+            throw new ArgumentOutOfRangeException(nameof(delta), "Resulting tick value must be non-negative.");
+
+        return FromLong(result);
+    }
+
+    /// <summary>
+    /// Compares this tick to another tick.
+    /// </summary>
+    /// <param name="other">The other tick to compare to.</param>
+    /// <returns>A negative value if this tick is less, zero if equal, positive if greater.</returns>
     public int CompareTo(CanonicalTick other) => Value.CompareTo(other.Value);
 
-    /// <inheritdoc />
-    public int CompareTo(object? obj)
-    {
-        return obj is CanonicalTick other
-            ? CompareTo(other)
-            : throw new ArgumentException("Object must be of type CanonicalTick", nameof(obj));
-    }
-
-    /// <inheritdoc />
-    public bool Equals(CanonicalTick other) => Value == other.Value;
-
-    /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is CanonicalTick other && Equals(other);
-
-    /// <inheritdoc />
-    public override int GetHashCode() => Value.GetHashCode();
+    /// <summary>
+    /// Determines if this tick is less than another tick.
+    /// </summary>
+    public static bool operator <(CanonicalTick a, CanonicalTick b) => a.Value < b.Value;
 
     /// <summary>
-    /// Adds a number of ticks to the current value.
+    /// Determines if this tick is greater than another tick.
     /// </summary>
-    /// <param name="tick">The base tick.</param>
-    /// <param name="delta">The number of ticks to add. Must be non-negative.</param>
-    /// <returns>A new <see cref="CanonicalTick"/> representing the sum.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="delta"/> is negative.</exception>
-    public static CanonicalTick operator +(CanonicalTick tick, long delta)
-    {
-        if (delta < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(delta), "Delta must be non-negative. Use subtraction for negative movement.");
-        }
-
-        return new CanonicalTick(tick.Value + delta);
-    }
+    public static bool operator >(CanonicalTick a, CanonicalTick b) => a.Value > b.Value;
 
     /// <summary>
-    /// Subtracts a number of ticks from the current value.
+    /// Determines if this tick is less than or equal to another tick.
     /// </summary>
-    /// <param name="tick">The base tick.</param>
-    /// <param name="delta">The number of ticks to subtract. Must be non-negative.</param>
-    /// <returns>A new <see cref="CanonicalTick"/> representing the difference.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when the result would be negative.</exception>
-    public static CanonicalTick operator -(CanonicalTick tick, long delta)
-    {
-        if (delta < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(delta), "Delta must be non-negative. Use addition for positive movement.");
-        }
-
-        var result = tick.Value - delta;
-        if (result < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(delta), "Resulting tick value must be non-negative.");
-        }
-
-        return new CanonicalTick(result);
-    }
+    public static bool operator <=(CanonicalTick a, CanonicalTick b) => a.Value <= b.Value;
 
     /// <summary>
-    /// Computes the difference in ticks between two canonical ticks.
+    /// Determines if this tick is greater than or equal to another tick.
     /// </summary>
-    /// <param name="left">The left operand.</param>
-    /// <param name="right">The right operand.</param>
-    /// <returns>The signed difference in ticks (<paramref name="left"/> - <paramref name="right"/>).</returns>
-    public static long operator -(CanonicalTick left, CanonicalTick right) => left.Value - right.Value;
+    public static bool operator >=(CanonicalTick a, CanonicalTick b) => a.Value >= b.Value;
 
     /// <summary>
-    /// Determines whether two <see cref="CanonicalTick"/> instances are equal.
+    /// Adds two ticks together.
     /// </summary>
-    public static bool operator ==(CanonicalTick left, CanonicalTick right) => left.Equals(right);
+    public static CanonicalTick operator +(CanonicalTick a, long delta) => a.Add(delta);
 
     /// <summary>
-    /// Determines whether two <see cref="CanonicalTick"/> instances are not equal.
+    /// Subtracts a delta from a tick.
     /// </summary>
-    public static bool operator !=(CanonicalTick left, CanonicalTick right) => !left.Equals(right);
+    public static CanonicalTick operator -(CanonicalTick a, long delta) => a.Subtract(delta);
 
     /// <summary>
-    /// Determines whether one <see cref="CanonicalTick"/> is less than another.
+    /// Computes the difference between two ticks.
     /// </summary>
-    public static bool operator <(CanonicalTick left, CanonicalTick right) => left.Value < right.Value;
+    public static long operator -(CanonicalTick a, CanonicalTick b) => a.Value - b.Value;
 
     /// <summary>
-    /// Determines whether one <see cref="CanonicalTick"/> is greater than another.
+    /// Returns the string representation of the tick.
     /// </summary>
-    public static bool operator >(CanonicalTick left, CanonicalTick right) => left.Value > right.Value;
-
-    /// <summary>
-    /// Determines whether one <see cref="CanonicalTick"/> is less than or equal to another.
-    /// </summary>
-    public static bool operator <=(CanonicalTick left, CanonicalTick right) => left.Value <= right.Value;
-
-    /// <summary>
-    /// Determines whether one <see cref="CanonicalTick"/> is greater than or equal to another.
-    /// </summary>
-    public static bool operator >=(CanonicalTick left, CanonicalTick right) => left.Value >= right.Value;
-
-    /// <summary>
-    /// Returns the string representation of the tick value.
-    /// </summary>
-    /// <returns>The string form of <see cref="Value"/>.</returns>
-    public override string ToString() => Value.ToString();
+    public override string ToString() => $"Tick {Value}";
 }

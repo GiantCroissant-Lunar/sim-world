@@ -77,6 +77,42 @@ Create JSON schema for world creation parameters (seed, plate count, species cou
 
 ---
 
+### Task 2.5: Schema Validation Hardening
+
+**Priority**: Medium
+**Complexity**: Medium
+**Dependencies**: Task 1, Task 2
+**Estimated Effort**: Medium
+**Status**: ❌ Deferred (post-foundation)
+
+#### Description
+
+Add automated tests to validate example JSON documents against their JSON Schemas (`world-event.schema.json`, `lexeme.schema.json`, `glyph.schema.json`) using a .NET JSON Schema validator.
+
+#### Acceptance Criteria
+
+- [ ] Test class created at `project/tests/SimWorld.Tests.Unit/Schemas/SchemaValidationTests.cs`
+- [ ] Uses .NET JSON Schema validator (JsonSchema.Net or NJsonSchema)
+- [ ] Validates example documents for all three schemas
+- [ ] `dotnet test` fails if an example document deviates from its schema
+- [ ] `docs/TESTING.md` updated with "Schema validation" section explaining:
+  - How to run schema validation tests
+  - What to do when validation fails
+  - JSON Schema as source of truth principle
+
+#### Files to Create
+
+- `project/tests/SimWorld.Tests.Unit/Schemas/SchemaValidationTests.cs`
+- Example JSON documents (if not already present)
+
+#### Testing
+
+- Run `dotnet test` - schema validation tests pass
+- Deliberately break an example - test fails with clear error message
+- Fix example - test passes again
+
+---
+
 ### Task 3: Generate DTOs from JSON Schemas
 
 **Priority**: High
@@ -1091,6 +1127,49 @@ Implement replay mechanism to rebuild state from events.
 - Performance test: 1M events < 5 minutes
 
 ---
+
+---
+
+### Task 34.5: Performance Benchmarking Infrastructure
+
+**Priority**: Low
+**Complexity**: Complex
+**Dependencies**: Task 14, Task 22, Task 34
+**Estimated Effort**: Large
+**Status**: ❌ Deferred (post-foundation)
+
+#### Description
+
+Create a performance benchmarking project using BenchmarkDotNet to establish baseline performance characteristics for core primitives (EventStore, EventRepository, ReplayEngine).
+
+#### Acceptance Criteria
+
+- [ ] Benchmarks project created at `project/tests/SimWorld.Tests.Perf/` or `project/benchmarks/SimWorld.Benchmarks/`
+- [ ] Uses BenchmarkDotNet NuGet package
+- [ ] Benchmarks implemented for:
+  - `EventStore.AppendEvent` - Single world, many sequential events
+  - `EventRepository.QueryAsync` - Tick range filters, domain/entity filters
+  - `ReplayEngine.RebuildAsync` - Small history (100 events), medium history (10k events), large history (100k+ events)
+- [ ] Benchmarks use fixed random seeds and deterministic event streams for reproducible results
+- [ ] Results documented in `docs/PERFORMANCE.md` with:
+  - Rough throughput numbers on Mac mini target hardware
+  - How to run benchmarks (`dotnet run --project SimWorld.Benchmarks -c Release`)
+  - Interpretation guidelines
+- [ ] **Not run on every CI build** (too slow) - run on demand for performance investigations
+
+#### Files to Create
+
+- `project/tests/SimWorld.Tests.Perf/SimWorld.Tests.Perf.csproj` or `project/benchmarks/SimWorld.Benchmarks/SimWorld.Benchmarks.csproj`
+- `project/tests/SimWorld.Tests.Perf/EventStoreBenchmarks.cs`
+- `project/tests/SimWorld.Tests.Perf/EventRepositoryBenchmarks.cs`
+- `project/tests/SimWorld.Tests.Perf/ReplayEngineBenchmarks.cs`
+- `docs/PERFORMANCE.md`
+
+#### Testing
+
+- Run benchmarks locally with BenchmarkDotNet
+- Verify results are deterministic (same benchmark run twice → similar numbers)
+- Ensure benchmark harness connects to ArangoDB test instance correctly
 
 ## Phase 8: Testing & Documentation
 
