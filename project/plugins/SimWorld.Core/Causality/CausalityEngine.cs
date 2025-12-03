@@ -15,6 +15,7 @@ public sealed class CausalityEngine : ICausalityEngine
     private readonly Dictionary<string, List<CausalityRule>> _rulesByTrigger = new();
     private readonly Dictionary<string, CausalityRule> _rulesById = new();
     private readonly IPropagationController _propagationController;
+    private readonly IConditionEvaluator? _conditionEvaluator;
     private readonly Random _random;
     private readonly ILogger<CausalityEngine>? _logger;
 
@@ -25,8 +26,21 @@ public sealed class CausalityEngine : ICausalityEngine
         IPropagationController propagationController,
         ILogger<CausalityEngine>? logger = null,
         int? seed = null)
+        : this(propagationController, null, logger, seed)
+    {
+    }
+
+    /// <summary>
+    /// Creates a new CausalityEngine with condition evaluator support.
+    /// </summary>
+    public CausalityEngine(
+        IPropagationController propagationController,
+        IConditionEvaluator? conditionEvaluator,
+        ILogger<CausalityEngine>? logger = null,
+        int? seed = null)
     {
         _propagationController = propagationController ?? throw new ArgumentNullException(nameof(propagationController));
+        _conditionEvaluator = conditionEvaluator;
         _logger = logger;
         _random = seed.HasValue ? new Random(seed.Value) : new Random();
 
@@ -199,7 +213,7 @@ public sealed class CausalityEngine : ICausalityEngine
         return evt.CausalEventId == null ? 0 : 1;
     }
 
-    private Task<bool> EvaluateConditionAsync(
+    private async Task<bool> EvaluateConditionAsync(
         CausalityRule rule,
         WorldEvent trigger,
         IWorldStateReader worldState,
@@ -208,13 +222,18 @@ public sealed class CausalityEngine : ICausalityEngine
         // If no condition, always true
         if (string.IsNullOrEmpty(rule.TriggerCondition))
         {
-            return Task.FromResult(true);
+            return true;
         }
 
-        // TODO: Integrate with Microsoft.RulesEngine for full expression evaluation
-        // For now, return true and let the probability handle filtering
-        _logger?.LogDebug("Condition evaluation not yet implemented for rule {RuleId}, assuming true", rule.Id);
-        return Task.FromResult(true);
+        // If we have a condition evaluator, use it
+        if (_conditionEvaluator != null)
+        {
+            return await _conditionEvaluator.EvaluateAsync(rule, trigger, worldState, ct).ConfigureAwait(false);
+        }
+
+        // No condition evaluator - log warning and return true (permissive fallback)
+        _logger?.LogDebug("No condition evaluator configured for rule {RuleId}, assuming condition is met", rule.Id);
+        return true;
     }
 
     private TriggeredEvent GenerateTriggeredEvent(

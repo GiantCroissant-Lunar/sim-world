@@ -1,0 +1,309 @@
+using System.Text.Json;
+using SimWorld.Abstractions;
+using SimWorld.Abstractions.Biology;
+using SimWorld.Abstractions.Causality;
+using SimWorld.Abstractions.Readers;
+using SimWorld.Abstractions.Space;
+using SimWorld.Abstractions.Time;
+using SimWorld.Core.Causality;
+using Xunit;
+using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using CultureModel = SimWorld.Abstractions.Culture.Culture;
+using SettlementModel = SimWorld.Abstractions.Settlement.Settlement;
+
+namespace SimWorld.Tests.Unit.Causality;
+
+/// <summary>
+/// Integration tests for CausalityEngine with RulesEngineConditionEvaluator.
+/// </summary>
+public class CausalityEngineIntegrationTests
+{
+    private readonly TestWorldStateReader _worldStateReader;
+    private readonly RulesEngineConditionEvaluator _conditionEvaluator;
+    private readonly PropagationController _propagationController;
+    private readonly CausalityEngine _engine;
+
+    public CausalityEngineIntegrationTests()
+    {
+        _worldStateReader = new TestWorldStateReader();
+        _conditionEvaluator = new RulesEngineConditionEvaluator();
+        _propagationController = new PropagationController();
+        _engine = new CausalityEngine(_propagationController, _conditionEvaluator, seed: 42);
+    }
+
+    [Fact]
+    public async Task EvaluateAsync_WithConditionEvaluator_EvaluatesConditions()
+    {
+        // Add a rule with a condition that checks tick
+        var rule = new CausalityRule
+        {
+            Id = "condition_test_rule",
+            Name = "Condition Test Rule",
+            TriggerEventType = "ConditionTest",
+            TriggerDomainLayer = "Geology",
+            TriggerCondition = "input.Tick >= 1000",
+            EffectEventType = "ConditionEffect",
+            EffectDomainLayer = "Climate",
+            Probability = 1.0f,
+            DelayTicks = 0,
+            MaxPropagationDepth = 5,
+            Category = CausalityCategory.Environmental
+        };
+        _engine.AddRule(rule);
+
+        // Create an event with tick >= 1000
+        var triggerEvent = CreateTestEvent("ConditionTest", "Geology", tick: 1500);
+
+        var triggered = await _engine.EvaluateAsync(triggerEvent, _worldStateReader);
+
+        // Should trigger because tick >= 1000
+        Assert.Contains(triggered, t => t.Rule.Id == "condition_test_rule");
+    }
+
+    [Fact]
+    public async Task EvaluateAsync_WithConditionEvaluator_FiltersOnCondition()
+    {
+        // Add a rule with a condition that won't be met
+        var rule = new CausalityRule
+        {
+            Id = "false_condition_rule",
+            Name = "False Condition Rule",
+            TriggerEventType = "FalseConditionTest",
+            TriggerDomainLayer = "Geology",
+            TriggerCondition = "input.Tick >= 10000", // Won't be met
+            EffectEventType = "NeverTriggered",
+            EffectDomainLayer = "Climate",
+            Probability = 1.0f,
+            DelayTicks = 0,
+            MaxPropagationDepth = 5,
+            Category = CausalityCategory.Environmental
+        };
+        _engine.AddRule(rule);
+
+        // Create an event with tick < 10000
+        var triggerEvent = CreateTestEvent("FalseConditionTest", "Geology", tick: 500);
+
+        var triggered = await _engine.EvaluateAsync(triggerEvent, _worldStateReader);
+
+        // Should NOT trigger because tick < 10000
+        Assert.DoesNotContain(triggered, t => t.Rule.Id == "false_condition_rule");
+    }
+
+    [Fact]
+    public async Task EvaluateAsync_WithMultipleConditions_EvaluatesAll()
+    {
+        // Add two rules with different conditions
+        var ruleA = new CausalityRule
+        {
+            Id = "multi_cond_rule_a",
+            Name = "Multi Condition Rule A",
+            TriggerEventType = "MultiCondTest",
+            TriggerDomainLayer = "Geology",
+            TriggerCondition = "input.EntityType == \"Region\"",
+            EffectEventType = "EffectA",
+            EffectDomainLayer = "Climate",
+            Probability = 1.0f,
+            DelayTicks = 0,
+            MaxPropagationDepth = 5,
+            Category = CausalityCategory.Environmental
+        };
+        var ruleB = new CausalityRule
+        {
+            Id = "multi_cond_rule_b",
+            Name = "Multi Condition Rule B",
+            TriggerEventType = "MultiCondTest",
+            TriggerDomainLayer = "Geology",
+            TriggerCondition = "input.EntityType == \"Species\"", // Won't match
+            EffectEventType = "EffectB",
+            EffectDomainLayer = "Climate",
+            Probability = 1.0f,
+            DelayTicks = 0,
+            MaxPropagationDepth = 5,
+            Category = CausalityCategory.Environmental
+        };
+        _engine.AddRule(ruleA);
+        _engine.AddRule(ruleB);
+
+        var triggerEvent = CreateTestEvent("MultiCondTest", "Geology", entityType: "Region");
+
+        var triggered = await _engine.EvaluateAsync(triggerEvent, _worldStateReader);
+
+        // Rule A should trigger, Rule B should not
+        Assert.Contains(triggered, t => t.Rule.Id == "multi_cond_rule_a");
+        Assert.DoesNotContain(triggered, t => t.Rule.Id == "multi_cond_rule_b");
+    }
+
+    [Fact]
+    public async Task EvaluateAsync_WithComplexCondition_EvaluatesCorrectly()
+    {
+        var rule = new CausalityRule
+        {
+            Id = "complex_condition_rule",
+            Name = "Complex Condition Rule",
+            TriggerEventType = "ComplexTest",
+            TriggerDomainLayer = "Climate",
+            TriggerCondition = "input.DomainLayer == \"Climate\" && input.Tick > 500 && input.EntityId.Length > 0",
+            EffectEventType = "ComplexEffect",
+            EffectDomainLayer = "Species",
+            Probability = 1.0f,
+            DelayTicks = 0,
+            MaxPropagationDepth = 5,
+            Category = CausalityCategory.Environmental
+        };
+        _engine.AddRule(rule);
+
+        var triggerEvent = CreateTestEvent("ComplexTest", "Climate", entityId: "region_001", tick: 1000);
+
+        var triggered = await _engine.EvaluateAsync(triggerEvent, _worldStateReader);
+
+        Assert.Contains(triggered, t => t.Rule.Id == "complex_condition_rule");
+    }
+
+    [Fact]
+    public async Task EvaluateAsync_WithNoConditionEvaluator_StillWorks()
+    {
+        // Create engine without condition evaluator
+        var engineWithoutEvaluator = new CausalityEngine(_propagationController, seed: 42);
+
+        var rule = new CausalityRule
+        {
+            Id = "no_evaluator_rule",
+            Name = "No Evaluator Rule",
+            TriggerEventType = "NoEvaluatorTest",
+            TriggerDomainLayer = "Culture",
+            TriggerCondition = "input.Tick > 0", // Will be ignored without evaluator
+            EffectEventType = "NoEvaluatorEffect",
+            EffectDomainLayer = "Political",
+            Probability = 1.0f,
+            DelayTicks = 0,
+            MaxPropagationDepth = 5,
+            Category = CausalityCategory.Social
+        };
+        engineWithoutEvaluator.AddRule(rule);
+
+        var triggerEvent = CreateTestEvent("NoEvaluatorTest", "Culture", tick: 1000);
+
+        var triggered = await engineWithoutEvaluator.EvaluateAsync(triggerEvent, _worldStateReader);
+
+        // Should still trigger (condition is assumed true without evaluator)
+        Assert.Contains(triggered, t => t.Rule.Id == "no_evaluator_rule");
+    }
+
+    private static WorldEvent CreateTestEvent(
+        string eventType,
+        string domainLayer,
+        string? entityId = null,
+        string? entityType = null,
+        long tick = 1000,
+        string? chainId = null)
+    {
+        return new WorldEvent
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            WorldId = "test_world",
+            SchemaVersion = 1,
+            Tick = tick,
+            RecordedAt = DateTimeOffset.UtcNow,
+            EventType = eventType,
+            DomainLayer = domainLayer,
+            EntityType = entityType ?? "Region",
+            EntityId = entityId ?? "region_001",
+            PreviousHash = "prev_hash",
+            Hash = "curr_hash",
+            Payload = JsonDocument.Parse("{}"),
+            CausalEventId = null,
+            CausalChainId = chainId
+        };
+    }
+
+    /// <summary>
+    /// Simple test implementation of IWorldStateReader.
+    /// </summary>
+    private sealed class TestWorldStateReader : IWorldStateReader
+    {
+        public CanonicalTick Tick => new(1000);
+        public string WorldId => "test_world";
+
+        public Task<T?> GetAsync<T>(string collection, string id, CancellationToken ct = default) where T : class
+            => Task.FromResult<T?>(default);
+
+        public async IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, CancellationToken ct = default) where T : class
+        {
+            await Task.CompletedTask;
+            yield break;
+        }
+
+        public ISpeciesReader Species => new TestSpeciesReader();
+        public ILanguageReader Languages => new TestLanguageReader();
+        public ICultureReader Cultures => new TestCultureReader();
+        public ISettlementReader Settlements => new TestSettlementReader();
+        public IRegionReader Regions => new TestRegionReader();
+    }
+
+    private sealed class TestSpeciesReader : ISpeciesReader
+    {
+        public Task<Species?> GetByIdAsync(string speciesId, CancellationToken ct = default) => Task.FromResult<Species?>(null);
+        public async IAsyncEnumerable<Species> GetExtantSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Species> GetExtinctSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Species> GetDescendantsAsync(string ancestorId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Species> GetAncestryAsync(string speciesId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Species> GetByHabitatAsync(string habitat, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Species> GetIntelligentSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public Task<int> CountAsync(bool? extantOnly = null, CancellationToken ct = default) => Task.FromResult(0);
+    }
+
+    private sealed class TestLanguageReader : ILanguageReader
+    {
+        public Task<LanguageModel?> GetByIdAsync(string languageId, CancellationToken ct = default) => Task.FromResult<LanguageModel?>(null);
+        public async IAsyncEnumerable<LanguageModel> GetLivingLanguagesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<LanguageModel> GetExtinctLanguagesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<LanguageModel> GetDescendantsAsync(string protoLanguageId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<LanguageModel> GetAncestryAsync(string languageId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<LanguageModel> GetByFamilyAsync(string familyId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<LanguageModel> GetByRegionAsync(string regionId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SimWorld.Abstractions.Language.Models.Lexeme> GetLexemesAsync(string languageId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SimWorld.Abstractions.Language.Models.Lexeme> GetEtymologyAsync(string lexemeId, int maxDepth = 20, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public Task<int> CountAsync(bool? livingOnly = null, CancellationToken ct = default) => Task.FromResult(0);
+    }
+
+    private sealed class TestCultureReader : ICultureReader
+    {
+        public Task<CultureModel?> GetByIdAsync(string cultureId, CancellationToken ct = default) => Task.FromResult<CultureModel?>(null);
+        public async IAsyncEnumerable<CultureModel> GetActiveAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<CultureModel> GetExtinctAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<CultureModel> GetDescendantsAsync(string parentCultureId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<CultureModel> GetAncestryAsync(string cultureId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<CultureModel> GetByRegionAsync(string regionId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<CultureModel> GetByTraitAsync(string trait, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<CultureModel> GetByLanguageAsync(string languageId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public Task<int> CountAsync(bool? activeOnly = null, CancellationToken ct = default) => Task.FromResult(0);
+    }
+
+    private sealed class TestSettlementReader : ISettlementReader
+    {
+        public Task<SettlementModel?> GetByIdAsync(string settlementId, CancellationToken ct = default) => Task.FromResult<SettlementModel?>(null);
+        public async IAsyncEnumerable<SettlementModel> GetActiveAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SettlementModel> GetAbandonedAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SettlementModel> GetByRegionAsync(string regionId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SettlementModel> GetByCultureAsync(string cultureId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SettlementModel> GetByStateAsync(string stateId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SettlementModel> GetByTypeAsync(SimWorld.Abstractions.Settlement.SettlementType type, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SettlementModel> GetCapitalsAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SettlementModel> GetByLanguageAsync(string languageId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SettlementModel> GetByMinPopulationAsync(long minPopulation, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public Task<long> GetTotalPopulationAsync(CancellationToken ct = default) => Task.FromResult(0L);
+        public Task<int> CountAsync(bool? activeOnly = null, CancellationToken ct = default) => Task.FromResult(0);
+    }
+
+    private sealed class TestRegionReader : IRegionReader
+    {
+        public Task<Region?> GetByIdAsync(string regionId, CancellationToken ct = default) => Task.FromResult<Region?>(null);
+        public async IAsyncEnumerable<Region> GetAllAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Region> GetByTypeAsync(RegionType type, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Region> GetChildrenAsync(string parentRegionId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Region> GetAncestryAsync(string regionId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Region> GetNeighborsAsync(string regionId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<Region> GetByBiomeAsync(string biome, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public Task<int> CountAsync(RegionType? type = null, CancellationToken ct = default) => Task.FromResult(0);
+    }
+}
