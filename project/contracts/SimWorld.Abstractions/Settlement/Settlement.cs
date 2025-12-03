@@ -3,32 +3,6 @@ using SimWorld.Abstractions.Time;
 namespace SimWorld.Abstractions.Settlement;
 
 /// <summary>
-/// Status of a settlement in the simulation.
-/// </summary>
-public enum SettlementStatus
-{
-    /// <summary>
-    /// Settlement is active and populated.
-    /// </summary>
-    Active,
-
-    /// <summary>
-    /// Settlement is abandoned but structures remain.
-    /// </summary>
-    Abandoned,
-
-    /// <summary>
-    /// Settlement has been destroyed.
-    /// </summary>
-    Destroyed,
-
-    /// <summary>
-    /// Settlement is being rebuilt.
-    /// </summary>
-    Rebuilding
-}
-
-/// <summary>
 /// Types of settlements in the simulation.
 /// </summary>
 public enum SettlementType
@@ -51,7 +25,58 @@ public enum SettlementType
     /// <summary>
     /// Very large urban center, over 100000 people.
     /// </summary>
-    Metropolis
+    Metropolis,
+
+    /// <summary>
+    /// Fortified military settlement.
+    /// </summary>
+    Fort,
+
+    /// <summary>
+    /// Religious center settlement.
+    /// </summary>
+    Temple,
+
+    /// <summary>
+    /// Trade-focused settlement.
+    /// </summary>
+    TradingPost,
+
+    /// <summary>
+    /// Agricultural settlement.
+    /// </summary>
+    Farm,
+
+    /// <summary>
+    /// Mining settlement.
+    /// </summary>
+    Mine,
+
+    /// <summary>
+    /// Port settlement.
+    /// </summary>
+    Port
+}
+
+/// <summary>
+/// Represents a population history entry for a settlement.
+/// </summary>
+public sealed record PopulationHistoryEntry
+{
+    /// <summary>
+    /// Tick when this population was recorded.
+    /// </summary>
+    public required long Tick { get; init; }
+
+    /// <summary>
+    /// Population count at this tick.
+    /// </summary>
+    public required long Population { get; init; }
+
+    /// <summary>
+    /// Reason for population change.
+    /// </summary>
+    public string? Reason { get; init; }
 }
 
 /// <summary>
@@ -70,14 +95,24 @@ public sealed record Settlement
     public required string Name { get; init; }
 
     /// <summary>
+    /// Type/classification of the settlement.
+    /// </summary>
+    public required SettlementType Type { get; init; }
+
+    /// <summary>
     /// ID of the region where this settlement is located.
     /// </summary>
     public required string RegionId { get; init; }
 
     /// <summary>
-    /// ID of the primary culture of this settlement.
+    /// ID of the dominant culture in this settlement.
     /// </summary>
-    public required string CultureId { get; init; }
+    public required string DominantCultureId { get; init; }
+
+    /// <summary>
+    /// ID of the state controlling this settlement, if any.
+    /// </summary>
+    public string? ControllingStateId { get; init; }
 
     /// <summary>
     /// Current population of the settlement.
@@ -85,39 +120,64 @@ public sealed record Settlement
     public required long Population { get; init; }
 
     /// <summary>
+    /// Latitude coordinate of the settlement.
+    /// </summary>
+    public required double Latitude { get; init; }
+
+    /// <summary>
+    /// Longitude coordinate of the settlement.
+    /// </summary>
+    public required double Longitude { get; init; }
+
+    /// <summary>
+    /// Elevation of the settlement in meters.
+    /// </summary>
+    public required double Elevation { get; init; }
+
+    /// <summary>
     /// Tick when this settlement was founded.
     /// </summary>
-    public required CanonicalTick FoundedTick { get; init; }
+    public required long FoundedTick { get; init; }
 
     /// <summary>
-    /// Current status of the settlement.
+    /// Tick when settlement ended (if applicable).
     /// </summary>
-    public required SettlementStatus Status { get; init; }
-
-    /// <summary>
-    /// Type/classification of the settlement based on size.
-    /// </summary>
-    public required SettlementType Type { get; init; }
-
-    /// <summary>
-    /// ID of the state this settlement belongs to, if any.
-    /// </summary>
-    public string? StateId { get; init; }
+    public long? EndTick { get; init; }
 
     /// <summary>
     /// Whether this settlement is a capital of its state.
     /// </summary>
-    public bool IsCapital { get; init; }
+    public required bool IsCapital { get; init; }
 
     /// <summary>
-    /// Languages spoken in this settlement (language ID to speaker count).
+    /// Historical population data.
     /// </summary>
-    public Dictionary<string, long> Languages { get; init; } = new();
+    public IReadOnlyList<PopulationHistoryEntry> PopulationHistory { get; init; } = Array.Empty<PopulationHistoryEntry>();
 
     /// <summary>
-    /// Tick when the settlement was abandoned (if applicable).
+    /// Maximum sustainable population.
     /// </summary>
-    public CanonicalTick? AbandonedTick { get; init; }
+    public required long CarryingCapacity { get; init; }
+
+    /// <summary>
+    /// Annual population growth rate.
+    /// </summary>
+    public required double GrowthRate { get; init; }
+
+    /// <summary>
+    /// Economic prosperity level (0.0 to 1.0).
+    /// </summary>
+    public required double Prosperity { get; init; }
+
+    /// <summary>
+    /// IDs of trade routes connected to this settlement.
+    /// </summary>
+    public IReadOnlyList<string> TradeRouteIds { get; init; } = Array.Empty<string>();
+
+    /// <summary>
+    /// Additional notes about the settlement.
+    /// </summary>
+    public string? Notes { get; init; }
 
     /// <summary>
     /// Schema version for migration support.

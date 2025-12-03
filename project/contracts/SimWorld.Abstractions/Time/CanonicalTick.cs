@@ -12,8 +12,25 @@ namespace SimWorld.Abstractions.Time;
 /// Tick 0 represents the genesis moment when the world simulation begins.
 /// </remarks>
 /// <param name="Value">The absolute tick value (0 = genesis, positive = simulation time).</param>
-public readonly record struct CanonicalTick(long Value) : IComparable<CanonicalTick>
+/// <exception cref="ArgumentOutOfRangeException">Thrown when value is negative.</exception>
+public readonly record struct CanonicalTick : IComparable<CanonicalTick>
 {
+    /// <summary>
+    /// The absolute tick value (must be non-negative).
+    /// </summary>
+    public long Value { get; }
+
+    /// <summary>
+    /// Initializes a new CanonicalTick.
+    /// </summary>
+    /// <param name="value">The tick value (must be non-negative).</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when value is negative.</exception>
+    public CanonicalTick(long value)
+    {
+        if (value < 0)
+            throw new ArgumentOutOfRangeException(nameof(value), "Tick value must be non-negative.");
+        Value = value;
+    }
     /// <summary>
     /// The genesis tick representing the beginning of simulation time (tick 0).
     /// </summary>
@@ -41,16 +58,31 @@ public readonly record struct CanonicalTick(long Value) : IComparable<CanonicalT
     /// <summary>
     /// Adds a delta to the current tick.
     /// </summary>
-    /// <param name="delta">The number of ticks to add (can be negative).</param>
+    /// <param name="delta">The number of ticks to add. Must be non-negative.</param>
     /// <returns>A new CanonicalTick with the added value.</returns>
-    public CanonicalTick Add(long delta) => new(Value + delta);
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when delta is negative.</exception>
+    public CanonicalTick Add(long delta)
+    {
+        if (delta < 0)
+            throw new ArgumentOutOfRangeException(nameof(delta), "Delta must be non-negative.");
+        return new(Value + delta);
+    }
 
     /// <summary>
     /// Subtracts a delta from the current tick.
     /// </summary>
-    /// <param name="delta">The number of ticks to subtract.</param>
+    /// <param name="delta">The number of ticks to subtract. Must be non-negative.</param>
     /// <returns>A new CanonicalTick with the subtracted value.</returns>
-    public CanonicalTick Subtract(long delta) => new(Value - delta);
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when delta is negative or result would be negative.</exception>
+    public CanonicalTick Subtract(long delta)
+    {
+        if (delta < 0)
+            throw new ArgumentOutOfRangeException(nameof(delta), "Delta must be non-negative.");
+        var result = Value - delta;
+        if (result < 0)
+            throw new ArgumentOutOfRangeException(nameof(delta), "Resulting tick value must be non-negative.");
+        return new(result);
+    }
 
     /// <summary>
     /// Compares this tick to another for ordering.
@@ -80,9 +112,11 @@ public readonly record struct CanonicalTick(long Value) : IComparable<CanonicalT
 
     // Arithmetic operators
     /// <summary>Adds a delta to a tick.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when delta is negative.</exception>
     public static CanonicalTick operator +(CanonicalTick tick, long delta) => tick.Add(delta);
 
     /// <summary>Subtracts a delta from a tick.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when delta is negative or result would be negative.</exception>
     public static CanonicalTick operator -(CanonicalTick tick, long delta) => tick.Subtract(delta);
 
     /// <summary>Returns the difference between two ticks.</summary>

@@ -52,4 +52,36 @@ public interface ICausalityEngine
     /// <param name="enabled">Whether the rule should be enabled.</param>
     /// <returns>True if the rule was found and updated.</returns>
     bool SetRuleEnabled(string ruleId, bool enabled);
+
+    /// <summary>
+    /// Computes the depth of the causal chain for the specified event.
+    /// </summary>
+    /// <param name="evt">The event to compute depth for.</param>
+    /// <param name="eventLookup">Function to look up events by ID for chain traversal.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// The depth of the causal chain (0 for events with no causal parent,
+    /// 1 for events directly caused by another event, etc.).
+    /// </returns>
+    Task<int> GetChainDepthAsync(
+        WorldEvent evt,
+        Func<string, CancellationToken, Task<WorldEvent?>> eventLookup,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Traverses the causal chain upstream from the specified event.
+    /// </summary>
+    /// <param name="evt">The event to start traversal from.</param>
+    /// <param name="eventLookup">Function to look up events by ID for chain traversal.</param>
+    /// <param name="maxDepth">Maximum depth to traverse (default: 100).</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>
+    /// An ordered list of events in the causal chain, starting from the immediate
+    /// cause and ending at the root cause (event with no causal parent).
+    /// </returns>
+    Task<IReadOnlyList<WorldEvent>> GetCausalChainAsync(
+        WorldEvent evt,
+        Func<string, CancellationToken, Task<WorldEvent?>> eventLookup,
+        int maxDepth = 100,
+        CancellationToken ct = default);
 }

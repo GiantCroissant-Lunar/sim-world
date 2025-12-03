@@ -1,4 +1,6 @@
 using SimWorld.Abstractions.Time;
+using SimWorld.Abstractions.Space;
+using SimWorld.Abstractions;
 
 namespace SimWorld.Abstractions.Readers;
 
@@ -52,4 +54,20 @@ public interface IWorldStateReader
     /// Region/spatial domain reader.
     /// </summary>
     IRegionReader Regions { get; }
+
+    /// <summary>
+    /// Get the canonical scale for coordinate/distance display.
+    /// </summary>
+    /// <param name="worldId">The world identifier.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <returns>The canonical scale for the specified world.</returns>
+    Task<CanonicalScale> GetWorldScaleAsync(string worldId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get current simulation phase for tick interpretation.
+    /// </summary>
+    /// <param name="worldId">The world identifier.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <returns>The current simulation phase for the specified world.</returns>
+    Task<SimulationPhase> GetCurrentPhaseAsync(string worldId, CancellationToken cancellationToken = default);
 }

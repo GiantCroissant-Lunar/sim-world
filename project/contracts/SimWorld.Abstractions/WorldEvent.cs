@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 
 namespace SimWorld.Abstractions;
@@ -87,4 +88,10 @@ public sealed record WorldEvent
     /// Optional significance score (1-10) used for filtering and significance policies.
     /// </summary>
     public int? SignificanceScore { get; init; }
+
+    /// <summary>
+    /// Optional cultural calendar representations of the tick.
+    /// Key = calendarId, Value = formatted date string in that calendar.
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? CalendarReferences { get; init; }
 }
