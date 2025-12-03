@@ -1,0 +1,111 @@
+{
+  "$schema": "../../../schemas/tracery-grammar.schema.json",
+  "id": "narrative/geology",
+  "version": "1.0.0",
+  "domainLayer": "Geology",
+  "parentGrammarId": "narrative/generic",
+  "rules": {
+    "narrative_geology": ["The land #geology_action# as #geology_cause#."],
+    "summary_geology": ["Geological #event_type#: #geology_brief#."],
+
+    "narrative_geology_platemovement": [
+      "The great plate #entity_id# #plate_action# #direction#, #plate_effect#."
+    ],
+    "narrative_geology_volcanism": [
+      "From the depths, #volcano_action#, #volcano_effect#."
+    ],
+    "narrative_geology_erosion": [
+      "Over countless ages, #erosion_action#, #erosion_effect#."
+    ],
+    "narrative_geology_uplift": [
+      "The earth rose up, #uplift_action#, #uplift_effect#."
+    ],
+    "narrative_geology_subsidence": [
+      "The ground sank low, #subsidence_action#, #subsidence_effect#."
+    ],
+
+    "geology_action": [
+      "shifted",
+      "trembled",
+      "cracked",
+      "rose",
+      "fell",
+      "churned"
+    ],
+    "geology_cause": [
+      "tectonic forces stirred",
+      "the deep fires moved",
+      "ancient pressures released"
+    ],
+    "geology_brief": [
+      "the earth transformed",
+      "the terrain shifted",
+      "geological forces acted"
+    ],
+
+    "plate_action": ["drifted", "collided", "separated", "subducted", "spread"],
+    "direction": [
+      "northward",
+      "southward",
+      "eastward",
+      "westward",
+      "toward its neighbor",
+      "away from the rift"
+    ],
+    "plate_effect": [
+      "reshaping the coastlines",
+      "birthing new mountains",
+      "opening great rifts",
+      "closing ancient seas"
+    ],
+
+    "volcano_action": [
+      "fire erupted",
+      "magma burst forth",
+      "the mountain awoke",
+      "ash filled the sky"
+    ],
+    "volcano_effect": [
+      "covering the land in darkness",
+      "creating new peaks",
+      "reshaping the valley",
+      "seeding the soil with minerals"
+    ],
+
+    "erosion_action": [
+      "wind and water carved",
+      "rivers cut deep",
+      "glaciers scraped",
+      "waves battered"
+    ],
+    "erosion_effect": [
+      "revealing ancient stone",
+      "creating new valleys",
+      "smoothing the highlands",
+      "exposing hidden riches"
+    ],
+
+    "uplift_action": [
+      "pushing new peaks skyward",
+      "raising ancient seabeds",
+      "forming great plateaus"
+    ],
+    "uplift_effect": [
+      "changing river courses",
+      "creating new habitats",
+      "exposing mineral veins"
+    ],
+
+    "subsidence_action": [
+      "creating basins",
+      "flooding ancient lands",
+      "forming new lakes"
+    ],
+    "subsidence_effect": [
+      "trapping ancient waters",
+      "isolating populations",
+      "creating fertile wetlands"
+    ]
+  },
+  "tags": ["narrative", "geology"]
+}

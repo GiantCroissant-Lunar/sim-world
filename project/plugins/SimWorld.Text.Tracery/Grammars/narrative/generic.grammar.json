@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../schemas/tracery-grammar.schema.json",
+  "id": "narrative/generic",
+  "version": "1.0.0",
+  "domainLayer": "Core",
+  "rules": {
+    "narrative_generic": ["At tick #tick#, #event_description#."],
+    "summary_generic": [
+      "#event_type# event in #domain_layer# affecting #entity_type# #entity_id#."
+    ],
+    "event_description": [
+      "a #event_type# event occurred",
+      "something happened in the #domain_layer# domain"
+    ],
+
+    "causal_chain_narrative": [
+      "A chain of #event_count# events unfolded: #all_events#"
+    ],
+    "epoch_summary": [
+      "During this epoch (ticks #start_tick# to #end_tick#), #event_count# significant events shaped the world across #domain_count# domains: #domains_affected#."
+    ],
+
+    "voice_ceremonial": ["Hear now the sacred words: #original_text#"],
+    "voice_formal": ["It is recorded that #original_text#"],
+    "voice_casual": ["So basically, #original_text#"],
+    "voice_intimate": ["Between us, #original_text#"],
+
+    "connector_and": [" and ", ", and ", " as well as "],
+    "connector_then": [" then ", ", then ", " and then "],
+    "connector_because": [" because ", " as ", " since "],
+    "connector_but": [" but ", " however ", " yet "]
+  },
+  "tags": ["narrative", "core"]
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../schemas/tracery-grammar.schema.json",
+  "id": "narrative/species",
+  "version": "1.0.0",
+  "domainLayer": "Species",
+  "parentGrammarId": "narrative/generic",
+  "rules": {
+    "narrative_species": ["In the wild places, #species_action#."],
+    "summary_species": ["Species #event_type#: #species_brief#."],
+
+    "narrative_species_speciation": [
+      "From the #ancestor_description#, a new kind emerged: #entity_id#, #speciation_description#."
+    ],
+    "narrative_species_mutation": [
+      "Among the #entity_id#, #mutation_description#."
+    ],
+    "narrative_species_extinction": [
+      "The last of the #entity_id# #extinction_verb#, #extinction_description#."
+    ],
+    "narrative_species_migration": [
+      "The #entity_id# #migration_verb# #migration_direction#, #migration_reason#."
+    ],
+    "narrative_species_adaptation": [
+      "The #entity_id# #adaptation_verb# to #adaptation_target#."
+    ],
+
+    "species_action": [
+      "life evolved",
+      "creatures adapted",
+      "populations shifted",
+      "new species arose"
+    ],
+    "species_brief": [
+      "evolutionary change occurred",
+      "life transformed",
+      "species diverged"
+    ],
+
+    "ancestor_description": [
+      "ancient stock",
+      "progenitor species",
+      "ancestral line",
+      "common ancestor"
+    ],
+    "speciation_description": [
+      "adapted to its unique niche",
+      "shaped by isolation",
+      "molded by new pressures"
+    ],
+
+    "mutation_description": [
+      "a beneficial trait emerged",
+      "a new adaptation arose",
+      "genetic diversity increased"
+    ],
+
+    "extinction_verb": ["vanished", "perished", "faded away", "disappeared"],
+    "extinction_description": [
+      "leaving only fossils behind",
+      "remembered only in the land's memory",
+      "their niche left empty"
+    ],
+
+    "migration_verb": ["traveled", "journeyed", "spread", "moved"],
+    "migration_direction": [
+      "northward",
+      "to warmer climes",
+      "across the mountains",
+      "following the rivers"
+    ],
+    "migration_reason": [
+      "seeking new territory",
+      "fleeing changing conditions",
+      "following prey",
+      "escaping predators"
+    ],
+
+    "adaptation_verb": ["adapted", "evolved", "changed", "transformed"],
+    "adaptation_target": [
+      "the harsh climate",
+      "new food sources",
+      "predator pressure",
+      "competition"
+    ]
+  },
+  "tags": ["narrative", "species", "evolution"]
+}

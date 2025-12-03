@@ -1,0 +1,79 @@
+[
+  {
+    "WorkflowName": "LanguageEvolutionPolicies",
+    "Rules": [
+      {
+        "RuleName": "ElvishClassicalSoundShift",
+        "SuccessEvent": "TriggerSoundChange",
+        "ErrorMessage": "Conditions for Elvish classical sound shift were not met.",
+        "Enabled": true,
+        "RuleExpressionType": "LambdaExpression",
+        "Expression": "input1.Family == \"Elvish\" && input2.Era == \"Classical\"",
+        "Properties": {
+          "Description": "Applies palatalization sound changes to languages in the Classical era.",
+          "Subsystem": "SoundChangeSystem"
+        }
+      },
+      {
+        "RuleName": "ScriptSimplificationThreshold",
+        "SuccessEvent": "TriggerScriptReform",
+        "ErrorMessage": "Script simplification threshold not reached.",
+        "Enabled": true,
+        "RuleExpressionType": "LambdaExpression",
+        "Expression": "input2.AverageGlyphStrokes > 12 && input2.LiteracyRate < 0.30",
+        "Properties": {
+          "Description": "Triggers script reform when average glyph stroke count is high and literacy is low.",
+          "Subsystem": "ScriptReformSystem"
+        }
+      },
+      {
+        "RuleName": "LanguageSplitCondition",
+        "SuccessEvent": "TriggerLanguageSplit",
+        "ErrorMessage": "Language split conditions not satisfied.",
+        "Enabled": true,
+        "RuleExpressionType": "LambdaExpression",
+        "Expression": "input2.SeparationKm > 500 && input2.YearsSinceContact > 200",
+        "Properties": {
+          "Description": "Splits a language when geographic separation and time since contact exceed thresholds.",
+          "Subsystem": "LanguageSplitSystem"
+        }
+      },
+      {
+        "RuleName": "DwarvishIndustrialSoundShift",
+        "SuccessEvent": "TriggerSoundChange",
+        "ErrorMessage": "Conditions for Dwarvish industrial-era sound shift were not met.",
+        "Enabled": true,
+        "RuleExpressionType": "LambdaExpression",
+        "Expression": "input1.Family == \"Dwarvish\" && input2.Era == \"Industrial\"",
+        "Properties": {
+          "Description": "Applies consonant cluster simplifications to languages in the Industrial era.",
+          "Subsystem": "SoundChangeSystem"
+        }
+      },
+      {
+        "RuleName": "ModernHighComplexityScriptReform",
+        "SuccessEvent": "TriggerScriptReform",
+        "ErrorMessage": "Modern script complexity and literacy thresholds not reached.",
+        "Enabled": true,
+        "RuleExpressionType": "LambdaExpression",
+        "Expression": "input2.Era == \"Modern\" && input2.AverageGlyphStrokes > 15 && input2.LiteracyRate < 0.25",
+        "Properties": {
+          "Description": "Triggers script simplification for highly complex modern scripts with low literacy.",
+          "Subsystem": "ScriptReformSystem"
+        }
+      },
+      {
+        "RuleName": "HumanColonialSeparationSplit",
+        "SuccessEvent": "TriggerLanguageSplit",
+        "ErrorMessage": "Colonial separation thresholds not satisfied.",
+        "Enabled": true,
+        "RuleExpressionType": "LambdaExpression",
+        "Expression": "input1.Family == \"Human\" && input2.SeparationKm >= 1000 && input2.YearsSinceContact >= 500",
+        "Properties": {
+          "Description": "Splits human-colonial languages when colonies remain distant and isolated for long periods.",
+          "Subsystem": "LanguageSplitSystem"
+        }
+      }
+    ]
+  }
+]

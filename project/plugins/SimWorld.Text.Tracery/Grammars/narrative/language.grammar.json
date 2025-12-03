@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../schemas/tracery-grammar.schema.json",
+  "id": "narrative/language",
+  "version": "1.0.0",
+  "domainLayer": "Language",
+  "parentGrammarId": "narrative/generic",
+  "rules": {
+    "narrative_language": ["In the realm of words, #language_action#."],
+    "summary_language": ["Language #event_type#: #language_brief#."],
+
+    "narrative_language_soundshift": [
+      "The tongue of #entity_id# shifted, as #sound_change# became common among speakers."
+    ],
+    "narrative_language_borrowing": [
+      "Words traveled between peoples, as #entity_id# #borrowing_action#."
+    ],
+    "narrative_language_divergence": [
+      "Two dialects grew apart, as #entity_id# #divergence_action#."
+    ],
+    "narrative_language_emergence": [
+      "A new tongue was born: #entity_id#, #emergence_description#."
+    ],
+    "narrative_language_extinction": [
+      "The last speakers fell silent, and #entity_id# #extinction_action#."
+    ],
+
+    "language_action": [
+      "words evolved",
+      "sounds shifted",
+      "meanings drifted",
+      "new terms emerged"
+    ],
+    "language_brief": [
+      "linguistic change occurred",
+      "the tongue transformed",
+      "speech patterns shifted"
+    ],
+
+    "sound_change": [
+      "certain sounds softened",
+      "vowels shifted",
+      "consonants merged",
+      "new sounds emerged"
+    ],
+
+    "borrowing_action": [
+      "adopted foreign words",
+      "integrated trade terms",
+      "absorbed religious vocabulary"
+    ],
+
+    "divergence_action": [
+      "developed unique pronunciations",
+      "created distinct vocabularies",
+      "formed separate writing systems"
+    ],
+
+    "emergence_description": [
+      "born from the mixing of peoples",
+      "arising from isolation",
+      "forged through trade"
+    ],
+
+    "extinction_action": [
+      "passed into memory",
+      "became the language of scholars alone",
+      "was preserved only in ancient texts"
+    ]
+  },
+  "tags": ["narrative", "language"]
+}

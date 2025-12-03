@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../schemas/tracery-grammar.schema.json",
+  "id": "narrative/culture",
+  "version": "1.0.0",
+  "domainLayer": "Culture",
+  "parentGrammarId": "narrative/generic",
+  "rules": {
+    "narrative_culture": ["Among the peoples, #culture_action#."],
+    "summary_culture": ["Cultural #event_type#: #culture_brief#."],
+
+    "narrative_culture_traitadoption": [
+      "The people of #entity_id# #adoption_verb# #trait_description#."
+    ],
+    "narrative_culture_traitlevel": [
+      "A cultural trait #intensity_change# among #entity_id#."
+    ],
+    "narrative_culture_contact": [
+      "When #entity_id# met #contact_target#, #contact_result#."
+    ],
+    "narrative_culture_settlement": [
+      "In the #settlement_location#, #entity_id# #settlement_action#."
+    ],
+
+    "culture_action": [
+      "traditions evolved",
+      "beliefs shifted",
+      "customs spread",
+      "practices changed"
+    ],
+    "culture_brief": [
+      "cultural change occurred",
+      "society transformed",
+      "customs evolved"
+    ],
+
+    "adoption_verb": ["embraced", "discovered", "developed", "inherited"],
+    "trait_description": [
+      "new traditions",
+      "ancient customs",
+      "foreign practices",
+      "sacred rituals"
+    ],
+
+    "intensity_change": [
+      "grew stronger",
+      "faded",
+      "transformed",
+      "spread widely"
+    ],
+
+    "contact_target": [
+      "distant travelers",
+      "neighboring peoples",
+      "wandering traders",
+      "refugees"
+    ],
+    "contact_result": [
+      "ideas flowed between them",
+      "conflicts arose",
+      "alliances formed",
+      "both were changed"
+    ],
+
+    "settlement_location": [
+      "fertile valley",
+      "sheltered coast",
+      "mountain pass",
+      "forest clearing",
+      "river bend"
+    ],
+    "settlement_action": [
+      "founded a new home",
+      "established a trading post",
+      "built a fortress",
+      "created a sanctuary"
+    ]
+  },
+  "tags": ["narrative", "culture"]
+}

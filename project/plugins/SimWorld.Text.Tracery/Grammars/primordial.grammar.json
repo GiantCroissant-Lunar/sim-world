@@ -1,0 +1,237 @@
+{
+  "$schema": "../../schemas/tracery-grammar.schema.json",
+  "id": "primordial",
+  "version": "1.0.0",
+  "domainLayer": "Language",
+  "rules": {
+    "consonant": [
+      "k",
+      "t",
+      "p",
+      "n",
+      "m",
+      "l",
+      "r",
+      "s",
+      "h",
+      "w",
+      "y",
+      "g",
+      "d",
+      "b",
+      "v",
+      "z",
+      "th",
+      "sh",
+      "ch"
+    ],
+    "vowel": ["a", "e", "i", "o", "u", "ae", "ai", "au", "ei", "ou"],
+    "syllable": [
+      "#consonant##vowel#",
+      "#vowel##consonant#",
+      "#consonant##vowel##consonant#",
+      "#vowel#"
+    ],
+    "root": ["#syllable#", "#syllable##syllable#"],
+
+    "prefix_great": ["ar", "el", "ur", "an", "or"],
+    "prefix_small": ["mi", "li", "ti", "pi", "ki"],
+    "prefix_ancient": ["eth", "ath", "oth", "uth", "ith"],
+    "prefix_sacred": ["san", "hal", "div", "bel", "cel"],
+
+    "suffix_place": ["ton", "dale", "vale", "heim", "ford", "burgh", "haven"],
+    "suffix_person": ["or", "ar", "ir", "us", "is", "os", "an"],
+    "suffix_thing": ["ith", "eth", "oth", "um", "on", "in"],
+
+    "truename": [
+      "#prefix_ancient##root#",
+      "#root##suffix_thing#",
+      "#prefix_sacred##root##suffix_thing#"
+    ],
+    "truename_water": [
+      "#prefix_ancient#mar",
+      "#root#aqua",
+      "mer#root#",
+      "riv#syllable#"
+    ],
+    "truename_fire": [
+      "#prefix_ancient#pyr",
+      "#root#ignis",
+      "flam#root#",
+      "ard#syllable#"
+    ],
+    "truename_earth": [
+      "#prefix_ancient#ter",
+      "#root#gaia",
+      "lith#root#",
+      "ston#syllable#"
+    ],
+    "truename_air": [
+      "#prefix_ancient#aer",
+      "#root#ventus",
+      "zeph#root#",
+      "sky#syllable#"
+    ],
+    "truename_mountain": [
+      "#prefix_great##root#mont",
+      "peak#syllable#",
+      "#root#alp",
+      "crag#syllable#"
+    ],
+
+    "terrain_name": [
+      "#prefix_great.capitalize##root##suffix_place#",
+      "#root.capitalize##suffix_place#"
+    ],
+    "terrain_mountain": [
+      "#prefix_great.capitalize#peak",
+      "Mount #root.capitalize#",
+      "#root.capitalize#crag",
+      "The #prefix_ancient.capitalize# Heights"
+    ],
+    "terrain_river": [
+      "#root.capitalize# River",
+      "The #prefix_ancient.capitalize# Waters",
+      "#syllable.capitalize#flow"
+    ],
+    "terrain_forest": [
+      "#root.capitalize#wood",
+      "The #prefix_ancient.capitalize# Grove",
+      "#syllable.capitalize#forest"
+    ],
+    "terrain_desert": [
+      "The #prefix_ancient.capitalize# Wastes",
+      "#root.capitalize# Sands",
+      "The Burning #root.capitalize#"
+    ],
+    "terrain_lake": [
+      "Lake #root.capitalize#",
+      "#prefix_ancient.capitalize#mere",
+      "The #root.capitalize# Waters"
+    ],
+    "terrain_plain": [
+      "The #root.capitalize# Plains",
+      "#syllable.capitalize#field",
+      "#prefix_great.capitalize# Meadows"
+    ],
+    "terrain_valley": [
+      "#root.capitalize# Valley",
+      "The #prefix_ancient.capitalize# Dale",
+      "#syllable.capitalize#vale"
+    ],
+    "terrain_coastline": [
+      "The #root.capitalize# Shore",
+      "#prefix_ancient.capitalize# Coast",
+      "#syllable.capitalize#bay"
+    ],
+    "terrain_island": [
+      "#root.capitalize# Isle",
+      "The #prefix_ancient.capitalize# Island",
+      "#syllable.capitalize#holm"
+    ],
+    "terrain_swamp": [
+      "The #root.capitalize# Marsh",
+      "#prefix_ancient.capitalize#fen",
+      "#syllable.capitalize#bog"
+    ],
+    "terrain_glacier": [
+      "The #prefix_ancient.capitalize# Ice",
+      "#root.capitalize# Glacier",
+      "The Frozen #root.capitalize#"
+    ],
+    "terrain_volcano": [
+      "Mount #root.capitalize#fire",
+      "The #prefix_ancient.capitalize# Forge",
+      "#syllable.capitalize#caldera"
+    ],
+    "terrain_canyon": [
+      "#root.capitalize# Canyon",
+      "The #prefix_ancient.capitalize# Rift",
+      "#syllable.capitalize#gorge"
+    ],
+    "terrain_hill": [
+      "#root.capitalize# Hills",
+      "The #prefix_small.capitalize# Rises",
+      "#syllable.capitalize#tor"
+    ],
+
+    "species_name": [
+      "#root##suffix_person#",
+      "#prefix_ancient##syllable##suffix_person#"
+    ],
+    "species_mammal": [
+      "#root#beast",
+      "#prefix_ancient##syllable#fur",
+      "#syllable##syllable#paw"
+    ],
+    "species_bird": [
+      "#root#wing",
+      "#prefix_ancient##syllable#feather",
+      "#syllable#flight"
+    ],
+    "species_reptile": [
+      "#root#scale",
+      "#prefix_ancient##syllable#claw",
+      "#syllable#cold"
+    ],
+    "species_fish": [
+      "#root#fin",
+      "#prefix_ancient##syllable#gill",
+      "#syllable#swim"
+    ],
+    "species_insect": [
+      "#root#buzz",
+      "#prefix_small##syllable#leg",
+      "#syllable#hive"
+    ],
+    "species_plant": [
+      "#root#bloom",
+      "#prefix_ancient##syllable#leaf",
+      "#syllable#root"
+    ],
+
+    "settlement_name": [
+      "#prefix_great.capitalize##root##suffix_place#",
+      "#root.capitalize##suffix_place#",
+      "New #root.capitalize#",
+      "Old #root.capitalize#"
+    ],
+
+    "person_name": [
+      "#root.capitalize##suffix_person#",
+      "#prefix_ancient.capitalize##syllable#",
+      "#syllable.capitalize##syllable#"
+    ],
+    "person_name_male": [
+      "#root.capitalize#or",
+      "#prefix_ancient.capitalize##syllable#us",
+      "#syllable.capitalize##syllable#an"
+    ],
+    "person_name_female": [
+      "#root.capitalize#ia",
+      "#prefix_ancient.capitalize##syllable#a",
+      "#syllable.capitalize##syllable#elle"
+    ],
+
+    "artifact_name": [
+      "The #prefix_sacred.capitalize# #root.capitalize#",
+      "#root.capitalize# of #prefix_ancient.capitalize##syllable#"
+    ],
+    "artifact_weapon": [
+      "#root.capitalize#bane",
+      "The #prefix_ancient.capitalize# Blade",
+      "#syllable.capitalize#striker"
+    ],
+    "artifact_armor": [
+      "#root.capitalize#ward",
+      "The #prefix_ancient.capitalize# Shield",
+      "#syllable.capitalize#guard"
+    ],
+    "artifact_jewelry": [
+      "#root.capitalize#gem",
+      "The #prefix_sacred.capitalize# Crown",
+      "#syllable.capitalize#ring"
+    ]
+  },
+  "tags": ["naming", "primordial", "core"]
+}
