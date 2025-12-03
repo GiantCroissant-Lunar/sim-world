@@ -98,6 +98,7 @@ This document maps dependencies and relationships between all Sim-World RFCs to 
 | RFC-019 | RFC-004, RFC-008, RFC-014                                              |
 | RFC-020 | RFC-001, RFC-002, RFC-004, RFC-005, RFC-008, RFC-012, RFC-015, RFC-018 |
 | RFC-021 | RFC-001, RFC-002, RFC-011                                              |
+| RFC-022 | RFC-001, RFC-002, RFC-005, RFC-008, RFC-012, RFC-021                   |
 
 ---
 
@@ -265,6 +266,10 @@ These cross-RFC issues (identified in the review) are now addressed:
 - RFC-002: Event Sourcing & Hash Chain
 - RFC-011: Versioning & Migration
 - RFC-021: Schema-Driven Domain Models & Mapperly
+
+### Project Organization
+
+- RFC-022: Domain-Sliced Project Organization (Contracts, Plugins, ECS)
 
 ### Time & Space
 
