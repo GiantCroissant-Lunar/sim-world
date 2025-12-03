@@ -1,0 +1,10 @@
+// Initialize calendars collection for Sim-World
+// Note: Run this against the target database (e.g. simworld)
+
+CREATE COLLECTION calendars
+
+// Create hash index on cultureId for quick lookup by culture
+CREATE INDEX idx_calendars_cultureId ON calendars(cultureId)
+
+// Create hash index on originTick for efficient GetActiveAt queries
+CREATE INDEX idx_calendars_originTick ON calendars(originTick)

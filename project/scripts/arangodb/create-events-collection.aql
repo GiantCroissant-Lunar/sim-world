@@ -1,0 +1,62 @@
+// ArangoDB events collection setup for Sim-World
+//
+// Idempotent script: safe to run multiple times.
+// Expected to be executed via arangosh, for example:
+//   arangosh \
+//     --server.endpoint http+tcp://localhost:8529 \
+//     --server.username root \
+//     --server.password ******** \
+//     --server.database simworld \
+//     --javascript.execute create-events-collection.aql
+
+'use strict';
+
+(function () {
+  const collectionName = 'events';
+
+  // Create collection if it does not exist
+  if (!db._collection(collectionName)) {
+    db._createDocumentCollection(collectionName);
+  }
+
+  const events = db._collection(collectionName);
+
+  // Optional schema validation to enforce basic WorldEvent structure
+  // This is intentionally minimal and focuses on core fields used for
+  // indexing and hash-chain verification.
+  events.properties({
+    schema: {
+      level: 'moderate',
+      message: 'Event must conform to basic WorldEvent schema',
+      rule: {
+        properties: {
+          _key: { type: 'string' },
+          worldId: { type: 'string' },
+          tick: { type: 'number' },
+          domainLayer: { type: 'string' },
+          eventType: { type: 'string' },
+          hash: { type: 'string', pattern: '^[a-f0-9]{64}$' }
+        },
+        required: ['worldId', 'tick', 'domainLayer', 'eventType', 'hash']
+      }
+    }
+  });
+
+  // Indexes (idempotent)
+  // Compound index on (worldId, tick)
+  events.ensureIndex({ type: 'persistent', fields: ['worldId', 'tick'] });
+
+  // Compound index on (worldId, domainLayer, tick)
+  events.ensureIndex({ type: 'persistent', fields: ['worldId', 'domainLayer', 'tick'] });
+
+  // Single-field index on worldId
+  events.ensureIndex({ type: 'persistent', fields: ['worldId'] });
+
+  // Single-field index on eventType
+  events.ensureIndex({ type: 'persistent', fields: ['eventType'] });
+
+  // NOTE: ArangoDB does not provide a native "append-only" flag for
+  // collections. Append-only semantics are enforced at the application
+  // layer by never issuing update/delete operations against this
+  // collection.
+})();

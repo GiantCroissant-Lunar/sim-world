@@ -1,0 +1,34 @@
+// ArangoDB snapshots collection setup for Sim-World
+//
+// Idempotent script: safe to run multiple times.
+// Expected to be executed via arangosh, for example:
+//   arangosh \
+//     --server.endpoint http+tcp://localhost:8529 \
+//     --server.username root \
+//     --server.password ******** \
+//     --server.database simworld \
+//     --javascript.execute create-snapshots-collection.aql
+
+'use strict';
+
+(function () {
+  const collectionName = 'snapshots';
+
+  // Create collection if it does not exist
+  if (!db._collection(collectionName)) {
+    db._createDocumentCollection(collectionName);
+  }
+
+  const snapshots = db._collection(collectionName);
+
+  // Indexes (idempotent)
+  // Compound index on (worldId, tick) for nearest-snapshot queries
+  snapshots.ensureIndex({ type: 'persistent', fields: ['worldId', 'tick'] });
+
+  // Single-field index on worldId for listing snapshots per world
+  snapshots.ensureIndex({ type: 'persistent', fields: ['worldId'] });
+
+  // As with the events collection, append-only semantics for snapshots
+  // are enforced by the application by avoiding update/delete operations
+  // once a snapshot has been written.
+})();

@@ -1,0 +1,51 @@
+// arangosh script: initialize language-related ArangoDB indexes for Sim-World.
+// Usage (from command line):
+//   arangosh --server.endpoint http+tcp://localhost:8529 \
+//            --server.database simworld \
+//            --javascript.execute init-indexes.aql
+
+(function () {
+  'use strict';
+
+  function ensureIndex(collectionName, fields, opts) {
+    const col = db._collection(collectionName);
+    if (!col) {
+      print('Collection not found, skipping index: ' + collectionName + ' on ' + JSON.stringify(fields));
+      return;
+    }
+
+    const options = Object.assign({ type: 'persistent', unique: false, sparse: false }, opts || {});
+    options.fields = fields;
+
+    col.ensureIndex(options);
+    print('Ensured index on ' + collectionName + ' fields ' + JSON.stringify(fields));
+  }
+
+  // languages indexes (family, parentLanguageId)
+  // Primary index on _key already exists automatically.
+  ensureIndex('languages', ['family']);
+  ensureIndex('languages', ['parentLanguageId']);
+
+  // lexemes indexes
+  ensureIndex('lexemes', ['languageId']);
+  ensureIndex('lexemes', ['gloss']);
+  ensureIndex('lexemes', ['semanticField']);
+
+  // orth_forms indexes
+  ensureIndex('orth_forms', ['lexemeId']);
+  ensureIndex('orth_forms', ['scriptId']);
+
+  // glyphs indexes
+  ensureIndex('glyphs', ['lexemeId']);
+  ensureIndex('glyphs', ['scriptId']);
+
+  // edge collection indexes for efficient graph traversal
+  // Lexeme etymology edges
+  ensureIndex('lexeme_derives_from', ['_from']);
+  ensureIndex('lexeme_derives_from', ['_to']);
+
+  // Language descent edges
+  ensureIndex('language_descends', ['_from']);
+  ensureIndex('language_descends', ['_to']);
+
+})();

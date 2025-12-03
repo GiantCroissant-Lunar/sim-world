@@ -1,0 +1,22 @@
+// ArangoDB collection setup for Geology: Plates
+// Idempotent script: safe to run multiple times.
+
+'use strict';
+
+(function () {
+  const existingNames = db._collections().map(c => c.name());
+
+  // Create 'plates' document collection
+  if (existingNames.indexOf('plates') === -1) {
+    db._create('plates', { type: 2 }); // 2 = document collection
+  }
+
+  // Ensure indexes
+  // _key is automatically indexed
+
+  // Index for querying plates by world
+  db.plates.ensureIndex({ type: 'hash', fields: ['worldId'] });
+
+  // Index for querying plates by formation time (e.g. for history)
+  db.plates.ensureIndex({ type: 'skiplist', fields: ['formedTick'] });
+})();

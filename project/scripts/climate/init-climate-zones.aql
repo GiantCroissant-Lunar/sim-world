@@ -1,0 +1,22 @@
+// ArangoDB collection setup for Climate: Climate Zones
+// Idempotent script: safe to run multiple times.
+
+'use strict';
+
+(function () {
+  const existingNames = db._collections().map(c => c.name());
+
+  // Create 'climate_zones' document collection
+  if (existingNames.indexOf('climate_zones') === -1) {
+    db._create('climate_zones', { type: 2 }); // 2 = document collection
+  }
+
+  // Ensure indexes
+  // _key is automatically indexed
+
+  // Index for querying climate zones by region
+  db.climate_zones.ensureIndex({ type: 'hash', fields: ['regionId'] });
+
+  // Index for querying by update time (for staleness checks)
+  db.climate_zones.ensureIndex({ type: 'skiplist', fields: ['lastUpdated'] });
+})();

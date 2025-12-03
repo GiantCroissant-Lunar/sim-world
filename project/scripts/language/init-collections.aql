@@ -1,0 +1,73 @@
+// arangosh script: initialize language-related ArangoDB collections and graph for Sim-World.
+// Usage (from command line):
+//   arangosh --server.endpoint http+tcp://localhost:8529 \
+//            --server.database simworld \
+//            --javascript.execute init-collections.aql
+
+(function () {
+  'use strict';
+
+  const g = require('@arangodb/general-graph');
+
+  function ensureDocumentCollection(name) {
+    if (!db._collection(name)) {
+      db._createDocumentCollection(name);
+      print('Created document collection: ' + name);
+    } else {
+      print('Document collection already exists: ' + name);
+    }
+  }
+
+  function ensureEdgeCollection(name) {
+    if (!db._collection(name)) {
+      db._createEdgeCollection(name);
+      print('Created edge collection: ' + name);
+    } else {
+      print('Edge collection already exists: ' + name);
+    }
+  }
+
+  // Document collections
+  ensureDocumentCollection('languages');
+  ensureDocumentCollection('lexemes');
+  ensureDocumentCollection('orth_forms');
+  ensureDocumentCollection('glyphs');
+  ensureDocumentCollection('sound_change_rules');
+
+  // Edge collections
+  ensureEdgeCollection('lexeme_derives_from');   // Lexeme -> Lexeme
+  ensureEdgeCollection('language_descends');     // Language -> Language
+  ensureEdgeCollection('orthform_of');           // OrthForm -> Lexeme
+  ensureEdgeCollection('glyph_evolves_from');    // Glyph -> Glyph
+
+  // Graph definition (language_graph)
+  const graphName = 'language_graph';
+
+  if (!g._exists(graphName)) {
+    g._create(
+      graphName,
+      [
+        {
+          collection: 'lexeme_derives_from',
+          from: ['lexemes'],
+          to: ['lexemes']
+        },
+        {
+          collection: 'language_descends',
+          from: ['languages'],
+          to: ['languages']
+        },
+        {
+          collection: 'glyph_evolves_from',
+          from: ['glyphs'],
+          to: ['glyphs']
+        }
+      ],
+      []
+    );
+    print('Created graph: ' + graphName);
+  } else {
+    print('Graph already exists: ' + graphName);
+  }
+
+})();

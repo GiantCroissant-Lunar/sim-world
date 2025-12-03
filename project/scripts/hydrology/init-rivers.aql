@@ -1,0 +1,22 @@
+// ArangoDB collection setup for Hydrology: River Segments
+// Idempotent script: safe to run multiple times.
+
+'use strict';
+
+(function () {
+  const existingNames = db._collections().map(c => c.name());
+
+  // Create 'river_segments' edge collection
+  if (existingNames.indexOf('river_segments') === -1) {
+    db._create('river_segments', { type: 3 }); // 3 = edge collection
+  }
+
+  // Ensure indexes
+  // _key, _from, _to are automatically indexed for edge collections
+
+  // Index for mapping to Voronoi graph edges
+  db.river_segments.ensureIndex({ type: 'hash', fields: ['voronoiEdgeId'] });
+
+  // Index for querying entire river systems
+  db.river_segments.ensureIndex({ type: 'hash', fields: ['riverId'] });
+})();

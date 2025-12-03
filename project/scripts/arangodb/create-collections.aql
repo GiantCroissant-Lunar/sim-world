@@ -1,0 +1,35 @@
+// ArangoDB collections and indexes setup for Sim-World
+//
+// Idempotent script: safe to run multiple times.
+//
+// Expected to be executed via arangosh, for example:
+//   arangosh \
+//     --server.endpoint http+tcp://juis-mac-mini:8529 \
+//     --server.username root \
+//     --server.password ******** \
+//     --server.database simworld \
+//     --javascript.execute create-collections.aql
+
+'use strict';
+
+(function () {
+  const existingNames = db._collections().map(c => c.name());
+
+  // Create document collections if they do not exist
+  if (existingNames.indexOf('worlds') === -1) {
+    db._create('worlds', { type: 2 }); // 2 = document collection
+  }
+
+  if (existingNames.indexOf('events') === -1) {
+    db._create('events', { type: 2 });
+  }
+
+  // Ensure indexes on events collection (idempotent)
+  // Single-field indexes
+  db.events.ensureIndex({ type: 'skiplist', fields: ['tick'] });
+  db.events.ensureIndex({ type: 'hash', fields: ['domainLayer'] });
+  db.events.ensureIndex({ type: 'hash', fields: ['eventType'] });
+
+  // Compound index on tick + domainLayer
+  db.events.ensureIndex({ type: 'skiplist', fields: ['tick', 'domainLayer'] });
+})();
