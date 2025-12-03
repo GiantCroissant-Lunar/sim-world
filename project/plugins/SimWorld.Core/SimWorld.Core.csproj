@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Text\SimWorld.Text.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Time.Runtime\SimWorld.Time.Runtime.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Ecs\FeatureNamingSystem.cs" />
+  </ItemGroup>
+</Project>

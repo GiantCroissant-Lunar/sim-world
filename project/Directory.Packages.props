@@ -3,6 +3,11 @@
     <!-- Central NuGet package versions for all projects under ./project -->
     <PackageVersion Include="ArangoDB.Client" Version="0.7.70" />
     <PackageVersion Include="Arch" Version="2.1.0" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageVersion Include="NJsonSchema" Version="10.9.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+    <PackageVersion Include="RulesEngine" Version="4.5.0" />
     <!-- Add more PackageVersion entries here as needed -->
   </ItemGroup>
 </Project>
