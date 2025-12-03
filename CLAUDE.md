@@ -14,6 +14,7 @@ Quick reference for AI agents working on sim-world.
 4. **[.agent/rules/schema-management.md](.agent/rules/schema-management.md)** - JSON Schema + QuickType
 5. **[.agent/rules/graph-modeling.md](.agent/rules/graph-modeling.md)** - ArangoDB patterns
 6. **[.agent/rules/testing-conventions.md](.agent/rules/testing-conventions.md)** - Test naming conventions
+7. **[.agent/rules/supporting-libraries.md](.agent/rules/supporting-libraries.md)** - Supporting libraries (RNG, spatial, text gen, ECS)
 
 ## 📁 Directory Structure
 
@@ -48,9 +49,10 @@ See [`.agent/README.md`](.agent/README.md) for complete principles documentation
 
    - See: [.agent/rules/event-sourcing.md](.agent/rules/event-sourcing.md)
 
-2. **Schema-First Development** - Define JSON Schema → Generate DTOs → Domain Models
+2. **Schema-First Development** - Define JSON Schema → Generate DTOs (QuickType) → Domain Models → Mappers (Mapperly)
 
    - See: [.agent/rules/schema-management.md](.agent/rules/schema-management.md)
+   - See: [RFC-021](docs/rfcs/021-schema-driven-domain-models.md) for architecture
 
 3. **Graph-Native Relationships** - Use ArangoDB edges for ancestry, etymology, causality
    - See: [.agent/rules/graph-modeling.md](.agent/rules/graph-modeling.md)
@@ -122,6 +124,7 @@ dotnet test
 - Adding events? → [.agent/workflows/add-event-type.md](.agent/workflows/add-event-type.md)
 - Modifying schemas? → [.agent/rules/schema-management.md](.agent/rules/schema-management.md)
 - Graph queries? → [.agent/rules/graph-modeling.md](.agent/rules/graph-modeling.md)
+- Using supporting libraries? → [.agent/rules/supporting-libraries.md](.agent/rules/supporting-libraries.md)
 
 ## 📋 Checklists
 
@@ -165,6 +168,7 @@ task validate-hash-chain --world-id=<id>
 - **[.agent/QUICK_ANSWERS.md](.agent/QUICK_ANSWERS.md)** - Common Q&A
 - **[RFC-001](docs/rfcs/001-sim-world-architecture.md)** - Architecture overview
 - **[RFC-002](docs/rfcs/002-event-sourcing-hash-chain.md)** - Event sourcing & hash chains
+- **[RFC-021](docs/rfcs/021-schema-driven-domain-models.md)** - Schema-driven domain models & Mapperly
 
 ## 🌟 Tips for AI Agents
 
@@ -175,10 +179,11 @@ task validate-hash-chain --world-id=<id>
 5. **🔧 Handle pre-commit hooks** - If validation fails, read errors, fix automatically, retry commit
 6. **📋 Update spec-kit task status** - Mark tasks "In Progress" when starting, "Done" when complete, commit updates
 7. **🧪 Test naming conventions** - NEVER use RFC numbers in test file/method names; use behavior-focused names only
-8. **Event-first thinking** - If it changes the world, it needs an event
-9. **Schema-first development** - Never hand-write DTOs
-10. **Graph-native queries** - Use AQL for relationships, not client-side joins
-11. **Fix errors immediately** - Don't proceed to next task if build/tests fail
+8. **📚 Use supporting libraries** - Check [supporting-libraries.md](.agent/rules/supporting-libraries.md) before implementing (RNG, spatial, text gen, ECS)
+9. **Event-first thinking** - If it changes the world, it needs an event
+10. **Schema-first development** - Never hand-write DTOs or mappers (use QuickType + Mapperly)
+11. **Graph-native queries** - Use AQL for relationships, not client-side joins
+12. **Fix errors immediately** - Don't proceed to next task if build/tests fail
 
 ---
 

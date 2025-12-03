@@ -12,6 +12,7 @@ Agent rules specific to sim-world development. These rules build on parent proje
 4. **[domain-modeling.md](domain-modeling.md)** - DDD patterns for event-sourced systems
 5. **[agent-automation.md](agent-automation.md)** - Agent automation rules (build, test, git commit)
 6. **[testing-conventions.md](testing-conventions.md)** - Test naming and organization conventions
+7. **[supporting-libraries.md](supporting-libraries.md)** - Supporting library projects (RNG, spatial, text gen, ECS)
 
 ### Parent Rules (Always Apply)
 
@@ -96,6 +97,21 @@ Test naming and organization standards:
 - Behavior-focused naming patterns
 - Test file organization structure
 - Migration and refactoring guidelines
+
+### Supporting Libraries
+
+**File**: [supporting-libraries.md](supporting-libraries.md)
+
+Supporting library projects for sim-world development:
+
+- **plugin-archi**: Plugin architecture and infrastructure for modular extensibility
+- **plate-shared**: Shared utilities and common code across plate-projects
+- **modern-satsuma**: Graph algorithms and data structures
+- **pcg-rng-port**: Deterministic PCG random number generation (CRITICAL for reproducibility)
+- **spade-port**: Spatial algorithms (Delaunay, Voronoi)
+- **tracery-port**: Grammar-based text generation
+- **unify-ecs**: Entity Component System for world state materialization
+- Integration patterns and usage guidelines
 
 ## Quick Reference
 
