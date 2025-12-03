@@ -1,0 +1,42 @@
+---
+
+### Task 34.5: Performance Benchmarking Infrastructure
+
+**Priority**: Low
+**Complexity**: Complex
+**Dependencies**: Task 14, Task 22, Task 34
+**Estimated Effort**: Large
+**Status**: ❌ Deferred (post-foundation)
+
+#### Description
+
+Create a performance benchmarking project using BenchmarkDotNet to establish baseline performance characteristics for core primitives (EventStore, EventRepository, ReplayEngine).
+
+#### Acceptance Criteria
+
+- [ ] Benchmarks project created at `project/tests/SimWorld.Tests.Perf/` or `project/benchmarks/SimWorld.Benchmarks/`
+- [ ] Uses BenchmarkDotNet NuGet package
+- [ ] Benchmarks implemented for:
+  - `EventStore.AppendEvent` - Single world, many sequential events
+  - `EventRepository.QueryAsync` - Tick range filters, domain/entity filters
+  - `ReplayEngine.RebuildAsync` - Small history (100 events), medium history (10k events), large history (100k+ events)
+- [ ] Benchmarks use fixed random seeds and deterministic event streams for reproducible results
+- [ ] Results documented in `docs/PERFORMANCE.md` with:
+  - Rough throughput numbers on Mac mini target hardware
+  - How to run benchmarks (`dotnet run --project SimWorld.Benchmarks -c Release`)
+  - Interpretation guidelines
+- [ ] **Not run on every CI build** (too slow) - run on demand for performance investigations
+
+#### Files to Create
+
+- `project/tests/SimWorld.Tests.Perf/SimWorld.Tests.Perf.csproj` or `project/benchmarks/SimWorld.Benchmarks/SimWorld.Benchmarks.csproj`
+- `project/tests/SimWorld.Tests.Perf/EventStoreBenchmarks.cs`
+- `project/tests/SimWorld.Tests.Perf/EventRepositoryBenchmarks.cs`
+- `project/tests/SimWorld.Tests.Perf/ReplayEngineBenchmarks.cs`
+- `docs/PERFORMANCE.md`
+
+#### Testing
+
+- Run benchmarks locally with BenchmarkDotNet
+- Verify results are deterministic (same benchmark run twice → similar numbers)
+- Ensure benchmark harness connects to ArangoDB test instance correctly
