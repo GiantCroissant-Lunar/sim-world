@@ -195,8 +195,15 @@ public record WorldSnapshot
     public required DateTimeOffset CreatedAt { get; init; }
 
     // Hash chain reference
-    public required string LastEventHash { get; init; }  // Hash of last event included
-    public required int EventCount { get; init; }         // Total events up to this tick
+    // World-level hash reported by the event store when the snapshot was created.
+    // This is typically the Merkle-style root over all domain chain heads as of
+    // snapshot creation time, matching IEventStore.ComputeWorldHashAsync.
+    public required string LastEventHash { get; init; }
+
+    // Cumulative event count from genesis up to and including this snapshot's tick.
+    // Implementations may compute this as: baselineSnapshot.EventCount + EventsReplayed
+    // where baselineSnapshot is the nearest prior snapshot (or zero when none exists).
+    public required int EventCount { get; init; }
 
     // State checksums for verification
     public required Dictionary<string, string> CollectionHashes { get; init; }

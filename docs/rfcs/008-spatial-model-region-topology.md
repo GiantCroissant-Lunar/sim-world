@@ -152,7 +152,99 @@ public enum RegionType
 }
 ```
 
-### 3.2 Region Boundary (Edge)
+### 3.2 Polygon Invariants
+
+> **See also**: RFC-019 defines complete polygon specification including validation utilities.
+
+All region polygons (`Region.Vertices`) MUST satisfy these invariants:
+
+| Invariant        | Requirement             | Rationale                                         |
+| ---------------- | ----------------------- | ------------------------------------------------- |
+| **Winding**      | Counter-clockwise (CCW) | Standard math convention; signed area is positive |
+| **Simplicity**   | No self-intersections   | Prevents rendering/area calculation bugs          |
+| **Holes**        | Not directly supported  | Use child regions with `RegionType.Hole` instead  |
+| **Closure**      | Implicit (first ≠ last) | `[A,B,C]` means triangle, not `[A,B,C,A]`         |
+| **Min vertices** | ≥ 3                     | Triangles are smallest valid polygon              |
+| **Precision**    | Double-precision floats | Epsilon for comparisons: 1e-9 CLU                 |
+
+**Validation**:
+
+```csharp
+/// <summary>
+/// Validates a region polygon meets all invariants.
+/// </summary>
+public static class RegionPolygonValidator
+{
+    public const double Epsilon = 1e-9;
+
+    public static bool IsValid(IReadOnlyList<Point2> vertices, out string? error)
+    {
+        error = null;
+
+        if (vertices.Count < 3)
+        {
+            error = "Polygon must have at least 3 vertices";
+            return false;
+        }
+
+        if (!IsCounterClockwise(vertices))
+        {
+            error = "Polygon must be counter-clockwise";
+            return false;
+        }
+
+        if (!IsSimple(vertices))
+        {
+            error = "Polygon must not self-intersect";
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Signed area: positive = CCW, negative = CW.
+    /// </summary>
+    public static double SignedArea(IReadOnlyList<Point2> vertices)
+    {
+        double sum = 0;
+        for (int i = 0; i < vertices.Count; i++)
+        {
+            var j = (i + 1) % vertices.Count;
+            sum += (vertices[j].X - vertices[i].X) * (vertices[j].Y + vertices[i].Y);
+        }
+        return -sum / 2.0;
+    }
+
+    public static bool IsCounterClockwise(IReadOnlyList<Point2> vertices)
+        => SignedArea(vertices) > 0;
+
+    public static bool IsSimple(IReadOnlyList<Point2> vertices)
+    {
+        // O(n²) check for non-adjacent edge intersections
+        // See RFC-019 for optimized implementation
+        var n = vertices.Count;
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = i + 2; j < n; j++)
+            {
+                if (j == (i + n - 1) % n) continue; // Skip adjacent
+                if (EdgesIntersect(vertices[i], vertices[(i+1)%n],
+                                   vertices[j], vertices[(j+1)%n]))
+                    return false;
+            }
+        }
+        return true;
+    }
+}
+```
+
+**Shared Edges**: Adjacent regions share boundary vertices exactly (within epsilon). When region A and B share edge P1→P2:
+
+- A's vertices include [P1, P2] in CCW order
+- B's vertices include [P2, P1] in CCW order (reversed from B's perspective)
+
+### 3.3 Region Boundary (Edge)
 
 ```csharp
 /// <summary>

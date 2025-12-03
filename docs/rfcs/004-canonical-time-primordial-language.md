@@ -415,6 +415,49 @@ public class WorldTileSchema : ITileSchema
 
 > **Note**: Unlike Earth maps (EPSG:3857), sim-world uses a custom "projection" that directly maps canonical coordinates to a tile grid. This avoids unnecessary spherical projection math for flat fantasy maps.
 
+### 2.7.6a Earth-like Defaults Quick Reference
+
+> **Complete constants**: See **RFC-018** for comprehensive Earth-scale defaults, domain-specific thresholds, conversion utilities, and world presets.
+
+For convenience, here are the key Earth-like defaults:
+
+| Measurement         | Earth Default  | Unit      | Notes                               |
+| ------------------- | -------------- | --------- | ----------------------------------- |
+| **1 CLU**           | 1 km           | Length    | Standard Earth-like scale           |
+| **World radius**    | 6,371 CLU      | Length    | Earth's radius                      |
+| **Sea level**       | 0 CLU          | Elevation | Reference datum                     |
+| **Max mountain**    | 9 CLU          | Elevation | ~Everest                            |
+| **Max ocean**       | -11 CLU        | Elevation | ~Mariana Trench                     |
+| **Plate velocity**  | 0.005 CLU/tick | Velocity  | ~5 cm/year at geological tick rate  |
+| **Geological tick** | 100,000 years  | Time      | Plate tectonics scale               |
+| **Biological tick** | 10,000 years   | Time      | Speciation scale                    |
+| **Cultural tick**   | 100 years      | Time      | Settlement/language drift           |
+| **Historical tick** | 1 year         | Time      | Detailed historical                 |
+| **Town spacing**    | 10 CLU         | Distance  | Minimum major settlement separation |
+| **Daily walk**      | 30 CLU         | Distance  | Human travel constraint             |
+
+**Tick rate selection** depends on simulation phase:
+
+```csharp
+public enum SimulationPhase
+{
+    Geological,   // 1 tick = 100,000 years (plate tectonics)
+    Biological,   // 1 tick = 10,000 years (speciation)
+    Cultural,     // 1 tick = 100 years (cultural drift)
+    Political,    // 1 tick = 10 years (political events)
+    Historical    // 1 tick = 1 year (detailed)
+}
+```
+
+**See RFC-018** for:
+
+- Complete `EarthDefaults` static class with all constants
+- `WorldScalePresets` (EarthLike, SmallWorld, Regional, Continental)
+- Köppen climate classification thresholds
+- Plate tectonics constants (densities, rates)
+- Settlement, language, and species thresholds
+- Full conversion utility implementations
+
 ````
 
 ### 2.7.6 Example Configurations

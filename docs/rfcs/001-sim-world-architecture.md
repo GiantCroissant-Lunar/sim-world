@@ -935,15 +935,21 @@ The following layer order is canonical for **causality propagation** (RFC-010) a
 
 The following RFCs complete the Sim-World design:
 
-| RFC         | Title                                   | Status   |
-| ----------- | --------------------------------------- | -------- |
-| **RFC-008** | Spatial Model & Region Topology         | ✅ Draft |
-| **RFC-009** | World State Materialization & Snapshots | ✅ Draft |
-| **RFC-010** | Cross-Layer Causality Rules             | ✅ Draft |
-| **RFC-011** | Versioning & Migration Strategy         | ✅ Draft |
-| **RFC-012** | ECS Architecture & Multi-World Strategy | ✅ Draft |
-| **RFC-013** | WebGPU Compute Pipeline Architecture    | ✅ Draft |
-| **RFC-014** | Avalonia Desktop Host & Dev Inspector   | ✅ Draft |
+| RFC         | Title                                      | Status   |
+| ----------- | ------------------------------------------ | -------- |
+| **RFC-008** | Spatial Model & Region Topology            | ✅ Draft |
+| **RFC-009** | World State Materialization & Snapshots    | ✅ Draft |
+| **RFC-010** | Cross-Layer Causality Rules                | ✅ Draft |
+| **RFC-011** | Versioning & Migration Strategy            | ✅ Draft |
+| **RFC-012** | ECS Architecture & Multi-World Strategy    | ✅ Draft |
+| **RFC-013** | WebGPU Compute Pipeline Architecture       | ✅ Draft |
+| **RFC-014** | Avalonia Desktop Host & Dev Inspector      | ✅ Draft |
+| **RFC-015** | Temporal Terrain Keyframes                 | ✅ Draft |
+| **RFC-016** | Tracery Text Generation                    | ✅ Draft |
+| **RFC-017** | TimescaleDB Telemetry                      | ✅ Draft |
+| **RFC-018** | Canonical Constants & Earth-Scale Defaults | ✅ Draft |
+| **RFC-019** | Region Polygon Specification               | ✅ Draft |
+| **RFC-020** | World Creation Pipeline                    | ✅ Draft |
 
 ---
 
