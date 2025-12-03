@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "settlement-destroyed.v1.schema.json",
+  "title": "SettlementDestroyed Event Payload",
+  "description": "Payload for SettlementDestroyed events in Settlement domain",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-03T00:00:00Z"
+  },
+  "required": ["settlementId", "cause", "finalPopulation", "lifespan"],
+  "properties": {
+    "settlementId": {
+      "type": "string",
+      "description": "Settlement being destroyed"
+    },
+    "cause": {
+      "type": "string",
+      "enum": [
+        "War",
+        "NaturalDisaster",
+        "DragonAttack",
+        "MonsterAttack",
+        "VolcanicEruption",
+        "Plague",
+        "Famine",
+        "DeliberateDestruction",
+        "Abandonment"
+      ],
+      "description": "What caused settlement destruction"
+    },
+    "finalPopulation": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Population at time of destruction"
+    },
+    "lifespan": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Duration in ticks from founding to destruction"
+    },
+    "destroyingStateId": {
+      "type": ["string", "null"],
+      "description": "State that deliberately destroyed settlement"
+    },
+    "survivorDestinationIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Settlements where survivors fled"
+    },
+    "triggeringEventId": {
+      "type": ["string", "null"],
+      "description": "Event that triggered destruction"
+    },
+    "rebuildable": {
+      "type": "boolean",
+      "description": "Whether settlement can be rebuilt on same site"
+    },
+    "historicalNote": {
+      "type": ["string", "null"],
+      "description": "Historical significance of destruction"
+    }
+  },
+  "additionalProperties": false
+}

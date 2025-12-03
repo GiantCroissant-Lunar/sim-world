@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/canonical-scale.schema.json",
+  "title": "CanonicalScale",
+  "type": "object",
+  "required": ["lengthInMeters", "worldRadius"],
+  "properties": {
+    "lengthInMeters": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Length of 1 canonical length unit in meters",
+      "default": 1000.0
+    },
+    "worldRadius": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "World radius in canonical length units",
+      "default": 6371.0
+    },
+    "gravityInMetersPerSecondSquared": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "Surface gravity in m/s² (optional)",
+      "default": 9.81
+    },
+    "worldExtent": {
+      "$ref": "canonical-extent.schema.json",
+      "description": "Bounding box for tile rendering"
+    }
+  }
+}

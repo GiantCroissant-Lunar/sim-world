@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/geology/volcanic-eruption-event.v1.schema.json",
+  "title": "VolcanicEruptionEvent",
+  "description": "Payload for VolcanicEruption event at hotspots or divergent boundaries",
+  "type": "object",
+  "required": ["magnitude", "ejectaVolume", "climateImpact"],
+  "properties": {
+    "magnitude": {
+      "type": "integer",
+      "description": "Volcanic Explosivity Index (VEI) 0-8",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "ejectaVolume": {
+      "type": "number",
+      "description": "Volume of ejected material in cubic canonical length units (CLU³)",
+      "minimum": 0
+    },
+    "climateImpact": {
+      "type": "number",
+      "description": "Global temperature change in degrees Celsius (negative = cooling)"
+    }
+  },
+  "additionalProperties": false
+}

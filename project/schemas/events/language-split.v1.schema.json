@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "language-split.v1.schema.json",
+  "title": "LanguageSplit Event Payload",
+  "description": "Payload for language split events when a language diverges into dialects or new languages",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["parentLanguageId", "childLanguageIds", "splitReason"],
+  "properties": {
+    "parentLanguageId": {
+      "type": "string",
+      "description": "ID of the parent language that is splitting"
+    },
+    "childLanguageIds": {
+      "type": "array",
+      "description": "IDs of the resulting child languages",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    },
+    "splitReason": {
+      "type": "string",
+      "description": "Reason for the split",
+      "enum": [
+        "geographic_isolation",
+        "political_division",
+        "migration",
+        "cultural_divergence",
+        "conquest"
+      ]
+    },
+    "divergencePercentage": {
+      "type": "number",
+      "description": "Percentage of lexicon divergence at split",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "geographicBarrier": {
+      "type": ["string", "null"],
+      "description": "Geographic feature causing isolation (e.g., 'mountain_range', 'ocean')"
+    },
+    "preservedFeatures": {
+      "type": "array",
+      "description": "Linguistic features preserved across all child languages",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

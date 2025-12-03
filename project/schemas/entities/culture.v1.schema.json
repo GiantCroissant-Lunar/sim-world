@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/entities/culture.v1.schema.json",
+  "title": "Culture Entity v1",
+  "description": "Materialized culture entity schema - version 1",
+  "type": "object",
+  "$simworld": {
+    "semanticVersion": "1.0.0",
+    "releasedAt": "2024-12-03T00:00:00Z",
+    "severity": "NonBreaking",
+    "collection": "cultures"
+  },
+  "required": [
+    "id",
+    "name",
+    "languageId",
+    "formedTick",
+    "traits",
+    "values",
+    "techLevel",
+    "schemaVersion"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique culture identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Culture name"
+    },
+    "parentCultureId": {
+      "type": ["string", "null"],
+      "description": "Parent culture this split from (null for root cultures)"
+    },
+    "languageId": {
+      "type": "string",
+      "description": "Primary language spoken by this culture"
+    },
+    "formedTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tick when this culture was formed"
+    },
+    "traits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CulturalTrait"
+      },
+      "description": "Cultural traits with versioning"
+    },
+    "values": {
+      "type": "object",
+      "patternProperties": {
+        ".*": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      },
+      "description": "Cultural values on sliding scales (0.0 to 1.0)"
+    },
+    "techLevel": {
+      "$ref": "#/definitions/TechLevel",
+      "description": "Technology level defining culture's capabilities"
+    },
+    "dominantRegionIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Regions where this culture is dominant"
+    },
+    "extinctTick": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Tick when culture went extinct (null if active)"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Entity schema version"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "CulturalTrait": {
+      "type": "object",
+      "required": ["id", "name", "strength", "acquiredTick"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique trait identifier"
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable trait name"
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "How central this trait is to the culture (0.0 to 1.0)"
+        },
+        "acquiredTick": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "When this trait was adopted"
+        },
+        "sourceCultureId": {
+          "type": ["string", "null"],
+          "description": "If borrowed from another culture"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TechLevel": {
+      "type": "string",
+      "enum": [
+        "Paleolithic",
+        "Neolithic",
+        "BronzeAge",
+        "IronAge",
+        "Classical",
+        "Medieval",
+        "Renaissance",
+        "Industrial",
+        "Modern",
+        "Magical"
+      ],
+      "description": "Technology level defining a culture's capabilities"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/speciation.v2.schema.json",
+  "title": "Speciation Event Payload v2",
+  "description": "Payload for Speciation events - version 2 with nested genomeDiff object",
+  "type": "object",
+  "$simworld": {
+    "semanticVersion": "2.0.0",
+    "releasedAt": "2024-06-01T00:00:00Z",
+    "severity": "MigrationRequired",
+    "deprecationMessage": "V1 flat genome fields deprecated; use genomeDiff object"
+  },
+  "required": [
+    "parentSpeciesId",
+    "childSpeciesId",
+    "mechanism",
+    "mutationSummary",
+    "genomeDiff"
+  ],
+  "properties": {
+    "parentSpeciesId": {
+      "type": "string",
+      "description": "ID of the parent species"
+    },
+    "childSpeciesId": {
+      "type": "string",
+      "description": "ID of the newly formed species"
+    },
+    "mechanism": {
+      "type": "string",
+      "enum": ["allopatric", "sympatric", "peripatric", "parapatric"],
+      "description": "Speciation mechanism"
+    },
+    "mutationSummary": {
+      "type": "string",
+      "description": "Human-readable summary of genetic changes"
+    },
+    "genomeDiff": {
+      "type": "object",
+      "description": "Nested object containing genome change details",
+      "required": ["changedGenes"],
+      "properties": {
+        "changedGenes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of gene identifiers that changed"
+        },
+        "oldValues": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Previous values for changed genes"
+        },
+        "newValues": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "New values for changed genes"
+        }
+      },
+      "additionalProperties": false
+    },
+    "environmentalPressure": {
+      "type": ["string", "null"],
+      "description": "Environmental factor driving speciation"
+    }
+  },
+  "additionalProperties": false
+}

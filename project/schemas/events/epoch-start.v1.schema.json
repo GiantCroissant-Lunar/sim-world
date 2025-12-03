@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "epoch-start.v1.schema.json",
+  "title": "EpochStart Event Payload",
+  "description": "Payload for epoch start events marking the beginning of a simulation era",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["epochName", "startTick"],
+  "properties": {
+    "epochName": {
+      "type": "string",
+      "description": "Name of the epoch (e.g., 'Archean', 'Classical')"
+    },
+    "startTick": {
+      "type": "integer",
+      "description": "The simulation tick at which this epoch begins",
+      "minimum": 0
+    },
+    "previousEpochName": {
+      "type": ["string", "null"],
+      "description": "Name of the preceding epoch, if any"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of this epoch"
+    },
+    "expectedDurationTicks": {
+      "type": ["integer", "null"],
+      "description": "Expected duration in ticks (null if indefinite)"
+    }
+  }
+}

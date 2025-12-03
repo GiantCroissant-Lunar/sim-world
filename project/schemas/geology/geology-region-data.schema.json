@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/geology/geology-region-data.v1.schema.json",
+  "title": "GeologyRegionData",
+  "description": "Geology-specific data for a region with Voronoi cell mapping",
+  "type": "object",
+  "required": ["regionId", "voronoiCellIds", "versionTick"],
+  "properties": {
+    "regionId": {
+      "type": "string",
+      "description": "References a Region entity (defined in RFC-008)",
+      "pattern": "^region_[a-z0-9_]+$"
+    },
+    "voronoiCellIds": {
+      "type": "array",
+      "description": "Voronoi cell IDs that compose this region",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "default": []
+    },
+    "versionTick": {
+      "type": "integer",
+      "description": "Tick when this mapping was last updated",
+      "minimum": 0
+    },
+    "terrainSourceOverride": {
+      "anyOf": [
+        {
+          "$ref": "https://sim-world.local/schemas/geology/terrain-config.v1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional terrain source override for this region (takes precedence over world-level config)"
+    }
+  },
+  "additionalProperties": false
+}

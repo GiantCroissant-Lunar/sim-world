@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/climate/climate-region-data.v1.schema.json",
+  "title": "ClimateRegionData",
+  "description": "Climate-specific data for a region as defined in RFC-008 §5.2",
+  "type": "object",
+  "required": [
+    "regionId",
+    "averageTemperature",
+    "annualRainfall",
+    "koppenClassification",
+    "versionTick"
+  ],
+  "properties": {
+    "regionId": {
+      "type": "string",
+      "description": "References a Region entity (defined in RFC-008)",
+      "pattern": "^region_[a-z0-9_]+$"
+    },
+    "averageTemperature": {
+      "type": "number",
+      "description": "Average temperature in Celsius",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "annualRainfall": {
+      "type": "number",
+      "description": "Annual rainfall in millimeters",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "koppenClassification": {
+      "type": "string",
+      "description": "Koppen climate classification code",
+      "pattern": "^[A-E][a-z]{1,2}$"
+    },
+    "versionTick": {
+      "type": "integer",
+      "description": "Tick when this climate data was last updated",
+      "minimum": 0
+    },
+    "seasonalVariation": {
+      "type": "object",
+      "description": "Seasonal temperature variation",
+      "properties": {
+        "summerHigh": { "type": "number" },
+        "winterLow": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "prevailingWinds": {
+      "type": "array",
+      "description": "Dominant wind directions",
+      "items": {
+        "type": "string",
+        "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+      }
+    },
+    "humidity": {
+      "type": "number",
+      "description": "Average humidity percentage",
+      "minimum": 0,
+      "maximum": 100
+    }
+  },
+  "additionalProperties": false
+}

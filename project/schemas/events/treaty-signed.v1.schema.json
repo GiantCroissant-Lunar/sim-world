@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "treaty-signed.v1.schema.json",
+  "title": "TreatySigned Event Payload",
+  "description": "Payload for TreatySigned events in Political domain",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-03T00:00:00Z"
+  },
+  "required": ["primaryStateId", "partnerStateId", "treatyType"],
+  "properties": {
+    "primaryStateId": {
+      "type": "string",
+      "description": "State initiating treaty"
+    },
+    "partnerStateId": {
+      "type": "string",
+      "description": "State signing treaty"
+    },
+    "treatyType": {
+      "type": "string",
+      "enum": [
+        "Peace",
+        "Trade",
+        "Alliance",
+        "NonAggression",
+        "MutualDefense",
+        "Vassalage",
+        "Tribute",
+        "Marriage",
+        "Research"
+      ],
+      "description": "Type of treaty being signed"
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "MutualDefense",
+          "OpenBorders",
+          "FreeTrade",
+          "SharedIntelligence",
+          "MilitaryAccess",
+          "JointResearch",
+          "TerritorialExchange",
+          "WarReparations",
+          "TributePayments",
+          "VassalObligations",
+          "MarriageAlliance",
+          "ResourceSharing"
+        ]
+      },
+      "description": "Specific terms of the treaty"
+    },
+    "duration": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Duration in ticks (null for permanent)"
+    },
+    "expirationTick": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "When treaty expires (null for permanent)"
+    },
+    "endingWarId": {
+      "type": ["string", "null"],
+      "description": "ID of war this treaty ends"
+    },
+    "negotiatedByCharacterId": {
+      "type": ["string", "null"],
+      "description": "Character who negotiated treaty"
+    },
+    "signedAtLocationId": {
+      "type": ["string", "null"],
+      "description": "Settlement where treaty was signed"
+    },
+    "witnessStateIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "States witnessing the treaty"
+    }
+  },
+  "additionalProperties": false
+}

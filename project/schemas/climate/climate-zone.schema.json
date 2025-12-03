@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/climate/climate-zone.v1.schema.json",
+  "title": "ClimateZone",
+  "description": "A climate zone within a region, categorized by Köppen classification",
+  "type": "object",
+  "required": [
+    "id",
+    "regionId",
+    "type",
+    "avgTemp",
+    "annualRainfall",
+    "lastUpdated"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the climate zone",
+      "pattern": "^zone_[a-z0-9_]+$"
+    },
+    "regionId": {
+      "type": "string",
+      "description": "Region identifier this climate zone belongs to",
+      "pattern": "^region_[a-z0-9_]+$"
+    },
+    "type": {
+      "$ref": "#/$defs/KoppenClassification",
+      "description": "Köppen climate classification type"
+    },
+    "avgTemp": {
+      "type": "number",
+      "description": "Average temperature in degrees Celsius",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "annualRainfall": {
+      "type": "number",
+      "description": "Annual rainfall in millimeters per year",
+      "minimum": 0,
+      "maximum": 20000
+    },
+    "lastUpdated": {
+      "type": "integer",
+      "description": "Simulation tick when this climate zone was last updated",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "KoppenClassification": {
+      "type": "string",
+      "description": "Köppen climate classification system",
+      "enum": [
+        "Af",
+        "Am",
+        "Aw",
+        "BWh",
+        "BWk",
+        "BSh",
+        "BSk",
+        "Csa",
+        "Csb",
+        "Cfa",
+        "Cfb",
+        "Dfa",
+        "Dfb",
+        "Dfc",
+        "ET",
+        "EF"
+      ]
+    }
+  }
+}

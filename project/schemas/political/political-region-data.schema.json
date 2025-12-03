@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/political/political-region-data.v1.schema.json",
+  "title": "PoliticalRegionData",
+  "description": "Political-specific data for a region as defined in RFC-008 §5.2",
+  "type": "object",
+  "required": [
+    "regionId",
+    "stateId",
+    "cultureId",
+    "isCapitalRegion",
+    "population",
+    "versionTick"
+  ],
+  "properties": {
+    "regionId": {
+      "type": "string",
+      "description": "References a Region entity (defined in RFC-008)",
+      "pattern": "^region_[a-z0-9_]+$"
+    },
+    "stateId": {
+      "anyOf": [
+        { "type": "string", "pattern": "^state_[a-z0-9_]+$" },
+        { "type": "null" }
+      ],
+      "description": "State ID that controls this region, or null if unclaimed"
+    },
+    "cultureId": {
+      "anyOf": [
+        { "type": "string", "pattern": "^culture_[a-z0-9_]+$" },
+        { "type": "null" }
+      ],
+      "description": "Dominant culture ID in this region, or null if none"
+    },
+    "isCapitalRegion": {
+      "type": "boolean",
+      "description": "Whether this region is a capital region"
+    },
+    "population": {
+      "type": "integer",
+      "description": "Population count in this region",
+      "minimum": 0
+    },
+    "versionTick": {
+      "type": "integer",
+      "description": "Tick when this political data was last updated",
+      "minimum": 0
+    },
+    "governmentType": {
+      "type": "string",
+      "description": "Type of government in this region",
+      "enum": [
+        "monarchy",
+        "republic",
+        "democracy",
+        "dictatorship",
+        "theocracy",
+        "tribal",
+        "anarchy"
+      ]
+    },
+    "economicSystem": {
+      "type": "string",
+      "description": "Dominant economic system",
+      "enum": [
+        "agricultural",
+        "industrial",
+        "post-industrial",
+        "nomadic",
+        "mercantile"
+      ]
+    },
+    "militaryPresence": {
+      "type": "string",
+      "description": "Military presence level",
+      "enum": ["none", "light", "moderate", "heavy", "fortified"]
+    },
+    "tradeRoutes": {
+      "type": "array",
+      "description": "Connected trade route IDs",
+      "items": {
+        "type": "string",
+        "pattern": "^trade_route_[a-z0-9_]+$"
+      }
+    }
+  },
+  "additionalProperties": false
+}

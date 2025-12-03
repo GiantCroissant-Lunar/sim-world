@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "succession-crisis.v1.schema.json",
+  "title": "SuccessionCrisis Event Payload",
+  "description": "Payload for SuccessionCrisis events in Political domain",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-03T00:00:00Z"
+  },
+  "required": ["stateId", "cause", "stabilityDrop", "legitimacyDisputed"],
+  "properties": {
+    "stateId": {
+      "type": "string",
+      "description": "State experiencing succession crisis"
+    },
+    "cause": {
+      "type": "string",
+      "enum": [
+        "RulerDeath",
+        "RulerIncapacitated",
+        "DynastyExtinction",
+        "SuccessionRulesUnclear",
+        "ExternalChallenge",
+        "MilitaryCoup"
+      ],
+      "description": "What triggered the succession crisis"
+    },
+    "claimants": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "IDs of characters claiming succession"
+    },
+    "stabilityDrop": {
+      "type": "number",
+      "minimum": -1.0,
+      "maximum": 0.0,
+      "description": "Amount stability decreased (negative value)"
+    },
+    "legitimacyDisputed": {
+      "type": "boolean",
+      "description": "Whether current ruler's legitimacy is disputed"
+    },
+    "previousRulerId": {
+      "type": ["string", "null"],
+      "description": "ID of previous ruler who died/incapacitated"
+    },
+    "expectedSuccessionType": {
+      "type": ["string", "null"],
+      "enum": [
+        "Hereditary",
+        "Elective",
+        "Theocratic",
+        "Conquest",
+        "Meritocratic",
+        "Rotating",
+        "DivineRight"
+      ],
+      "description": "What succession type should have been followed"
+    },
+    "actualSuccessionType": {
+      "type": ["string", "null"],
+      "enum": [
+        "Hereditary",
+        "Elective",
+        "Theocratic",
+        "Conquest",
+        "Meritocratic",
+        "Rotating",
+        "DivineRight"
+      ],
+      "description": "What succession type actually occurred"
+    }
+  },
+  "additionalProperties": false
+}

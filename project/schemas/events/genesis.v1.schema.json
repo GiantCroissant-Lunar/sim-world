@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/genesis.v1.schema.json",
+  "title": "Genesis Event Payload v1",
+  "description": "Payload for Genesis events - world creation parameters",
+  "type": "object",
+  "$simworld": {
+    "semanticVersion": "1.0.0",
+    "releasedAt": "2024-01-01T00:00:00Z",
+    "severity": "NonBreaking"
+  },
+  "required": ["seed", "plateCount", "speciesCount"],
+  "properties": {
+    "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Random seed for deterministic world generation"
+    },
+    "plateCount": {
+      "type": "integer",
+      "minimum": 4,
+      "description": "Number of tectonic plates to generate"
+    },
+    "speciesCount": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Initial number of species to seed"
+    },
+    "worldName": {
+      "type": ["string", "null"],
+      "description": "Optional name for the world"
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Optional description of the world"
+    }
+  },
+  "additionalProperties": true
+}

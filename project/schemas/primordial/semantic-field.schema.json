@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/primordial/semantic-field.v1.schema.json",
+  "title": "PrimordialSemanticField",
+  "description": "Canonical semantic fields for Primordial Language lexemes.",
+  "$defs": {
+    "SemanticField": {
+      "type": "string",
+      "enum": [
+        "Water",
+        "Earth",
+        "Fire",
+        "Air",
+        "Plant",
+        "Animal",
+        "Time",
+        "Space",
+        "Quality",
+        "Action",
+        "Being",
+        "Sky",
+        "Life",
+        "Motion",
+        "Quantity",
+        "Relation",
+        "Place",
+        "Tool"
+      ],
+      "description": "Semantic field for categorizing Primordial concepts (subset of SimWorld.Abstractions.Primordial.SemanticField)."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/simulation-phase-config.schema.json",
+  "title": "SimulationPhaseConfig",
+  "type": "object",
+  "required": ["phase", "tickYears"],
+  "properties": {
+    "phase": {
+      "type": "string",
+      "enum": [
+        "Geological",
+        "Biological",
+        "Cultural",
+        "Political",
+        "Historical"
+      ]
+    },
+    "tickYears": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Real-world years per tick in this phase"
+    },
+    "eventThresholds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Domain-specific thresholds for event emission"
+    }
+  }
+}

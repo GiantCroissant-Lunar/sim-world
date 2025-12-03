@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "borrowing.v1.schema.json",
+  "title": "Borrowing Event Payload",
+  "description": "Payload for lexical borrowing events between languages",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["targetLanguageId", "sourceLanguageId", "borrowedLexemeIds"],
+  "properties": {
+    "targetLanguageId": {
+      "type": "string",
+      "description": "Language receiving the borrowed words"
+    },
+    "sourceLanguageId": {
+      "type": "string",
+      "description": "Language providing the borrowed words"
+    },
+    "borrowedLexemeIds": {
+      "type": "array",
+      "description": "IDs of lexemes being borrowed",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "borrowingType": {
+      "type": "string",
+      "description": "Type of borrowing",
+      "enum": ["loanword", "calque", "semantic_loan", "phonetic_adaptation"]
+    },
+    "semanticDomain": {
+      "type": "string",
+      "description": "Domain of borrowed vocabulary",
+      "enum": [
+        "trade",
+        "technology",
+        "religion",
+        "governance",
+        "warfare",
+        "agriculture",
+        "general"
+      ]
+    },
+    "contactType": {
+      "type": "string",
+      "description": "Nature of language contact",
+      "enum": [
+        "trade",
+        "conquest",
+        "migration",
+        "cultural_prestige",
+        "religious_conversion"
+      ]
+    },
+    "adaptations": {
+      "type": "array",
+      "description": "Phonological adaptations made to borrowed words",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lexemeId": { "type": "string" },
+          "originalForm": { "type": "string" },
+          "adaptedForm": { "type": "string" }
+        }
+      }
+    },
+    "triggeringEventId": {
+      "type": ["string", "null"],
+      "description": "Event that led to borrowing (treaty, conquest, etc.)"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rain-shadow.v1.schema.json",
+  "title": "RainShadow Event Payload",
+  "description": "Payload for rain shadow formation events caused by mountain uplift",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": [
+    "mountainRangeId",
+    "affectedRegionIds",
+    "precipitationReduction"
+  ],
+  "properties": {
+    "mountainRangeId": {
+      "type": "string",
+      "description": "Mountain range causing the rain shadow"
+    },
+    "affectedRegionIds": {
+      "type": "array",
+      "description": "Regions in the rain shadow",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "precipitationReduction": {
+      "type": "number",
+      "description": "Percentage reduction in precipitation",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "prevailingWindDirection": {
+      "type": "string",
+      "description": "Direction of moisture-bearing winds",
+      "enum": [
+        "north",
+        "south",
+        "east",
+        "west",
+        "northeast",
+        "northwest",
+        "southeast",
+        "southwest"
+      ]
+    },
+    "wetSideRegionIds": {
+      "type": "array",
+      "description": "Regions on the wet side of the mountains",
+      "items": { "type": "string" }
+    },
+    "resultingBiome": {
+      "type": "string",
+      "description": "New biome type in affected regions",
+      "enum": ["desert", "semi_arid", "steppe", "shrubland"]
+    },
+    "upliftEventId": {
+      "type": "string",
+      "description": "ID of the PlateUplift event that caused this"
+    }
+  }
+}

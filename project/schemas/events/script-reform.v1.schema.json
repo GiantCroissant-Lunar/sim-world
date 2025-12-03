@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "script-reform.v1.schema.json",
+  "title": "ScriptReform Event Payload",
+  "description": "Payload for writing system reform events",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["languageId", "reformType", "initiatorStateId"],
+  "properties": {
+    "languageId": {
+      "type": "string",
+      "description": "Language undergoing script reform"
+    },
+    "reformType": {
+      "type": "string",
+      "description": "Type of script reform",
+      "enum": [
+        "adoption",
+        "simplification",
+        "standardization",
+        "romanization",
+        "new_script",
+        "revival"
+      ]
+    },
+    "previousScriptId": {
+      "type": ["string", "null"],
+      "description": "Script being replaced (null if new adoption)"
+    },
+    "newScriptId": {
+      "type": "string",
+      "description": "Script being adopted or created"
+    },
+    "initiatorStateId": {
+      "type": "string",
+      "description": "State that initiated the reform"
+    },
+    "motivations": {
+      "type": "array",
+      "description": "Reasons for the reform",
+      "items": {
+        "type": "string",
+        "enum": [
+          "literacy",
+          "nationalism",
+          "modernization",
+          "religious",
+          "political",
+          "practical"
+        ]
+      }
+    },
+    "affectedPopulation": {
+      "type": "integer",
+      "description": "Number of speakers affected",
+      "minimum": 1
+    },
+    "transitionPeriodTicks": {
+      "type": ["integer", "null"],
+      "description": "Expected transition period in ticks"
+    },
+    "preservedGlyphCount": {
+      "type": ["integer", "null"],
+      "description": "Number of glyphs preserved from old script"
+    }
+  }
+}

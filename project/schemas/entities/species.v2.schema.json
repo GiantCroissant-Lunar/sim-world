@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/entities/species.v2.schema.json",
+  "title": "Species Entity v2",
+  "description": "Materialized species entity schema - version 2. Added genome and population history.",
+  "type": "object",
+  "$simworld": {
+    "version": 2,
+    "semanticVersion": "2.0.0",
+    "releasedAt": "2024-12-01T00:00:00Z",
+    "severity": "migration-recommended",
+    "collection": "species"
+  },
+  "required": ["id", "name", "scientificName", "domain", "status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique species identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Common name"
+    },
+    "scientificName": {
+      "type": "string",
+      "description": "Scientific binomial name"
+    },
+    "domain": {
+      "type": "string",
+      "enum": ["flora", "fauna", "fungi", "bacteria"],
+      "description": "Biological domain"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["extant", "extinct", "endangered", "vulnerable", "thriving"],
+      "description": "Current status (expanded from v1)"
+    },
+    "parentSpeciesId": {
+      "type": ["string", "null"],
+      "description": "Ancestor species (null for primordial)"
+    },
+    "firstAppearanceTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tick when species first appeared"
+    },
+    "extinctionTick": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Tick of extinction (null if extant)"
+    },
+    "traits": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of phenotypic traits"
+    },
+    "habitatRegionIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Regions where species lives"
+    },
+    "genome": {
+      "type": "object",
+      "description": "Genetic information (new in v2)",
+      "properties": {
+        "genes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "mutationRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "diversity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "populationHistory": {
+      "type": "array",
+      "description": "Population over time (new in v2)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tick": { "type": "integer" },
+          "count": { "type": "integer" }
+        }
+      }
+    },
+    "currentPopulation": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Current population (renamed from 'population' in v1)"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Entity schema version"
+    }
+  },
+  "additionalProperties": false
+}

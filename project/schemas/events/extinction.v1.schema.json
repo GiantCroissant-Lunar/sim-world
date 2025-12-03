@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/extinction.v1.schema.json",
+  "title": "Extinction Event Payload v1",
+  "description": "Payload for Extinction events - species extinction record",
+  "type": "object",
+  "$simworld": {
+    "semanticVersion": "1.0.0",
+    "releasedAt": "2024-01-01T00:00:00Z",
+    "severity": "NonBreaking"
+  },
+  "required": ["speciesId", "reason"],
+  "properties": {
+    "speciesId": {
+      "type": "string",
+      "description": "ID of the extinct species"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "habitat_loss",
+        "climate_change",
+        "competition",
+        "predation",
+        "disease",
+        "catastrophe",
+        "unknown"
+      ],
+      "description": "Primary cause of extinction"
+    },
+    "lastPopulation": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Population count at extinction"
+    },
+    "lastRegionId": {
+      "type": ["string", "null"],
+      "description": "Region where last individuals lived"
+    },
+    "contributingFactors": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Additional factors contributing to extinction"
+    }
+  },
+  "additionalProperties": false
+}

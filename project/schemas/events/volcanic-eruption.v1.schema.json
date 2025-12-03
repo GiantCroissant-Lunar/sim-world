@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "volcanic-eruption.v1.schema.json",
+  "title": "VolcanicEruption Event Payload",
+  "description": "Payload for volcanic eruption events affecting geology and climate",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["volcanoId", "regionId", "intensity"],
+  "properties": {
+    "volcanoId": {
+      "type": "string",
+      "description": "Unique identifier for the volcano"
+    },
+    "regionId": {
+      "type": "string",
+      "description": "Region where the eruption occurs"
+    },
+    "intensity": {
+      "type": "string",
+      "description": "Volcanic Explosivity Index category",
+      "enum": ["effusive", "explosive", "cataclysmic", "supervolcanic"]
+    },
+    "veiIndex": {
+      "type": "integer",
+      "description": "Volcanic Explosivity Index (0-8)",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "ashFallRegionIds": {
+      "type": "array",
+      "description": "Regions affected by ash fall",
+      "items": { "type": "string" }
+    },
+    "lavaFlowRegionIds": {
+      "type": "array",
+      "description": "Regions affected by lava flows",
+      "items": { "type": "string" }
+    },
+    "climateImpact": {
+      "type": "object",
+      "description": "Global climate effects",
+      "properties": {
+        "temperatureChangeC": { "type": "number" },
+        "durationYears": { "type": "integer" }
+      }
+    },
+    "casualtyEstimate": {
+      "type": "integer",
+      "description": "Estimated casualties",
+      "minimum": 0
+    }
+  }
+}

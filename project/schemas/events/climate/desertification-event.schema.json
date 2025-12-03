@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/climate/desertification-event.v1.schema.json",
+  "title": "DesertificationEvent",
+  "description": "Payload for Desertification event when region shifts from habitable to arid",
+  "type": "object",
+  "required": ["cause", "previousBiome", "newBiome", "rainfallChange"],
+  "properties": {
+    "cause": {
+      "$ref": "#/$defs/DesertificationCause",
+      "description": "Cause of desertification"
+    },
+    "previousBiome": {
+      "type": "string",
+      "description": "Previous biome/Köppen classification code (e.g., 'Savanna', 'Aw')"
+    },
+    "newBiome": {
+      "type": "string",
+      "description": "New biome/Köppen classification code (e.g., 'Desert', 'BWh')"
+    },
+    "rainfallChange": {
+      "type": "number",
+      "description": "Rainfall change in mm/year (negative = decrease)",
+      "maximum": 0
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "DesertificationCause": {
+      "type": "string",
+      "description": "Causes of desertification",
+      "enum": ["RainShadowEffect", "TemperatureRise", "OceanCurrentShift"]
+    }
+  }
+}

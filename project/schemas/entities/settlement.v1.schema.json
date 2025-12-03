@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/entities/settlement.v1.schema.json",
+  "title": "Settlement Entity v1",
+  "description": "Materialized settlement entity schema - version 1",
+  "type": "object",
+  "$simworld": {
+    "semanticVersion": "1.0.0",
+    "releasedAt": "2024-12-03T00:00:00Z",
+    "severity": "NonBreaking",
+    "collection": "settlements"
+  },
+  "required": [
+    "id",
+    "name",
+    "regionId",
+    "cultureId",
+    "population",
+    "type",
+    "growthRate",
+    "carryingCapacity",
+    "lastPopulationTick",
+    "foundedTick",
+    "schemaVersion"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique settlement identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Settlement name"
+    },
+    "regionId": {
+      "type": "string",
+      "description": "Region where settlement is located"
+    },
+    "cultureId": {
+      "type": "string",
+      "description": "Dominant culture"
+    },
+    "population": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Current population"
+    },
+    "type": {
+      "$ref": "#/definitions/SettlementType",
+      "description": "Type of settlement"
+    },
+    "growthRate": {
+      "type": "number",
+      "description": "Annual growth rate"
+    },
+    "carryingCapacity": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Max sustainable population"
+    },
+    "lastPopulationTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "When population was last updated"
+    },
+    "foundedTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tick when settlement was founded"
+    },
+    "abandonedTick": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Tick when settlement was abandoned (null if active)"
+    },
+    "destroyedTick": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Tick when settlement was destroyed (null if active)"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "abandoned", "destroyed"],
+      "description": "Current status"
+    },
+    "languageId": {
+      "type": ["string", "null"],
+      "description": "Primary language spoken"
+    },
+    "stateId": {
+      "type": ["string", "null"],
+      "description": "Governing state (null if independent)"
+    },
+    "tradeRouteIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Connected trade routes"
+    },
+    "coordinates": {
+      "type": "object",
+      "description": "Geographic coordinates",
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Entity schema version"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "SettlementType": {
+      "type": "string",
+      "enum": [
+        "Village",
+        "Town",
+        "City",
+        "Fortress",
+        "Port",
+        "NomadicCamp",
+        "Monastery",
+        "MiningColony",
+        "TradingPost"
+      ],
+      "description": "Type of settlement"
+    }
+  }
+}

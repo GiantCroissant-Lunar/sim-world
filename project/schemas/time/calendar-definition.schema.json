@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/calendar-definition.v1.schema.json",
+  "title": "CalendarDefinition",
+  "type": "object",
+  "required": ["id", "name", "originTick", "eras"],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "cultureId": {
+      "type": ["string", "null"]
+    },
+    "originTick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "eras": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "startTick", "resetsYearCount"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "startTick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resetsYearCount": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "cycles": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["name", "length", "unit", "nestedIn"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unit": {
+            "type": "string"
+          },
+          "nestedIn": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "leapRules": {
+      "type": ["object", "null"],
+      "required": ["baseYearLength", "rules"],
+      "properties": {
+        "baseYearLength": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["frequency", "offset", "daysAdded"],
+            "properties": {
+              "frequency": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "daysAdded": {
+                "type": "integer"
+              },
+              "exception": {
+                "type": ["string", "null"]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "overflowBehavior": {
+      "type": "string",
+      "enum": ["ContinueCounting", "ResetToOne", "NegativeYears"]
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/geology/erosion-epoch-summary-event.v1.schema.json",
+  "title": "ErosionEpochSummaryEvent",
+  "description": "Payload for ErosionEpochSummary event logging continuous erosion over an epoch",
+  "type": "object",
+  "required": [
+    "duration",
+    "totalSedimentMoved",
+    "majorRiverDeltas",
+    "maxErosionPoint"
+  ],
+  "properties": {
+    "duration": {
+      "type": "integer",
+      "description": "Duration of the epoch in ticks",
+      "minimum": 1
+    },
+    "totalSedimentMoved": {
+      "type": "number",
+      "description": "Total sediment moved in canonical mass units",
+      "minimum": 0
+    },
+    "majorRiverDeltas": {
+      "type": "array",
+      "description": "Significant river delta growth events",
+      "items": {
+        "$ref": "#/$defs/DeltaGrowth"
+      },
+      "default": []
+    },
+    "maxErosionPoint": {
+      "$ref": "#/$defs/ErosionPoint",
+      "description": "Point with maximum erosion"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "DeltaGrowth": {
+      "type": "object",
+      "required": ["regionId", "growth"],
+      "properties": {
+        "regionId": {
+          "type": "string",
+          "description": "Region identifier",
+          "pattern": "^region_[a-z0-9_]+$"
+        },
+        "growth": {
+          "type": "number",
+          "description": "Delta growth in canonical length units (CLU)",
+          "minimum": 0
+        }
+      }
+    },
+    "ErosionPoint": {
+      "type": "object",
+      "required": ["x", "y", "amount"],
+      "properties": {
+        "x": {
+          "type": "number",
+          "description": "X coordinate in canonical units"
+        },
+        "y": {
+          "type": "number",
+          "description": "Y coordinate in canonical units"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Erosion amount in canonical length units (negative = erosion, positive = deposition)"
+        }
+      }
+    }
+  }
+}

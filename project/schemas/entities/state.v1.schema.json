@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/entities/state.v1.schema.json",
+  "title": "State Entity v1",
+  "description": "Materialized state entity schema - version 1",
+  "type": "object",
+  "$simworld": {
+    "semanticVersion": "1.0.0",
+    "releasedAt": "2024-12-03T00:00:00Z",
+    "severity": "NonBreaking",
+    "collection": "states"
+  },
+  "required": [
+    "id",
+    "name",
+    "primaryCultureId",
+    "government",
+    "capitalSettlementId",
+    "controlledRegionIds",
+    "succession",
+    "stability",
+    "legitimacy",
+    "bureaucracyLevel",
+    "taxBase",
+    "formedTick",
+    "schemaVersion"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique state identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "State name"
+    },
+    "primaryCultureId": {
+      "type": "string",
+      "description": "Primary culture of this state"
+    },
+    "government": {
+      "$ref": "#/definitions/GovernmentType",
+      "description": "Type of government"
+    },
+    "capitalSettlementId": {
+      "type": "string",
+      "description": "Capital settlement"
+    },
+    "controlledRegionIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Regions controlled by this state"
+    },
+    "succession": {
+      "$ref": "#/definitions/SuccessionType",
+      "description": "Rules for leadership succession"
+    },
+    "stability": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Government stability (0.0 = civil war imminent, 1.0 = rock solid)"
+    },
+    "legitimacy": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Legitimacy of current ruler/government (0.0 = usurper, 1.0 = divine mandate)"
+    },
+    "bureaucracyLevel": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Administrative capacity (affects tax collection, army size, etc.)"
+    },
+    "taxBase": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Economic base for taxation"
+    },
+    "militaryDoctrine": {
+      "$ref": "#/definitions/MilitaryDoctrine",
+      "description": "Military doctrine affecting combat"
+    },
+    "formedTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tick when this state was formed"
+    },
+    "collapsedTick": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Tick when state collapsed (null if active)"
+    },
+    "alliedStateIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "States this state is allied with"
+    },
+    "atWarWithStateIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "States this state is currently at war with"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Entity schema version"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "GovernmentType": {
+      "type": "string",
+      "enum": [
+        "Monarchy",
+        "Republic",
+        "Theocracy",
+        "Tribe",
+        "Federation",
+        "Empire",
+        "CityState",
+        "MerchantRepublic",
+        "MilitaryJunta",
+        "Magocracy"
+      ],
+      "description": "Type of government"
+    },
+    "SuccessionType": {
+      "type": "string",
+      "enum": [
+        "Hereditary",
+        "Elective",
+        "Theocratic",
+        "Conquest",
+        "Meritocratic",
+        "Rotating",
+        "DivineRight"
+      ],
+      "description": "Rules for leadership succession"
+    },
+    "MilitaryDoctrine": {
+      "type": "string",
+      "enum": [
+        "Defensive",
+        "Offensive",
+        "Naval",
+        "Guerrilla",
+        "Diplomatic",
+        "Siege",
+        "Cavalry",
+        "Infantry",
+        "Magical"
+      ],
+      "description": "Military doctrine affecting combat"
+    }
+  }
+}

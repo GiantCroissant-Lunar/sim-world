@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "plate-uplift.v1.schema.json",
+  "title": "PlateUplift Event Payload",
+  "description": "Payload for tectonic plate uplift events forming mountains and highlands",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["plateId", "regionIds", "upliftType"],
+  "properties": {
+    "plateId": {
+      "type": "string",
+      "description": "Tectonic plate identifier"
+    },
+    "regionIds": {
+      "type": "array",
+      "description": "Regions affected by the uplift",
+      "items": { "type": "string" }
+    },
+    "upliftType": {
+      "type": "string",
+      "description": "Type of tectonic uplift",
+      "enum": ["collision", "subduction", "hotspot", "rifting"]
+    },
+    "elevationChangeMeters": {
+      "type": "number",
+      "description": "Change in elevation in meters"
+    },
+    "mountainRangeId": {
+      "type": ["string", "null"],
+      "description": "ID of resulting mountain range if one forms"
+    },
+    "mountainRangeName": {
+      "type": ["string", "null"],
+      "description": "Name of the mountain range"
+    },
+    "affectedRiverIds": {
+      "type": "array",
+      "description": "Rivers whose courses are affected",
+      "items": { "type": "string" }
+    },
+    "precedingEventId": {
+      "type": ["string", "null"],
+      "description": "ID of triggering tectonic event"
+    }
+  }
+}

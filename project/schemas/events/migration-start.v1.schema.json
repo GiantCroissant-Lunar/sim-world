@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "migration-start.v1.schema.json",
+  "title": "MigrationStart Event Payload",
+  "description": "Payload for species or population migration start events",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": [
+    "migrationId",
+    "entityType",
+    "entityId",
+    "sourceRegionId",
+    "reason"
+  ],
+  "properties": {
+    "migrationId": {
+      "type": "string",
+      "description": "Unique identifier for this migration event"
+    },
+    "entityType": {
+      "type": "string",
+      "description": "Type of entity migrating",
+      "enum": ["species", "population", "culture", "tribe"]
+    },
+    "entityId": {
+      "type": "string",
+      "description": "ID of the migrating entity"
+    },
+    "sourceRegionId": {
+      "type": "string",
+      "description": "Region the migration starts from"
+    },
+    "targetRegionIds": {
+      "type": "array",
+      "description": "Potential destination regions",
+      "items": { "type": "string" }
+    },
+    "reason": {
+      "type": "string",
+      "description": "Cause of migration",
+      "enum": [
+        "climate_change",
+        "resource_depletion",
+        "overpopulation",
+        "conflict",
+        "disaster",
+        "opportunity"
+      ]
+    },
+    "populationCount": {
+      "type": "integer",
+      "description": "Number of individuals migrating",
+      "minimum": 1
+    },
+    "triggeringEventId": {
+      "type": ["string", "null"],
+      "description": "ID of event that triggered migration"
+    },
+    "expectedDurationTicks": {
+      "type": ["integer", "null"],
+      "description": "Expected migration duration in ticks"
+    }
+  }
+}

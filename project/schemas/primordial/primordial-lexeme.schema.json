@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/primordial-lexeme.v1.schema.json",
+  "title": "PrimordialLexeme",
+  "description": "Primordial Language lexeme – the 'true name' of a concept, stored in the primordial_lexemes collection.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the primordial lexeme (e.g., 'prim_water_001').",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "trueForm": {
+      "type": "string",
+      "description": "The true Primordial phonological form (IPA/orthography with diacritics, e.g., 'lîn').",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "meaning": {
+      "type": "string",
+      "description": "Semantic meaning/gloss for reference (e.g., 'flowing water, river').",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "semanticField": {
+      "$ref": "https://sim-world.local/schemas/common/semantic-field.v1.schema.json#/$defs/PrimordialSemanticField"
+    },
+    "createdTick": {
+      "type": "integer",
+      "description": "Simulation tick when this concept was 'named' (usually 0 for core vocabulary).",
+      "minimum": 0
+    },
+    "compoundOf": {
+      "type": ["array", "null"],
+      "description": "If this is a compound, the component primordial lexeme IDs (e.g., ['prim_high_001', 'prim_water_001']).",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "minItems": 1
+    }
+  },
+  "required": ["id", "trueForm", "meaning", "semanticField", "createdTick"],
+  "additionalProperties": false
+}

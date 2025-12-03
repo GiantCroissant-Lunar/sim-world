@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/common/semantic-field.v1.schema.json",
+  "title": "SemanticField",
+  "description": "Shared semantic field enums for Primordial and cultural lexemes.",
+  "$defs": {
+    "PrimordialSemanticField": {
+      "type": "string",
+      "enum": [
+        "Water",
+        "Earth",
+        "Fire",
+        "Air",
+        "Plant",
+        "Animal",
+        "Time",
+        "Space",
+        "Quality",
+        "Action",
+        "Being",
+        "Sky",
+        "Life",
+        "Motion",
+        "Quantity",
+        "Relation",
+        "Place",
+        "Tool"
+      ],
+      "description": "Semantic field for categorizing Primordial concepts (subset of SimWorld.Abstractions.Primordial.SemanticField)."
+    },
+    "LexemeSemanticField": {
+      "type": "string",
+      "description": "Semantic category for cultural lexemes.",
+      "enum": [
+        "WATER",
+        "EARTH",
+        "FIRE",
+        "AIR",
+        "LIFE",
+        "DEATH",
+        "PERSON",
+        "ANIMAL",
+        "PLANT",
+        "BODY",
+        "FOOD",
+        "TOOL",
+        "WEAPON",
+        "BUILDING",
+        "ABSTRACT",
+        "EMOTION",
+        "ACTION",
+        "QUANTITY",
+        "QUALITY",
+        "TIME",
+        "SPACE",
+        "SOCIETY",
+        "RELIGION",
+        "MAGIC"
+      ]
+    }
+  }
+}

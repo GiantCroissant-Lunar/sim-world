@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/entities/species.v1.schema.json",
+  "title": "Species Entity v1",
+  "description": "Materialized species entity schema - version 1",
+  "type": "object",
+  "$simworld": {
+    "semanticVersion": "1.0.0",
+    "releasedAt": "2024-01-01T00:00:00Z",
+    "severity": "NonBreaking",
+    "collection": "species"
+  },
+  "required": ["id", "name", "scientificName", "domain", "status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique species identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Common name"
+    },
+    "scientificName": {
+      "type": "string",
+      "description": "Scientific binomial name"
+    },
+    "domain": {
+      "type": "string",
+      "enum": ["flora", "fauna", "fungi", "bacteria"],
+      "description": "Biological domain"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["extant", "extinct", "endangered"],
+      "description": "Current status"
+    },
+    "parentSpeciesId": {
+      "type": ["string", "null"],
+      "description": "Ancestor species (null for primordial)"
+    },
+    "firstAppearanceTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tick when species first appeared"
+    },
+    "extinctionTick": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Tick of extinction (null if extant)"
+    },
+    "traits": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of phenotypic traits"
+    },
+    "habitatRegionIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Regions where species lives"
+    },
+    "population": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Current population estimate"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Entity schema version"
+    }
+  },
+  "additionalProperties": false
+}

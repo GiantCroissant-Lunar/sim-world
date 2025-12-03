@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/language/lexeme.v1.schema.json",
+  "title": "Lexeme",
+  "description": "A lexeme entry with abstract phonology, semantics, and etymology tracking",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for lexeme (e.g., 'lex_river_proto_001')",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "languageId": {
+      "type": "string",
+      "description": "ID of the language this lexeme belongs to",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "gloss": {
+      "type": "string",
+      "description": "Gloss or meaning of the lexeme (e.g., 'river')",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "semanticField": {
+      "$ref": "https://sim-world.local/schemas/common/semantic-field.v1.schema.json#/$defs/LexemeSemanticField",
+      "description": "Semantic category this lexeme belongs to"
+    },
+    "partOfSpeech": {
+      "$ref": "#/$defs/PartOfSpeech",
+      "description": "Grammatical part of speech"
+    },
+    "abstractPhonology": {
+      "type": "string",
+      "description": "Abstract phonological form (language-independent underlying representation)",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-zɾʃʒθðŋɲjwxaeiouáéíóúàèìòùâêîôûäëïöüæœ]+$"
+    },
+    "etymologyId": {
+      "type": ["string", "null"],
+      "description": "Parent lexeme for etymology tracking (null for proto-forms, can point to primordial lexemes)",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "compoundComponents": {
+      "type": ["array", "null"],
+      "description": "Component lexeme IDs for compound words (null for non-compound words)",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "minItems": 2
+    },
+    "createdTick": {
+      "type": "integer",
+      "description": "Simulation tick when this lexeme was created",
+      "minimum": 0
+    },
+    "derivationHistory": {
+      "type": "array",
+      "description": "List of sound change rule IDs applied to this lexeme",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "default": []
+    },
+    "orthFormIds": {
+      "type": "array",
+      "description": "List of OrthForm IDs (Latin-style renderings)",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "default": []
+    },
+    "glyphIds": {
+      "type": "array",
+      "description": "List of Glyph IDs (CJK-style renderings)",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "id",
+    "languageId",
+    "gloss",
+    "semanticField",
+    "partOfSpeech",
+    "abstractPhonology",
+    "createdTick",
+    "derivationHistory",
+    "orthFormIds",
+    "glyphIds"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "PartOfSpeech": {
+      "type": "string",
+      "description": "Grammatical part of speech",
+      "enum": [
+        "NOUN",
+        "VERB",
+        "ADJECTIVE",
+        "ADVERB",
+        "PRONOUN",
+        "PREPOSITION",
+        "CONJUNCTION",
+        "INTERJECTION",
+        "DETERMINER",
+        "NUMERAL",
+        "PARTICLE"
+      ]
+    }
+  }
+}

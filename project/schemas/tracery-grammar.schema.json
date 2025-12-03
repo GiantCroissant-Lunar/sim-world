@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/tracery-grammar.schema.json",
+  "title": "TraceryGrammar",
+  "description": "Schema for Tracery grammar definitions used in SimWorld text generation",
+  "type": "object",
+  "required": ["id", "version", "rules"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "description": "Unique grammar identifier (lowercase, alphanumeric with hyphens/underscores)"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Grammar version for migration tracking. Increment when rules change."
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable description of grammar purpose"
+    },
+    "domainLayer": {
+      "type": "string",
+      "enum": [
+        "Primordial",
+        "Geology",
+        "Climate",
+        "Hydrology",
+        "Species",
+        "Culture",
+        "Political",
+        "Language",
+        "General"
+      ],
+      "description": "Domain layer this grammar serves"
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string",
+            "description": "Single expansion option"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Multiple expansion options (randomly selected)"
+          }
+        ]
+      },
+      "description": "Tracery rules mapping symbols to expansions. Use #symbol# syntax for references."
+    },
+    "modifiers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Custom modifier functions available in this grammar (e.g., 'capitalize', 'plural')"
+    },
+    "requiredSymbols": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Symbols that must be provided by caller before expansion"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags for categorization and filtering"
+    },
+    "parentGrammarId": {
+      "type": "string",
+      "description": "ID of parent grammar to inherit rules from"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "description": "Grammar author"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp"
+        },
+        "license": {
+          "type": "string",
+          "description": "License for grammar content"
+        }
+      },
+      "additionalProperties": true,
+      "description": "Additional metadata"
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "id": "primordial-terrain",
+      "version": 1,
+      "description": "Primordial true names for terrain features",
+      "domainLayer": "Primordial",
+      "rules": {
+        "origin": ["#terrain_name#"],
+        "terrain_name": [
+          "#elevation_prefix##water_root#",
+          "#water_root##elevation_suffix#",
+          "#fire_root#-#earth_root#"
+        ],
+        "elevation_prefix": ["kâr-", "thal-", "mîn-", ""],
+        "elevation_suffix": ["-kâr", "-oth", "-dûn", ""],
+        "water_root": ["lîn", "nén", "sîr", "ael"],
+        "earth_root": ["ond", "gond", "dor", "bar"],
+        "fire_root": ["ûr", "nâr", "gûl", "ang"]
+      },
+      "requiredSymbols": ["terrainType"]
+    },
+    {
+      "id": "event-geology-uplift",
+      "version": 1,
+      "description": "Narratives for PlateUplift events",
+      "domainLayer": "Geology",
+      "rules": {
+        "origin": ["#opening# #description# #consequence#"],
+        "opening": [
+          "In #timeReference#,",
+          "During the #era#,",
+          "As the ages turned,"
+        ],
+        "description": [
+          "the earth rose in #region#",
+          "great forces pushed the land of #region# skyward"
+        ],
+        "consequence": [
+          "forever changing the face of the land.",
+          "casting shadows across the plains below."
+        ]
+      },
+      "requiredSymbols": ["region", "tick", "elevationChange"]
+    }
+  ]
+}

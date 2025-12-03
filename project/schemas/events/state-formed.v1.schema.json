@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "state-formed.v1.schema.json",
+  "title": "StateFormed Event Payload",
+  "description": "Payload for political state formation events",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["stateId", "name", "capitalSettlementId", "governmentType"],
+  "properties": {
+    "stateId": {
+      "type": "string",
+      "description": "Unique identifier for the new state"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the state"
+    },
+    "capitalSettlementId": {
+      "type": "string",
+      "description": "Settlement serving as capital"
+    },
+    "governmentType": {
+      "type": "string",
+      "description": "Type of government",
+      "enum": [
+        "chiefdom",
+        "kingdom",
+        "republic",
+        "theocracy",
+        "oligarchy",
+        "empire",
+        "confederation"
+      ]
+    },
+    "founderCultureId": {
+      "type": "string",
+      "description": "Culture that founded the state"
+    },
+    "officialLanguageIds": {
+      "type": "array",
+      "description": "Official languages of the state",
+      "items": { "type": "string" }
+    },
+    "territoryRegionIds": {
+      "type": "array",
+      "description": "Regions under state control",
+      "items": { "type": "string" }
+    },
+    "foundingPopulation": {
+      "type": "integer",
+      "description": "Initial population of the state",
+      "minimum": 1
+    },
+    "predecessorStateIds": {
+      "type": "array",
+      "description": "States this was formed from (if any)",
+      "items": { "type": "string" }
+    },
+    "formationCause": {
+      "type": "string",
+      "description": "How the state came to be formed",
+      "enum": [
+        "unification",
+        "revolution",
+        "conquest",
+        "independence",
+        "collapse",
+        "treaty"
+      ]
+    }
+  }
+}

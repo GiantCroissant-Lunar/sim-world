@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/geology/plate-uplift-event.v1.schema.json",
+  "title": "PlateUpliftEvent",
+  "description": "Payload for PlateUplift event when plates collide and create mountain ranges",
+  "type": "object",
+  "required": [
+    "plateA",
+    "plateB",
+    "collisionType",
+    "upliftAmount",
+    "affectedArea"
+  ],
+  "properties": {
+    "plateA": {
+      "type": "string",
+      "description": "First plate identifier",
+      "pattern": "^plate_[a-z0-9_]+$"
+    },
+    "plateB": {
+      "type": "string",
+      "description": "Second plate identifier",
+      "pattern": "^plate_[a-z0-9_]+$"
+    },
+    "collisionType": {
+      "$ref": "#/$defs/CollisionType",
+      "description": "Type of plate boundary interaction"
+    },
+    "upliftAmount": {
+      "type": "number",
+      "description": "Amount of uplift in canonical length units (CLU)",
+      "minimum": 0
+    },
+    "affectedArea": {
+      "type": "number",
+      "description": "Affected area in square canonical length units (CLU²)",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "CollisionType": {
+      "type": "string",
+      "description": "Types of plate boundary interactions",
+      "enum": ["Convergent", "Divergent", "Transform"]
+    }
+  }
+}

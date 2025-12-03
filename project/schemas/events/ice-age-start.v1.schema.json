@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ice-age-start.v1.schema.json",
+  "title": "IceAgeStart Event Payload",
+  "description": "Payload for ice age onset events",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["iceAgeId", "severity", "glaciatedRegionIds"],
+  "properties": {
+    "iceAgeId": {
+      "type": "string",
+      "description": "Unique identifier for this ice age"
+    },
+    "iceAgeName": {
+      "type": "string",
+      "description": "Name for this glacial period"
+    },
+    "severity": {
+      "type": "string",
+      "description": "Severity of the ice age",
+      "enum": ["minor", "moderate", "major", "snowball"]
+    },
+    "globalTemperatureDropC": {
+      "type": "number",
+      "description": "Average global temperature drop in Celsius"
+    },
+    "glaciatedRegionIds": {
+      "type": "array",
+      "description": "Regions covered by glaciers",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "seaLevelDropMeters": {
+      "type": "number",
+      "description": "Sea level drop in meters",
+      "minimum": 0
+    },
+    "landBridgesFormed": {
+      "type": "array",
+      "description": "Land bridges exposed by sea level drop",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bridgeId": { "type": "string" },
+          "connectingRegionIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "expectedDurationTicks": {
+      "type": ["integer", "null"],
+      "description": "Expected duration in ticks"
+    },
+    "triggeringEventId": {
+      "type": ["string", "null"],
+      "description": "Event that triggered the ice age"
+    }
+  }
+}

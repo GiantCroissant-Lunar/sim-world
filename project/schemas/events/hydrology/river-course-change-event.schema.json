@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/hydrology/river-course-change-event.v1.schema.json",
+  "title": "RiverCourseChangeEvent",
+  "description": "Payload for RiverCourseChange event for major avulsion events",
+  "type": "object",
+  "required": ["oldMouthRegion", "newMouthRegion", "cause"],
+  "properties": {
+    "oldMouthRegion": {
+      "type": "string",
+      "description": "Previous river mouth region identifier",
+      "pattern": "^region_[a-z0-9_]+$"
+    },
+    "newMouthRegion": {
+      "type": "string",
+      "description": "New river mouth region identifier",
+      "pattern": "^region_[a-z0-9_]+$"
+    },
+    "cause": {
+      "$ref": "#/$defs/AvulsionCause",
+      "description": "Cause of the river course change"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "AvulsionCause": {
+      "type": "string",
+      "description": "Causes of river avulsion",
+      "enum": ["SedimentBuildup", "TectonicUplift", "FloodEvent"]
+    }
+  }
+}

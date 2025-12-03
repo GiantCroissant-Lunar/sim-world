@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "migration-end.v1.schema.json",
+  "title": "MigrationEnd Event Payload",
+  "description": "Payload for species or population migration completion events",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": [
+    "migrationId",
+    "entityType",
+    "entityId",
+    "destinationRegionId",
+    "outcome"
+  ],
+  "properties": {
+    "migrationId": {
+      "type": "string",
+      "description": "Migration identifier (matches MigrationStart)"
+    },
+    "entityType": {
+      "type": "string",
+      "description": "Type of entity that migrated",
+      "enum": ["species", "population", "culture", "tribe"]
+    },
+    "entityId": {
+      "type": "string",
+      "description": "ID of the entity that migrated"
+    },
+    "sourceRegionId": {
+      "type": "string",
+      "description": "Region the migration started from"
+    },
+    "destinationRegionId": {
+      "type": "string",
+      "description": "Region where migration ended"
+    },
+    "outcome": {
+      "type": "string",
+      "description": "Result of the migration",
+      "enum": [
+        "settled",
+        "displaced_existing",
+        "assimilated",
+        "extinct_en_route",
+        "returned"
+      ]
+    },
+    "survivingPopulation": {
+      "type": "integer",
+      "description": "Population that survived the migration",
+      "minimum": 0
+    },
+    "durationTicks": {
+      "type": "integer",
+      "description": "Actual duration of migration in ticks",
+      "minimum": 1
+    },
+    "migrationStartEventId": {
+      "type": "string",
+      "description": "ID of the MigrationStart event"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/hydrology/river-segment.v1.schema.json",
+  "title": "RiverSegment",
+  "description": "A river segment as an edge between two Voronoi cells/regions",
+  "type": "object",
+  "required": [
+    "id",
+    "sourceRegionId",
+    "targetRegionId",
+    "voronoiEdgeId",
+    "volume",
+    "sedimentLoad",
+    "riverId"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this river segment",
+      "pattern": "^segment_[a-z0-9_]+$"
+    },
+    "sourceRegionId": {
+      "type": "string",
+      "description": "Source Voronoi cell/region identifier (upstream)",
+      "pattern": "^region_[a-z0-9_]+$"
+    },
+    "targetRegionId": {
+      "type": "string",
+      "description": "Destination Voronoi cell/region identifier (downstream)",
+      "pattern": "^region_[a-z0-9_]+$"
+    },
+    "voronoiEdgeId": {
+      "type": "integer",
+      "description": "The Voronoi edge ID that this river segment follows",
+      "minimum": 0
+    },
+    "volume": {
+      "type": "number",
+      "description": "Water volume flow rate in cubic meters per second (m³/s)",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "sedimentLoad": {
+      "type": "number",
+      "description": "Sediment load concentration in kilograms per cubic meter (kg/m³)",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "riverId": {
+      "type": "string",
+      "description": "Parent river system identifier",
+      "pattern": "^river_[a-z0-9_]+$"
+    }
+  },
+  "additionalProperties": false
+}

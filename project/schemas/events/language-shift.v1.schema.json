@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "language-shift.v1.schema.json",
+  "title": "LanguageShift Event Payload",
+  "description": "Payload for language shift events where a population adopts a different language",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": [
+    "regionId",
+    "originalLanguageId",
+    "adoptedLanguageId",
+    "shiftType"
+  ],
+  "properties": {
+    "regionId": {
+      "type": "string",
+      "description": "Region where the language shift occurs"
+    },
+    "originalLanguageId": {
+      "type": "string",
+      "description": "Language being abandoned"
+    },
+    "adoptedLanguageId": {
+      "type": "string",
+      "description": "Language being adopted"
+    },
+    "shiftType": {
+      "type": "string",
+      "description": "Nature of the language shift",
+      "enum": [
+        "gradual",
+        "imposed",
+        "prestige",
+        "trade",
+        "religious",
+        "administrative"
+      ]
+    },
+    "affectedPopulation": {
+      "type": "integer",
+      "description": "Number of speakers affected",
+      "minimum": 1
+    },
+    "completionPercentage": {
+      "type": "number",
+      "description": "Percentage of population that has shifted (0-100)",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "substrateFeatures": {
+      "type": "array",
+      "description": "Linguistic features retained from original language",
+      "items": { "type": "string" }
+    },
+    "triggeringEventId": {
+      "type": ["string", "null"],
+      "description": "Event that triggered the shift (conquest, migration, etc.)"
+    },
+    "originalLanguageStatus": {
+      "type": "string",
+      "description": "Status of original language after shift",
+      "enum": ["extinct", "endangered", "minority", "regional", "preserved"]
+    }
+  }
+}

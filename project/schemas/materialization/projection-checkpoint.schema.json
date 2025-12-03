@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/materialization/projection-checkpoint.schema.json",
+  "title": "ProjectionCheckpoint",
+  "description": "Tracks projection progress for a specific projector and world.",
+  "type": "object",
+  "required": [
+    "projectorId",
+    "worldId",
+    "lastProcessedTick",
+    "lastProcessedEventHash",
+    "updatedAt"
+  ],
+  "properties": {
+    "projectorId": {
+      "type": "string",
+      "description": "Identifier of the projector (e.g., 'SettlementProjector')."
+    },
+    "worldId": {
+      "type": "string",
+      "description": "Identifier of the world this checkpoint belongs to."
+    },
+    "lastProcessedTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Last canonical tick successfully processed by this projector."
+    },
+    "lastProcessedEventHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Hash of the last event processed by this projector."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Real-world timestamp when this checkpoint was updated."
+    }
+  },
+  "additionalProperties": false
+}

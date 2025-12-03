@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/language/sound-change-rule.v1.schema.json",
+  "title": "SoundChangeRule",
+  "description": "Rule-based sound change definition for historical linguistics simulation",
+  "type": "object",
+  "required": ["id", "name", "pattern", "replacement", "probability"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the sound change rule (e.g., 'rule_palatalization_001')"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name of the rule (e.g., 'Palatalization')"
+    },
+    "pattern": {
+      "type": "string",
+      "description": "Target pattern in linguistic notation (e.g., 'k')"
+    },
+    "replacement": {
+      "type": "string",
+      "description": "Replacement string in linguistic notation (e.g., 'tʃ')"
+    },
+    "environmentBefore": {
+      "type": ["string", "null"],
+      "description": "Optional environment before the target (e.g., 'V' or null for any)"
+    },
+    "environmentAfter": {
+      "type": ["string", "null"],
+      "description": "Optional environment after the target (e.g., '[ie]' or '#' for word boundary)"
+    },
+    "requiredEra": {
+      "type": ["string", "null"],
+      "description": "Optional required era for the rule to apply (e.g., 'Classical')"
+    },
+    "requiredFamily": {
+      "type": ["string", "null"],
+      "description": "Optional required language family (e.g., 'Elvish')"
+    },
+    "probability": {
+      "type": "number",
+      "description": "Probability that the rule applies (0.0 - 1.0)",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "default": 1.0
+    }
+  },
+  "additionalProperties": false
+}

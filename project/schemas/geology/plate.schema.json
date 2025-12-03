@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/geology/plate.v1.schema.json",
+  "title": "Plate",
+  "description": "A tectonic plate entity with physical properties and history",
+  "type": "object",
+  "required": [
+    "id",
+    "worldId",
+    "center",
+    "velocity",
+    "density",
+    "elevationBase",
+    "formedTick",
+    "boundaryIds"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the plate (e.g., 'plate_001')",
+      "pattern": "^plate_[a-z0-9_]+$"
+    },
+    "worldId": {
+      "type": "string",
+      "description": "World identifier this plate belongs to",
+      "pattern": "^world_[a-z0-9_]+$"
+    },
+    "center": {
+      "$ref": "#/$defs/Point2D",
+      "description": "Center position in canonical coordinates (CLU)"
+    },
+    "velocity": {
+      "$ref": "#/$defs/Point2D",
+      "description": "Velocity vector (CLU/tick)"
+    },
+    "density": {
+      "type": "number",
+      "description": "Plate density (unitless relative value, higher = denser/oceanic)",
+      "minimum": 0.1,
+      "maximum": 10.0
+    },
+    "elevationBase": {
+      "type": "number",
+      "description": "Base elevation in canonical length units (CLU)"
+    },
+    "formedTick": {
+      "type": "integer",
+      "description": "Simulation tick when this plate was formed",
+      "minimum": 0
+    },
+    "boundaryIds": {
+      "type": "array",
+      "description": "List of boundary segment identifiers",
+      "items": {
+        "type": "string",
+        "pattern": "^boundary_[a-z0-9_]+$"
+      },
+      "default": []
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Point2D": {
+      "type": "object",
+      "description": "2D point in canonical coordinates",
+      "required": ["x", "y"],
+      "properties": {
+        "x": {
+          "type": "number",
+          "description": "X coordinate in canonical length units"
+        },
+        "y": {
+          "type": "number",
+          "description": "Y coordinate in canonical length units"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

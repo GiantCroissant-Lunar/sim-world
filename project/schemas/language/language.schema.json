@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/language/language.v1.schema.json",
+  "title": "Language",
+  "description": "A language entity with phoneme inventory and metadata",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the language (e.g., 'lang_proto_elvish')",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name of the language (e.g., 'Proto-Elvish')",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "family": {
+      "type": "string",
+      "description": "Language family name (e.g., 'Elvish')",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "parentLanguageId": {
+      "type": ["string", "null"],
+      "description": "ID of parent language, null for proto-languages",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "branchTick": {
+      "type": "integer",
+      "description": "Simulation tick when this language branched from parent",
+      "minimum": 0
+    },
+    "phonemes": {
+      "$ref": "#/$defs/PhonemeInventory",
+      "description": "Phoneme inventory of the language"
+    },
+    "syllableTemplates": {
+      "type": "array",
+      "description": "Allowed syllable patterns with probability weights",
+      "items": {
+        "$ref": "#/$defs/SyllableTemplate"
+      },
+      "minItems": 1
+    },
+    "lexemeIds": {
+      "type": "array",
+      "description": "List of lexeme IDs belonging to this language",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "default": []
+    },
+    "scriptIds": {
+      "type": "array",
+      "description": "List of script IDs used by this language",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "default": []
+    },
+    "cultureId": {
+      "type": ["string", "null"],
+      "description": "Primary culture associated with this language",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "status": {
+      "$ref": "#/$defs/LanguageStatus",
+      "description": "Current status of the language"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "family",
+    "branchTick",
+    "phonemes",
+    "syllableTemplates",
+    "lexemeIds",
+    "scriptIds",
+    "status"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "PhonemeInventory": {
+      "type": "object",
+      "description": "Inventory of phonemes in the language",
+      "properties": {
+        "consonants": {
+          "type": "array",
+          "description": "List of consonant phonemes",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zɾʃʒθðŋɲjwx]+$"
+          },
+          "minItems": 1
+        },
+        "vowels": {
+          "type": "array",
+          "description": "List of vowel phonemes",
+          "items": {
+            "type": "string",
+            "pattern": "^[aeiouáéíóúàèìòùâêîôûäëïöüæœ]+$"
+          },
+          "minItems": 1
+        },
+        "diphthongs": {
+          "type": "array",
+          "description": "List of diphthong phonemes",
+          "items": {
+            "type": "string",
+            "pattern": "^[aeiouáéíóúàèìòùâêîôûäëïöüæœ]{2}$"
+          },
+          "default": []
+        }
+      },
+      "required": ["consonants", "vowels"],
+      "additionalProperties": false
+    },
+    "SyllableTemplate": {
+      "type": "object",
+      "description": "Syllable structure template with probability weight",
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "description": "Syllable pattern (e.g., 'CVC', 'CV', 'CVCC')",
+          "pattern": "^[CVN]+$",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "weight": {
+          "type": "number",
+          "description": "Probability weight for this syllable pattern",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": ["pattern", "weight"],
+      "additionalProperties": false
+    },
+    "LanguageStatus": {
+      "type": "string",
+      "description": "Current status of the language",
+      "enum": ["Living", "Endangered", "Extinct", "Liturgical", "Constructed"]
+    }
+  }
+}

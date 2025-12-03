@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "conquest.v1.schema.json",
+  "title": "Conquest Event Payload",
+  "description": "Payload for military conquest events between states",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": [
+    "conquestId",
+    "victorStateId",
+    "defeatedStateId",
+    "conqueredRegionIds"
+  ],
+  "properties": {
+    "conquestId": {
+      "type": "string",
+      "description": "Unique identifier for this conquest"
+    },
+    "victorStateId": {
+      "type": "string",
+      "description": "State that achieved victory"
+    },
+    "defeatedStateId": {
+      "type": "string",
+      "description": "State that was defeated"
+    },
+    "conqueredRegionIds": {
+      "type": "array",
+      "description": "Regions that changed control",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "conquestType": {
+      "type": "string",
+      "description": "Nature of the conquest",
+      "enum": ["annexation", "vassalization", "occupation", "total_conquest"]
+    },
+    "warId": {
+      "type": ["string", "null"],
+      "description": "ID of the war this conquest is part of"
+    },
+    "casualtiesVictor": {
+      "type": "integer",
+      "description": "Casualties suffered by victor",
+      "minimum": 0
+    },
+    "casualtiesDefeated": {
+      "type": "integer",
+      "description": "Casualties suffered by defeated",
+      "minimum": 0
+    },
+    "culturalImpact": {
+      "type": "string",
+      "description": "How conquest affects local culture",
+      "enum": ["assimilation", "suppression", "tolerance", "integration"]
+    },
+    "destroyedSettlementIds": {
+      "type": "array",
+      "description": "Settlements destroyed in the conquest",
+      "items": { "type": "string" }
+    }
+  }
+}

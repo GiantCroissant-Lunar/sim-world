@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/climate/ice-age-start-event.v1.schema.json",
+  "title": "IceAgeStartEvent",
+  "description": "Payload for IceAgeStart event triggered by global temperature thresholds",
+  "type": "object",
+  "required": ["name", "trigger", "globalTempAnomaly", "seaLevelDrop"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Human-readable name for this ice age (e.g., 'The Long Winter')"
+    },
+    "trigger": {
+      "$ref": "#/$defs/IceAgeTrigger",
+      "description": "What triggered the ice age"
+    },
+    "globalTempAnomaly": {
+      "type": "number",
+      "description": "Global temperature anomaly in degrees Celsius (negative = cooling)",
+      "maximum": 0
+    },
+    "seaLevelDrop": {
+      "type": "number",
+      "description": "Sea level drop in meters",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "IceAgeTrigger": {
+      "type": "string",
+      "description": "Causes of ice age onset",
+      "enum": ["OrbitalEccentricity", "VolcanicWinter", "SolarVariation"]
+    }
+  }
+}

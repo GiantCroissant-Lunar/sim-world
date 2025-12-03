@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/geology/terrain-source-changed-event.v1.schema.json",
+  "title": "TerrainSourceChangedEvent",
+  "description": "Payload for TerrainSourceChanged event when terrain source configuration changes",
+  "type": "object",
+  "required": ["previousSource", "newSource"],
+  "properties": {
+    "previousSource": {
+      "type": "string",
+      "description": "Previous terrain source kind",
+      "enum": [
+        "ProceduralTectonics",
+        "ExternalHeightfieldFixed",
+        "ExternalHeightfieldSeeded",
+        "ExternalKeyframed"
+      ]
+    },
+    "newSource": {
+      "type": "string",
+      "description": "New terrain source kind",
+      "enum": [
+        "ProceduralTectonics",
+        "ExternalHeightfieldFixed",
+        "ExternalHeightfieldSeeded",
+        "ExternalKeyframed"
+      ]
+    },
+    "externalSourceId": {
+      "type": ["string", "null"],
+      "description": "External source identifier (for external modes)",
+      "pattern": "^[A-Za-z0-9-_.]+$"
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "description": "Human-readable reason for the change"
+    }
+  },
+  "additionalProperties": false
+}

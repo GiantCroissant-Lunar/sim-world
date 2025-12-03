@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "war-declared.v1.schema.json",
+  "title": "WarDeclared Event Payload",
+  "description": "Payload for WarDeclared events in Political domain",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-03T00:00:00Z"
+  },
+  "required": ["aggressorStateId", "targetStateId", "casusBelli"],
+  "properties": {
+    "aggressorStateId": {
+      "type": "string",
+      "description": "State declaring war"
+    },
+    "targetStateId": {
+      "type": "string",
+      "description": "State war is declared against"
+    },
+    "casusBelli": {
+      "type": "string",
+      "enum": [
+        "TerritorialDispute",
+        "TradeConflict",
+        "ReligiousWar",
+        "DynasticClaim",
+        "ResourceAccess",
+        "Ideological",
+        "PreemptiveStrike",
+        "AllianceObligation"
+      ],
+      "description": "Justification for war declaration"
+    },
+    "aggressor": {
+      "type": "boolean",
+      "description": "Whether declaring state is the aggressor"
+    },
+    "warType": {
+      "type": "string",
+      "enum": ["Offensive", "Defensive", "Civil", "Religious", "Imperial"],
+      "description": "Type of war being declared"
+    },
+    "claimedTerritoryIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Territories being claimed by aggressor"
+    },
+    "alliedStateIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Allies joining the war on aggressor side"
+    },
+    "targetAlliedStateIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Allies joining the war on target side"
+    },
+    "expectedDuration": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Expected duration in ticks (null if unknown)"
+    },
+    "triggeringEventId": {
+      "type": ["string", "null"],
+      "description": "Event that precipitated war declaration"
+    }
+  },
+  "additionalProperties": false
+}

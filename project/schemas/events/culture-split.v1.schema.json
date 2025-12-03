@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "culture-split.v1.schema.json",
+  "title": "CultureSplit Event Payload",
+  "description": "Payload for CultureSplit events in Culture domain",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-03T00:00:00Z"
+  },
+  "required": ["parentCultureId", "newCultureId", "reason"],
+  "properties": {
+    "parentCultureId": {
+      "type": "string",
+      "description": "Parent culture that split"
+    },
+    "newCultureId": {
+      "type": "string",
+      "description": "ID of new culture created"
+    },
+    "newCultureName": {
+      "type": "string",
+      "description": "Name of new culture"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "ReligiousSchism",
+        "GeographicIsolation",
+        "PoliticalConflict",
+        "CulturalDrift",
+        "ResourceCompetition",
+        "ExternalThreat"
+      ],
+      "description": "Why the culture split"
+    },
+    "divergenceTraits": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Traits that define the new culture's divergence"
+    },
+    "newLanguageId": {
+      "type": ["string", "null"],
+      "description": "New language if language also split (RFC-003)"
+    },
+    "primaryRegionId": {
+      "type": ["string", "null"],
+      "description": "Primary region where new culture establishes"
+    },
+    "separationEventId": {
+      "type": ["string", "null"],
+      "description": "Event that caused the separation (e.g., migration, war)"
+    }
+  },
+  "additionalProperties": false
+}

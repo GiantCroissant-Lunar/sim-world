@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/culture-voice-profile.schema.json",
+  "title": "CultureVoiceProfile",
+  "description": "Schema for culture-specific narrative voice profiles used in SimWorld text generation",
+  "type": "object",
+  "required": [
+    "cultureId",
+    "syntaxStyle",
+    "preferredMetaphors",
+    "formality",
+    "emphasisTopics",
+    "narrativeGrammars"
+  ],
+  "properties": {
+    "cultureId": {
+      "type": "string",
+      "description": "ID of the culture this voice profile belongs to"
+    },
+    "syntaxStyle": {
+      "type": "string",
+      "enum": ["Terse", "Balanced", "Ornate", "Poetic", "Ceremonial"],
+      "description": "Overall sentence structure style"
+    },
+    "preferredMetaphors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Metaphor themes this culture favors (e.g., 'water', 'fire', 'animals')"
+    },
+    "formality": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Formality level: 0.0 (casual) to 1.0 (ceremonial)"
+    },
+    "emphasisTopics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Topics this culture emphasizes in narratives"
+    },
+    "avoidedTopics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Topics this culture downplays or avoids mentioning"
+    },
+    "narrativeGrammars": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Mapping of narrative type to grammar ID",
+      "examples": [
+        {
+          "battle": "voice-riverfolk-battle",
+          "settlement": "voice-riverfolk-settlement",
+          "default": "voice-riverfolk-general"
+        }
+      ]
+    },
+    "parentVoiceId": {
+      "type": "string",
+      "description": "ID of parent voice profile to inherit from (for culture families)"
+    },
+    "dateFormat": {
+      "type": "string",
+      "description": "Preferred date format pattern for this culture"
+    },
+    "numberStyle": {
+      "type": "string",
+      "enum": ["Arabic", "Roman", "Ordinal", "Written"],
+      "default": "Arabic",
+      "description": "How numbers are represented in text"
+    },
+    "honorifics": {
+      "type": "object",
+      "properties": {
+        "ruler": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Titles for rulers (e.g., 'King', 'Emperor')"
+        },
+        "noble": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Titles for nobility"
+        },
+        "common": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Titles for common people"
+        },
+        "religious": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Titles for religious figures"
+        }
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "description": "Honorific titles used by this culture"
+    },
+    "temporalReferences": {
+      "type": "object",
+      "properties": {
+        "past": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Phrases for past events"
+        },
+        "present": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Phrases for current events"
+        },
+        "future": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Phrases for future events"
+        }
+      },
+      "description": "Culture-specific temporal reference phrases"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Additional metadata"
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "cultureId": "culture_river_people",
+      "syntaxStyle": "Poetic",
+      "preferredMetaphors": ["water", "rivers", "fish", "reeds", "floods"],
+      "formality": 0.6,
+      "emphasisTopics": [
+        "trade",
+        "navigation",
+        "seasonal_floods",
+        "fish_harvest"
+      ],
+      "avoidedTopics": ["mountains", "deserts"],
+      "narrativeGrammars": {
+        "battle": "voice-riverfolk-battle",
+        "settlement": "voice-riverfolk-settlement",
+        "trade": "voice-riverfolk-trade",
+        "migration": "voice-riverfolk-migration",
+        "default": "voice-riverfolk-general"
+      },
+      "honorifics": {
+        "ruler": ["River King", "Master of the Waters"],
+        "noble": ["Lord of the Reeds", "Lady of the Banks"],
+        "religious": ["Speaker of the Current", "Voice of the Depths"]
+      }
+    },
+    {
+      "cultureId": "culture_mountain_dwarves",
+      "syntaxStyle": "Terse",
+      "preferredMetaphors": ["stone", "iron", "mountains", "depths", "forging"],
+      "formality": 0.8,
+      "emphasisTopics": ["craftsmanship", "mining", "warfare", "ancestry"],
+      "avoidedTopics": ["seas", "forests"],
+      "narrativeGrammars": {
+        "battle": "voice-dwarf-battle",
+        "crafting": "voice-dwarf-crafting",
+        "settlement": "voice-dwarf-settlement",
+        "default": "voice-dwarf-general"
+      },
+      "numberStyle": "Ordinal",
+      "honorifics": {
+        "ruler": ["High King", "Lord Under the Mountain"],
+        "noble": ["Thane", "Master Smith"],
+        "religious": ["Keeper of the Forge", "Stone Speaker"]
+      }
+    }
+  ]
+}

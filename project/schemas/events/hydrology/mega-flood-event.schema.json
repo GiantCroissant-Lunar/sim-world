@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/hydrology/mega-flood-event.v1.schema.json",
+  "title": "MegaFloodEvent",
+  "description": "Payload for MegaFlood event for catastrophic dam failures",
+  "type": "object",
+  "required": ["source", "peakDischarge", "erosionImpact"],
+  "properties": {
+    "source": {
+      "$ref": "#/$defs/FloodSource",
+      "description": "Source/cause of the megaflood"
+    },
+    "peakDischarge": {
+      "type": "number",
+      "description": "Peak water discharge in cubic meters per second (m³/s)",
+      "minimum": 0
+    },
+    "erosionImpact": {
+      "type": "string",
+      "description": "Geological impact description (e.g., 'CanyonFormation', 'ScablandCreation')"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "FloodSource": {
+      "type": "string",
+      "description": "Sources of megafloods",
+      "enum": ["GlacialLakeBurst", "IceDamFailure", "TsunamiBackwash"]
+    }
+  }
+}

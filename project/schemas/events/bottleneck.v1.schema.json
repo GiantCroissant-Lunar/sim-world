@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "bottleneck.v1.schema.json",
+  "title": "Bottleneck Event Payload",
+  "description": "Payload for population bottleneck events affecting species populations",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-01T00:00:00Z"
+  },
+  "required": ["speciesId", "priorPopulation", "survivingPopulation", "cause"],
+  "properties": {
+    "speciesId": {
+      "type": "string",
+      "description": "ID of the species experiencing the bottleneck"
+    },
+    "priorPopulation": {
+      "type": "integer",
+      "description": "Population before the bottleneck",
+      "minimum": 0
+    },
+    "survivingPopulation": {
+      "type": "integer",
+      "description": "Population after the bottleneck",
+      "minimum": 0
+    },
+    "cause": {
+      "type": "string",
+      "description": "Cause of the bottleneck",
+      "enum": [
+        "climate_change",
+        "volcanic_eruption",
+        "asteroid_impact",
+        "disease",
+        "predation",
+        "habitat_loss",
+        "flood"
+      ]
+    },
+    "regionIds": {
+      "type": "array",
+      "description": "IDs of regions affected",
+      "items": {
+        "type": "string"
+      }
+    },
+    "geneticDiversityLoss": {
+      "type": "number",
+      "description": "Percentage of genetic diversity lost",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "triggeringEventId": {
+      "type": ["string", "null"],
+      "description": "ID of the event that caused this bottleneck"
+    }
+  }
+}

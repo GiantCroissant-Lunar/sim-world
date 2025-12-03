@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/language/orthform.v1.schema.json",
+  "title": "OrthForm",
+  "description": "Latin-style surface form representation of a lexeme",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for orthographic form (e.g., 'orth_river_latin_001')",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "lexemeId": {
+      "type": "string",
+      "description": "ID of the lexeme this orthographic form represents",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "scriptId": {
+      "type": "string",
+      "description": "ID of the script this orthographic form uses (e.g., 'latin', 'runic')",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "surface": {
+      "type": "string",
+      "description": "Surface form of the word in this script (e.g., 'linvaar')",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "derivationChain": {
+      "type": "array",
+      "description": "List of sound change rule IDs applied to create this form",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "default": []
+    },
+    "createdTick": {
+      "type": "integer",
+      "description": "Simulation tick when this orthographic form was created",
+      "minimum": 0
+    },
+    "ipa": {
+      "type": ["string", "null"],
+      "description": "IPA transcription of the pronunciation (e.g., '/linva:r/')"
+    },
+    "languageId": {
+      "type": "string",
+      "description": "ID of the language this orthographic form belongs to",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    }
+  },
+  "required": ["id", "lexemeId", "surface", "languageId"],
+  "additionalProperties": false
+}

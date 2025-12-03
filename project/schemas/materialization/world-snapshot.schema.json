@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/materialization/world-snapshot.schema.json",
+  "title": "WorldSnapshot",
+  "description": "Snapshot of materialized world state at a specific canonical tick.",
+  "type": "object",
+  "required": [
+    "id",
+    "worldId",
+    "tick",
+    "createdAt",
+    "lastEventHash",
+    "eventCount",
+    "collectionHashes",
+    "type",
+    "compressedSizeBytes",
+    "simWorldVersion",
+    "collectionSchemaVersions"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Snapshot identifier (e.g., 'snapshot_world001_10000000')."
+    },
+    "worldId": {
+      "type": "string",
+      "description": "Identifier of the world this snapshot belongs to."
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Canonical tick the snapshot represents."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Real-world timestamp when the snapshot was created."
+    },
+    "lastEventHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA256 hash of the last event included in this snapshot."
+    },
+    "eventCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of events applied up to and including this snapshot."
+    },
+    "collectionHashes": {
+      "type": "object",
+      "description": "Deterministic hashes for each materialized collection at this tick.",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "type": {
+      "type": "string",
+      "enum": ["Full", "Incremental", "LayerSpecific"],
+      "description": "Type of snapshot (full, incremental, or layer-specific)."
+    },
+    "compressedSizeBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Size of the compressed snapshot payload in bytes."
+    },
+    "simWorldVersion": {
+      "type": "string",
+      "description": "Sim-World version that created this snapshot (e.g., '1.2.0'). Used for compatibility checks during snapshot restoration."
+    },
+    "collectionSchemaVersions": {
+      "type": "object",
+      "description": "Schema versions for each collection in the snapshot. Key: collection name, Value: schema version number.",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "additionalProperties": false
+}

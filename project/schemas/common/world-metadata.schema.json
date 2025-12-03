@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/common/world-metadata.schema.json",
+  "title": "WorldMetadata",
+  "description": "Metadata about a world's physical properties, scale, and temporal state. Per RFC-004 §5.1.",
+  "type": "object",
+  "required": ["id", "name", "seed", "canonicalScale"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the world."
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name for the world."
+    },
+    "seed": {
+      "type": "integer",
+      "description": "Random seed used for world generation determinism."
+    },
+    "canonicalScale": {
+      "$ref": "canonical-scale.schema.json",
+      "description": "Defines how canonical spatial units map to real-world measurements."
+    },
+    "createdTick": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Canonical tick when the world was created (typically 0 for genesis)."
+    },
+    "currentTick": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Current simulation tick of the world."
+    },
+    "primordialVocabularySize": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Optional: size of the Primordial vocabulary generated at genesis."
+    }
+  },
+  "additionalProperties": false
+}
