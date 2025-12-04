@@ -40,8 +40,8 @@ This RFC aims to:
 1. **Clarify "what goes where" for each domain** (Climate, Geology, Species, Culture, etc.).
 2. **Align domain code with the contracts/plugins split** from RFC-001.
 3. **Standardize ECS placement**:
-   - Components and entity definitions live in **contracts**.
-   - Systems and pipelines live in **plugins**.
+   - ECS components, entities, and systems live in **plugins**.
+   - Contracts remain ECS-agnostic (domain models + service interfaces).
 4. Provide a **repeatable pattern** that can be piloted for Climate and then applied to other domains.
 
 ---
@@ -55,7 +55,7 @@ This RFC combines two orthogonal axes:
 1. **Layering (from RFC-001)**
 
    - `contracts/` = **What**
-     - Interfaces, models, DTOs, ECS components, entity definitions.
+     - Interfaces, models, DTOs, service contracts.
      - No external dependencies (beyond low-level libraries like `System.*`).
    - `plugins/` = **How**
      - Implementations, ECS systems, storage adapters, orchestration.
@@ -70,7 +70,7 @@ This RFC combines two orthogonal axes:
    - Under each domain, we partition code into:
      - `Abstractions` (contracts)
      - `Events` (domain-specific events)
-     - `Ecs` (ECS-related contracts and systems)
+     - `Ecs` (ECS-related artifacts living in plugins)
 
 ### 3.2 Climate Example Layout
 
@@ -82,9 +82,6 @@ project/
     SimWorld.Climate/
       Abstractions/
       Events/
-      Ecs/
-        Components/
-        Entities/
       Services/
         IService.cs
         ProxyService.cs
@@ -92,6 +89,8 @@ project/
   plugins/
     SimWorld.Climate/
       Ecs/
+        Components/
+        Entities/
         Systems/
       Services/
         Service.cs
@@ -137,9 +136,7 @@ For each domain `{Domain}` (Climate, Geology, Species, Culture, etc.), contracts
 project/contracts/SimWorld.{Domain}/
   Abstractions/
   Events/
-  Ecs/
-    Components/
-    Entities/
+  Services/
 ```
 
 **Rules:**
@@ -149,9 +146,7 @@ project/contracts/SimWorld.{Domain}/
   - No direct persistence.
   - No network calls.
   - No ECS runtime usage (no `World`, `SystemScheduler`, etc.).
-- ECS-related code in contracts is limited to:
-  - Components as pure data containers.
-  - Entity definitions that assemble components into higher-level concepts.
+- Contracts define domain models, DTOs, and service interfaces; **all ECS details live in plugins**.
 
 Contracts may depend on:
 
@@ -165,9 +160,11 @@ Plugins for each domain `{Domain}` live under:
 ```text
 project/plugins/SimWorld.{Domain}/
   Ecs/
+    Components/
+    Entities/
     Systems/
   Services/
-    {Domain}Service.cs
+    Service.cs
   (future: Pipelines/, Materializers/, etc.)
 ```
 
@@ -175,7 +172,7 @@ project/plugins/SimWorld.{Domain}/
 
 - May depend on external libraries (Arch ECS, RulesEngine, ArangoDB client, logging, DI, etc.).
 - Implement **behavior**:
-  - ECS systems that mutate components and emit events.
+  - ECS components, entities, and systems that together model the simulation state and behavior for the domain.
   - Domain services that encapsulate complex orchestration logic and expose a stable entry point for hosts/APIs.
 - Must **not** write directly to storage (follows RFC-001 §3.5 data flow):
   - **Clients/hosts** call domain services.
@@ -225,28 +222,19 @@ Events are split into two conceptual layers:
   - New domain work SHOULD prefer the domain-sliced structure.
   - Migration from `SimWorld.Events` to per-domain `SimWorld.{Domain}.Events` can be done incrementally.
 
-### 4.4 ECS: Components vs Systems
+### 4.4 ECS Placement
 
-This RFC refines the guidance in RFC-012 (ECS Architecture & Multi-World) to clarify where ECS pieces live:
+This RFC clarifies that ECS is a **plugin-only concern**:
 
-- **Components (data)**
+- **Contracts**
 
-  - Live in **contracts** under `SimWorld.{Domain}/Ecs/Components`.
-  - No behavior, just data fields and optionally lightweight validation helpers.
+  - Do not define ECS components, entities, or systems.
+  - May define DTOs/state models that plugin ECS maps to/from as needed.
 
-- **Entity definitions (composition)**
-
-  - Live in **contracts** under `SimWorld.{Domain}/Ecs/Entities`.
-  - Define which components constitute a logical entity type (e.g., `ClimateCell`, `ClimateBandRegion`).
-
-- **Systems (behavior)**
-
-  - Live in **plugins** under `SimWorld.{Domain}/Ecs/Systems`.
-  - Contain the actual ECS logic (Arch systems) that read/write components and emit events.
-
-- **Global ECS runtime**
-  - The core ECS runtime (e.g., `SimulationWorld`, `SystemScheduler`, base `EvolutionSystem`) remains in `SimWorld.Ecs` under `project/plugins` as per RFC-001 and RFC-012.
-  - Domain-specific ECS plugins (e.g., `SimWorld.Climate/Ecs/Systems`) integrate with this runtime.
+- **Plugins**
+  - All ECS artifacts (components, entities, systems) live under `SimWorld.{Domain}/Ecs` in plugins.
+  - `SimWorld.Ecs` continues to host the shared runtime (worlds, scheduler, base systems) as per RFC-012.
+  - Domain-specific ECS code in `plugins/SimWorld.{Domain}/Ecs` integrates with this runtime.
 
 ### 4.5 Domain Services (Façade over ECS)
 
@@ -316,6 +304,254 @@ This RFC adopts a **service-first** view of domain orchestration:
   - Are loaded by a PluginArchi-compatible host as described in PluginArchi RFC-0005 (hosting) and made available to selection strategies from PluginArchi RFC-0004 (registry & selectors).
 - `ProxyService` uses the underlying PluginArchi registry/selector abstractions to find and delegate to the appropriate `Service` implementation(s) without static references to concrete plugin types.
 
+### 4.7 Storage Layout (Contracts vs Backends)
+
+This RFC defines a **three-capability storage architecture** that enables independent backend selection for events, documents, and graphs.
+
+#### 4.7.1 Storage Capabilities
+
+Sim-World has three orthogonal storage concerns:
+
+| Capability         | Purpose                                    | Core Interface   | Example Backends                   |
+| ------------------ | ------------------------------------------ | ---------------- | ---------------------------------- |
+| **Event Store**    | Immutable append-only log with hash chains | `IEventStore`    | ArangoDB, PostgreSQL, EventStoreDB |
+| **Document Store** | Materialized entity CRUD operations        | `IDocumentStore` | ArangoDB, MongoDB, PostgreSQL      |
+| **Graph Store**    | Relationship traversal and path queries    | `IGraphStore`    | ArangoDB, Neo4j, PostgreSQL (CTEs) |
+
+**Key principle:** These capabilities are **independent** - hosts can mix and match backends based on operational requirements (e.g., ArangoDB for events + MongoDB for documents + Neo4j for graphs).
+
+#### 4.7.2 Storage Abstractions (Contracts)
+
+Storage-agnostic interfaces are defined in `project/contracts/SimWorld.Abstractions/Storage/`:
+
+- **`IEventStore`**
+
+  - `AppendAsync()` - Add events with automatic hash chain maintenance
+  - `GetEventsAsync()` - Query events with filtering (tick range, domain layer, entity type)
+  - `VerifyChainAsync()` - Validate hash chain integrity
+  - `CreateGenesisAsync()` - Initialize world with genesis event
+  - Reference: RFC-002 (Event Sourcing & Hash Chain)
+
+- **`IDocumentStore`**
+
+  - `GetAsync<T>()`, `QueryAsync<T>()` - Fetch documents with optional filtering
+  - `UpsertAsync<T>()`, `DeleteAsync()` - Modify documents
+  - `BulkInsertAsync<T>()` - Batch operations for materialization
+  - Used by: Projectors, domain repositories
+
+- **`IGraphStore`**
+
+  - `TraverseOutboundAsync<T>()`, `TraverseInboundAsync<T>()`, `TraverseAnyAsync<T>()` - Edge traversal
+  - `ShortestPathAsync<T>()` - Path finding
+  - `CreateEdgeAsync()`, `DeleteEdgeAsync()` - Edge management
+  - Used by: Readers for ancestry, etymology, causality queries
+
+- **`ISnapshotStore`**
+  - `SaveSnapshotAsync()`, `GetNearestSnapshotAsync()` - World state snapshots for replay acceleration
+
+**Additional abstractions (to be added):**
+
+- **`IProjectionStore`** - Checkpoint and materialization metadata storage
+  - `SaveCheckpointAsync()`, `GetCheckpointAsync()` - Track projection progress
+  - Decouples projection infrastructure from specific backends
+
+#### 4.7.3 Backend Plugin Structure
+
+Backend implementations are organized by **capability** under `project/plugins/`:
+
+```text
+project/plugins/
+
+  # Capability-specific backends
+  SimWorld.Storage.Events.ArangoDB/
+    - Implements: IEventStore
+    - Dependencies: ArangoDB.Client
+
+  SimWorld.Storage.Documents.ArangoDB/
+    - Implements: IDocumentStore, domain repositories
+    - Dependencies: ArangoDB.Client
+
+  SimWorld.Storage.Documents.MongoDB/
+    - Implements: IDocumentStore, domain repositories
+    - Dependencies: MongoDB.Driver
+
+  SimWorld.Storage.Graphs.ArangoDB/
+    - Implements: IGraphStore
+    - Dependencies: ArangoDB.Client
+
+  SimWorld.Storage.Graphs.Neo4j/
+    - Implements: IGraphStore
+    - Dependencies: Neo4j.Driver
+
+  # Unified backend (for databases supporting multiple capabilities)
+  SimWorld.Storage.Unified.ArangoDB/
+    - Implements: IEventStore, IDocumentStore, IGraphStore
+    - Optimized for all-ArangoDB deployments (single connection pool)
+    - Dependencies: All three capability plugins above
+```
+
+**Rules for backend plugins:**
+
+1. **Single responsibility** - Each plugin implements one capability (events, documents, or graphs)
+2. **PluginArchi integration** - All plugins expose registration via PluginArchi abstractions
+3. **Configuration-driven selection** - Backends selected via DI registration, not compile-time references
+4. **Independent versioning** - Each backend plugin has its own version and release cycle
+
+**Unified backend pattern:**
+
+For databases that naturally support multiple capabilities (e.g., ArangoDB, PostgreSQL), the **unified plugin** pattern provides:
+
+- Single connection pool across all capabilities
+- Optimized cross-capability operations (e.g., graph queries on materialized documents)
+- Simplified configuration for single-database deployments
+- Internally delegates to capability-specific implementations
+
+#### 4.7.4 Configuration & Dependency Injection
+
+**Host registration example:**
+
+```csharp
+// Option 1: Unified backend (simple, optimized for single DB)
+services.AddArangoDbStorage(config); // Registers all three capabilities
+
+// Option 2: Hybrid backends (best-of-breed selection)
+services
+    .AddArangoDbEventStore(eventConfig)
+    .AddMongoDbDocumentStore(docConfig)
+    .AddNeo4jGraphStore(graphConfig);
+
+// Option 3: Profile-based configuration
+services.AddStorageBackends(context.Configuration.GetSection("StorageProfile"));
+```
+
+**Storage profile example (appsettings.json):**
+
+```json
+{
+  "StorageProfile": {
+    "Events": "ArangoDB",
+    "Documents": "MongoDB",
+    "Graphs": "Neo4j"
+  },
+  "ArangoDB": { "Url": "http://localhost:8529", "Database": "simworld" },
+  "MongoDB": { "ConnectionString": "mongodb://localhost:27017" },
+  "Neo4j": { "Uri": "bolt://localhost:7687" }
+}
+```
+
+#### 4.7.5 Domain Repositories
+
+Domain-specific repositories (e.g., `ICultureRepository`, `ISettlementRepository`) are:
+
+- **Interfaces** defined in `project/contracts/SimWorld.Abstractions/` (storage-agnostic)
+- **Implementations** provided by document store backend plugins
+- **Registration** via `services.AddDomainRepositories()` extension method
+
+**Implementation strategies:**
+
+1. **Per-backend implementations** (current approach)
+
+   - Each document backend provides repository implementations
+   - Allows backend-specific optimizations
+   - More code, but full control
+
+2. **Generic repositories** (future option)
+   - Single `GenericDocumentRepository<T>` backed by `IDocumentStore`
+   - Less code, but may sacrifice backend-specific features
+   - Recommended for new repositories
+
+**Recommendation:** Use per-backend implementations for now, migrate to generic repositories as patterns stabilize.
+
+#### 4.7.6 Materialization Infrastructure Decoupling
+
+Projection infrastructure (projectors, readers, checkpoint management) must **not depend on specific backends**:
+
+- **Current state:** `ArangoProjectionContext`, `CheckpointManager` have direct ArangoDB dependencies
+- **Target state:** All infrastructure uses `IProjectionStore` abstraction
+- **Migration path:**
+  1. Extract `IProjectionStore` interface
+  2. Create `ArangoProjectionStore : IProjectionStore` in `SimWorld.Storage.Documents.ArangoDB`
+  3. Refactor `ProjectionContext` and `CheckpointManager` to use `IProjectionStore`
+  4. Rename `Arango*Reader` classes to neutral names (they already use `IDocumentStore`/`IGraphStore`)
+
+#### 4.7.7 Testing Strategy
+
+**Contract tests** verify backend implementations conform to storage interfaces:
+
+```csharp
+// Abstract base test class
+public abstract class DocumentStoreContractTests
+{
+    protected abstract IDocumentStore CreateStore();
+
+    [Fact]
+    public async Task Upsert_NewDocument_CanBeRetrieved() { /* ... */ }
+}
+
+// Concrete test for each backend
+public class ArangoDocumentStoreTests : DocumentStoreContractTests
+{
+    protected override IDocumentStore CreateStore()
+        => new ArangoDocumentStore(/* ... */);
+}
+
+public class MongoDocumentStoreTests : DocumentStoreContractTests
+{
+    protected override IDocumentStore CreateStore()
+        => new MongoDocumentStore(/* ... */);
+}
+```
+
+**In-memory implementations** for fast unit tests:
+
+- `InMemoryEventStore`, `InMemoryDocumentStore`, `InMemoryGraphStore`
+- No external dependencies
+- Deterministic behavior for testing
+
+#### 4.7.8 Migration Path
+
+**Phase 1 (Current):** Monolithic `SimWorld.Storage.ArangoDB` plugin
+
+**Phase 2 (Next):** Split into capability-specific plugins
+
+1. Create `SimWorld.Storage.Events.ArangoDB/`, `SimWorld.Storage.Documents.ArangoDB/`, `SimWorld.Storage.Graphs.ArangoDB/`
+2. Move implementations from monolithic plugin to new plugins
+3. Create `SimWorld.Storage.Unified.ArangoDB/` as facade over all three
+4. Update DI registration to use new structure
+5. **Backward compatibility:** Keep legacy `SimWorld.Storage.ArangoDB` plugin as alias
+
+**Phase 3 (Future):** Add alternative backends
+
+1. Implement `SimWorld.Storage.Documents.MongoDB/` as proof of concept
+2. Add contract tests for MongoDB implementation
+3. Validate hybrid configuration (ArangoDB events + MongoDB documents)
+
+**Phase 4 (Production):** Operational readiness
+
+1. Performance benchmarking across backends
+2. Migration tooling for backend transitions
+3. Health checks and monitoring for hybrid configurations
+
+#### 4.7.9 Backend Selection Criteria
+
+**When to use each backend:**
+
+| Backend          | Event Store  | Document Store | Graph Store  | Best For                                    |
+| ---------------- | ------------ | -------------- | ------------ | ------------------------------------------- |
+| **ArangoDB**     | ✅ Excellent | ✅ Excellent   | ✅ Excellent | All-in-one simplicity, current MVP          |
+| **MongoDB**      | ⚠️ Adequate  | ✅ Excellent   | ❌ Poor      | Document-heavy workloads                    |
+| **Neo4j**        | ❌ Poor      | ❌ Poor        | ✅ Excellent | Graph-heavy workloads (etymology, ancestry) |
+| **PostgreSQL**   | ✅ Excellent | ✅ Excellent   | ⚠️ Adequate  | OLTP, strong consistency                    |
+| **EventStoreDB** | ✅ Excellent | ❌ N/A         | ❌ N/A       | Event sourcing specialist                   |
+
+**Recommended configurations:**
+
+- **MVP/Development:** ArangoDB for all (unified backend)
+- **Production (scale):** EventStoreDB + ArangoDB (events separate, docs/graphs together)
+- **Production (best-of-breed):** EventStoreDB + MongoDB + Neo4j (specialized backends)
+
+**NOTE:** Sim-World does **not** require distributed transactions across backends - event sourcing boundaries are respected, and each capability operates independently.
+
 ---
 
 ## 5. Climate Domain: Concrete Example
@@ -338,17 +574,10 @@ project/contracts/SimWorld.Climate/
     ClimateBandShifted.cs
     ...
 
-  Ecs/
-    Components/
-      TemperatureComponent.cs
-      HumidityComponent.cs
-      ClimateZoneComponent.cs
-      ...
-
-    Entities/
-      ClimateCell.cs        # composition of spatial + climate components
-      ClimateBandRegion.cs  # regional climate aggregate entity
-      ...
+  Services/
+    IService.cs
+    ProxyService.cs
+    ...
 ```
 
 Contracts for Climate may depend on:
@@ -362,11 +591,24 @@ Contracts for Climate may depend on:
 ```text
 project/plugins/SimWorld.Climate/
   Ecs/
+    Components/
+      TemperatureComponent.cs
+      HumidityComponent.cs
+      ClimateZoneComponent.cs
+      ...
+    Entities/
+      ClimateCell.cs        # composition of spatial + climate components
+      ClimateBandRegion.cs  # regional climate aggregate entity
+      ...
     Systems/
       ClimateSimulationSystem.cs
       TemperatureDriftSystem.cs
       PrecipitationUpdateSystem.cs
       ...
+
+  Services/
+    Service.cs
+    ...
 ```
 
 Climate ECS systems:
@@ -385,8 +627,8 @@ Climate ECS systems:
 To minimize risk, this RFC recommends using **Climate** as the pilot domain for the domain-sliced structure:
 
 1. **Introduce new projects/folders** under `project/contracts` and `project/plugins` following the layout in §3.2.
-2. **Add initial Climate contracts and components** in `SimWorld.Climate/Abstractions` and `SimWorld.Climate/Ecs/Components`.
-3. **Create Climate ECS systems** in `project/plugins/SimWorld.Climate/Ecs/Systems` and wire them into the existing ECS runtime.
+2. **Add initial Climate contracts** in `SimWorld.Climate/Abstractions`, `SimWorld.Climate/Events`, and `SimWorld.Climate/Services/IService`.
+3. **Create Climate ECS artifacts** in `project/plugins/SimWorld.Climate/Ecs` (components, entities, systems) and wire them into the existing ECS runtime.
 4. **Emit Climate events** via `SimWorld.Climate/Events` and integrate them with the event store and hash chain (RFC-002).
 
 ### 6.2 Extending to Other Domains
@@ -400,8 +642,8 @@ Once the Climate pilot is stable, apply the same pattern to other domains:
 
 Each domain should:
 
-- Introduce `Abstractions`, `Events`, and `Ecs` (Components/Entities) under `project/contracts/SimWorld.{Domain}`.
-- Introduce `Ecs/Systems` under `project/plugins/SimWorld.{Domain}`.
+- Introduce `Abstractions`, `Events`, and `Services` under `project/contracts/SimWorld.{Domain}`.
+- Introduce `Ecs` (Components/Entities/Systems) under `project/plugins/SimWorld.{Domain}`.
 
 ### 6.3 Interaction with Existing Projects
 
