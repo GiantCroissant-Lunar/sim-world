@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
+    <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
+    <ProjectReference Include="..\SimWorld.Storage.ArangoDB.Infrastructure\SimWorld.Storage.ArangoDB.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ArangoDB.Client" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+</Project>

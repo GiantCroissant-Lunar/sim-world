@@ -3,7 +3,7 @@ using ArangoDB.Client;
 namespace SimWorld.Storage.ArangoDB;
 
 [CollectionProperty(CollectionName = "river_segments")]
-internal sealed class ArangoRiverSegmentDocument
+public sealed class ArangoRiverSegmentDocument
 {
     [DocumentProperty(Identifier = IdentifierType.Key)]
     public string Key { get; set; } = string.Empty;
