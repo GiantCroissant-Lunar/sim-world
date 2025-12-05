@@ -350,7 +350,7 @@ public async Task<Culture?> GetByIdAsync(string id)
 
 ### 6.1 Attribute Definitions
 
-**Project:** `SimWorld.Storage.Attributes` (new)
+**Project:** `contracts/SimWorld.Storage/SimWorld.Storage.csproj` (new)
 
 ```csharp
 namespace SimWorld.Storage;
@@ -433,7 +433,7 @@ public enum TraversalDirection
 
 ### 6.2 Generator Implementation
 
-**Project:** `SimWorld.Storage.Generators` (new)
+**Project:** `source-generators/SimWorld.Storage.Generators/SimWorld.Storage.Generators.csproj` (new)
 
 ```csharp
 using Microsoft.CodeAnalysis;
@@ -806,15 +806,21 @@ public async Task<Culture?> GetByIdAsync(string id)
 
 ## 8. Implementation Plan
 
+**Project Structure:**
+
+- **Attributes**: `project/contracts/SimWorld.Storage/` (new contract project)
+- **Generator**: `project/source-generators/SimWorld.Storage.Generators/` (new generator project)
+- **Generated Code**: Lives in `project/plugins/SimWorld.Storage.*.ArangoDB/Repositories/*.g.cs`
+
 ### Phase 1: Core Generator (Week 1-2)
 
 **Deliverables:**
 
-- [x] `SimWorld.Storage.Attributes` project with attributes
-- [x] `SimWorld.Storage.Generators` project with Roslyn generator
-- [x] Generate standard CRUD methods (GetById, List, Add, Update, Delete)
-- [x] Integration with Mapperly mappers
-- [x] Unit tests for generator logic
+- [ ] `SimWorld.Storage` project with attributes
+- [ ] `SimWorld.Storage.Generators` project with Roslyn generator
+- [ ] Generate standard CRUD methods (GetById, List, Add, Update, Delete)
+- [ ] Integration with Mapperly mappers
+- [ ] Unit tests for generator logic
 
 **Success Criteria:**
 
@@ -826,10 +832,10 @@ public async Task<Culture?> GetByIdAsync(string id)
 
 **Deliverables:**
 
-- [x] `[AqlQuery]` attribute implementation
-- [x] Parameter extraction from method signatures
-- [x] AQL query execution wrapper generation
-- [x] Integration tests for custom queries
+- [ ] `[AqlQuery]` attribute implementation
+- [ ] Parameter extraction from method signatures
+- [ ] AQL query execution wrapper generation
+- [ ] Integration tests for custom queries
 
 **Success Criteria:**
 
@@ -840,9 +846,9 @@ public async Task<Culture?> GetByIdAsync(string id)
 
 **Deliverables:**
 
-- [x] `[GraphTraversal]` attribute implementation
-- [x] Graph query generation for Graphs.ArangoDB plugin
-- [x] Edge relationship handling
+- [ ] `[GraphTraversal]` attribute implementation
+- [ ] Graph query generation for Graphs.ArangoDB plugin
+- [ ] Edge relationship handling
 
 **Success Criteria:**
 
@@ -853,10 +859,10 @@ public async Task<Culture?> GetByIdAsync(string id)
 
 **Deliverables:**
 
-- [x] Migrate 3 pilot repositories (Culture, Settlement, Geology)
-- [x] Performance benchmarking (generated vs. hand-written)
-- [x] Documentation and examples
-- [x] Migrate remaining 12 repositories
+- [ ] Migrate 3 pilot repositories (Culture, Settlement, Geology)
+- [ ] Performance benchmarking (generated vs. hand-written)
+- [ ] Documentation and examples
+- [ ] Migrate remaining 12 repositories
 
 **Success Criteria:**
 
