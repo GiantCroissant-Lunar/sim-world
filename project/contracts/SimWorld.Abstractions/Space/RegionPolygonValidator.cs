@@ -90,6 +90,22 @@ public static class RegionPolygonValidator
         => SignedArea(vertices) > 0;
 
     /// <summary>
+    /// Ensures a polygon has counter-clockwise winding.
+    /// Reverses vertices if necessary.
+    /// </summary>
+    /// <param name="vertices">The polygon vertices.</param>
+    /// <returns>Vertices in counter-clockwise order.</returns>
+    public static IReadOnlyList<Point2> EnsureCounterClockwise(IReadOnlyList<Point2> vertices)
+    {
+        if (IsCounterClockwise(vertices))
+            return vertices;
+
+        var reversed = new List<Point2>(vertices);
+        reversed.Reverse();
+        return reversed;
+    }
+
+    /// <summary>
     /// Checks if a polygon is simple (does not self-intersect).
     /// </summary>
     /// <param name="vertices">The polygon vertices.</param>
@@ -298,4 +314,58 @@ public static class RegionPolygonValidator
 
         return result;
     }
+
+    /// <summary>
+    /// Validates a region polygon and returns a structured result.
+    /// </summary>
+    /// <param name="vertices">The polygon vertices to validate.</param>
+    /// <returns>Validation result with all errors.</returns>
+    public static PolygonValidationResult Validate(IReadOnlyList<Point2> vertices)
+    {
+        var errors = new List<string>();
+
+        if (vertices.Count < 3)
+            errors.Add("Polygon must have at least 3 vertices");
+
+        if (vertices.Count >= 3 && !IsCounterClockwise(vertices))
+            errors.Add("Polygon must be counter-clockwise");
+
+        if (vertices.Count >= 3 && !IsSimple(vertices))
+            errors.Add("Polygon must be simple (no self-intersection)");
+
+        var area = vertices.Count >= 3 ? Math.Abs(SignedArea(vertices)) : 0;
+        if (area < MinAreaClu2)
+            errors.Add($"Polygon area ({area:F2} CLU²) below minimum ({MinAreaClu2} CLU²)");
+
+        if (vertices.Count >= 3 && IsSliver(vertices))
+            errors.Add("Polygon is a sliver (too thin)");
+
+        return new PolygonValidationResult
+        {
+            IsValid = errors.Count == 0,
+            Errors = errors
+        };
+    }
+
+    /// <summary>
+    /// Checks if two points are approximately equal within epsilon.
+    /// </summary>
+    public static bool ApproximatelyEqual(Point2 a, Point2 b)
+        => Math.Abs(a.X - b.X) < Epsilon && Math.Abs(a.Y - b.Y) < Epsilon;
+}
+
+/// <summary>
+/// Result of polygon validation containing all errors found.
+/// </summary>
+public sealed record PolygonValidationResult
+{
+    /// <summary>
+    /// Whether the polygon is valid.
+    /// </summary>
+    public required bool IsValid { get; init; }
+
+    /// <summary>
+    /// List of validation errors.
+    /// </summary>
+    public required IReadOnlyList<string> Errors { get; init; }
 }
