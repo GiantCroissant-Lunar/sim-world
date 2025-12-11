@@ -5,7 +5,7 @@ using SimWorld.Abstractions.EventSourcing;
 using SimWorld.Geology.Ecs.Systems;
 using SimWorld.Geology.Policies;
 using SimWorld.Geology.Services;
-using SimWorld.Geology.Abstractions;
+using SimWorld.Abstractions.Geology;
 
 namespace SimWorld.Geology.Ecs;
 
@@ -30,6 +30,7 @@ public static class GeologyServiceCollectionExtensions
         services.AddSingleton<TerrainSourceManager>();
         services.AddSingleton<ITerrainKeyframeService, TerrainKeyframeService>();
         services.AddSingleton<IHeightfieldKeyframeStore, InMemoryHeightfieldKeyframeStore>();
+        services.AddSingleton<IHeightfieldService, HeightfieldService>();
 
         // Significance policies
         services.AddSingleton<ISignificancePolicy, GeologySignificancePolicy>(sp =>
