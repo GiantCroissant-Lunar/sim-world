@@ -1,0 +1,14 @@
+<!--
+  Props file to add SimWorld.Storage.Generators as an analyzer/source generator.
+  Import this in plugin projects that want to use [ArangoRepository] code generation.
+
+  Usage in .csproj:
+    <Import Project="..\..\source-generators\SimWorld.Storage.Generators.Local.props" />
+-->
+<Project>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)SimWorld.Storage.Generators\SimWorld.Storage.Generators.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>
