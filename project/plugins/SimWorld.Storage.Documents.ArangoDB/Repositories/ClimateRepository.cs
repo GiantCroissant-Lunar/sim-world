@@ -4,8 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions;
-using SimWorld.Abstractions.Climate;
+using SimWorld.Climate.Abstractions;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 

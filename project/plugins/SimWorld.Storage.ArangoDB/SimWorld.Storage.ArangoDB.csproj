@@ -7,8 +7,11 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Climate\SimWorld.Climate.Contracts.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Hydrology\SimWorld.Hydrology.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Political\SimWorld.Political.Contracts.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Settlement\SimWorld.Settlement.Contracts.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />

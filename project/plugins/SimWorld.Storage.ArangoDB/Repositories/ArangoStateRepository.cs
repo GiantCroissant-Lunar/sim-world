@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Political;
+using SimWorld.Political;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 

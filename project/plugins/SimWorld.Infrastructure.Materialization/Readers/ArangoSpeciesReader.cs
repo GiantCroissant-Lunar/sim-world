@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Storage;
-using SimWorld.Abstractions.Biology;
+using SimWorld.Species.Abstractions;
+using SimWorld.Species.Abstractions.Readers;
 
 namespace SimWorld.Infrastructure.Materialization.Readers;
 
@@ -34,39 +34,39 @@ public sealed class ArangoSpeciesReader : ISpeciesReader
     }
 
     /// <inheritdoc />
-    public async Task<Species?> GetByIdAsync(string speciesId, CancellationToken ct = default)
+    public async Task<SimWorld.Species.Abstractions.Species?> GetByIdAsync(string speciesId, CancellationToken ct = default)
     {
-        return await _documentStore.GetAsync<Species>(CollectionName, speciesId, ct).ConfigureAwait(false);
+        return await _documentStore.GetAsync<SimWorld.Species.Abstractions.Species>(CollectionName, speciesId, ct).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
-    public async IAsyncEnumerable<Species> GetExtantSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
+    public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetExtantSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
         var filter = "doc.Status == 'Extant' OR doc.ExtinctTick == null";
-        await foreach (var species in _documentStore.QueryAsync<Species>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(CollectionName, filter, ct).ConfigureAwait(false))
         {
             yield return species;
         }
     }
 
     /// <inheritdoc />
-    public async IAsyncEnumerable<Species> GetExtinctSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
+    public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetExtinctSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
         var filter = "doc.Status == 'Extinct' OR doc.ExtinctTick != null";
-        await foreach (var species in _documentStore.QueryAsync<Species>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(CollectionName, filter, ct).ConfigureAwait(false))
         {
             yield return species;
         }
     }
 
     /// <inheritdoc />
-    public async IAsyncEnumerable<Species> GetDescendantsAsync(
+    public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetDescendantsAsync(
         string ancestorId,
         int maxDepth = 10,
         [EnumeratorCancellation] CancellationToken ct = default)
     {
         // Use graph traversal to find all descendants
-        await foreach (var species in _graphStore.TraverseOutboundAsync<Species>(
+        await foreach (var species in _graphStore.TraverseOutboundAsync<SimWorld.Species.Abstractions.Species>(
             $"{CollectionName}/{ancestorId}",
             EvolvesFromEdge,
             1,
@@ -78,13 +78,13 @@ public sealed class ArangoSpeciesReader : ISpeciesReader
     }
 
     /// <inheritdoc />
-    public async IAsyncEnumerable<Species> GetAncestryAsync(
+    public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetAncestryAsync(
         string speciesId,
         int maxDepth = 10,
         [EnumeratorCancellation] CancellationToken ct = default)
     {
         // Use graph traversal to find all ancestors (reverse direction)
-        await foreach (var species in _graphStore.TraverseInboundAsync<Species>(
+        await foreach (var species in _graphStore.TraverseInboundAsync<SimWorld.Species.Abstractions.Species>(
             $"{CollectionName}/{speciesId}",
             EvolvesFromEdge,
             1,
@@ -96,20 +96,20 @@ public sealed class ArangoSpeciesReader : ISpeciesReader
     }
 
     /// <inheritdoc />
-    public async IAsyncEnumerable<Species> GetByHabitatAsync(string habitat, [EnumeratorCancellation] CancellationToken ct = default)
+    public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetByHabitatAsync(string habitat, [EnumeratorCancellation] CancellationToken ct = default)
     {
         var filter = $"'{habitat}' IN doc.PreferredHabitats";
-        await foreach (var species in _documentStore.QueryAsync<Species>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(CollectionName, filter, ct).ConfigureAwait(false))
         {
             yield return species;
         }
     }
 
     /// <inheritdoc />
-    public async IAsyncEnumerable<Species> GetIntelligentSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
+    public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetIntelligentSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
         var filter = "doc.IsIntelligent == true";
-        await foreach (var species in _documentStore.QueryAsync<Species>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(CollectionName, filter, ct).ConfigureAwait(false))
         {
             yield return species;
         }
