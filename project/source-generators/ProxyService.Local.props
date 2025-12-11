@@ -1,5 +1,15 @@
 <Project>
-  <ItemGroup>
+  <PropertyGroup>
+    <!--
+      Local toggle to enable ProxyService source generator as a project reference.
+      Disabled by default to avoid dragging the external plugin-archi projects into
+      the restore graph, which can participate in circular dependency chains.
+      Set UseLocalProxyServiceAnalyzers=true when explicitly developing the generator.
+    -->
+    <UseLocalProxyServiceAnalyzers Condition="'$(UseLocalProxyServiceAnalyzers)' == ''">false</UseLocalProxyServiceAnalyzers>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UseLocalProxyServiceAnalyzers)' == 'true'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\..\plugin-archi\src\PluginArchi.SourceGenerators.Proxy\PluginArchi.SourceGenerators.Proxy.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
