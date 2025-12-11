@@ -1,7 +1,10 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Abstractions;
-using SimWorld.EventSourcing;
+using SimWorld.Abstractions.Primordial;
+using SimWorld.Culture.Abstractions;
+using SimWorld.Language.Abstractions;
+using SimWorld.Settlement;
 using SimWorld.Storage.ArangoDB.Repositories;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -20,6 +23,12 @@ public static class SimWorldArangoRepositoryServiceCollectionExtensions
         services.AddScoped<IGeologyRepository, GeologyRepository>();
         services.AddScoped<IClimateRepository, ClimateRepository>();
         services.AddScoped<IHydrologyRepository, HydrologyRepository>();
+
+        // Culture, settlement, language, and primordial repositories
+        services.AddScoped<ICultureRepository, ArangoCultureRepository>();
+        services.AddScoped<ISettlementRepository, ArangoSettlementRepository>();
+        services.AddScoped<ILanguageRepository, ArangoLanguageRepository>();
+        services.AddScoped<IPrimordialLexemeRepository, ArangoPrimordialLexemeRepository>();
 
         return services;
     }
