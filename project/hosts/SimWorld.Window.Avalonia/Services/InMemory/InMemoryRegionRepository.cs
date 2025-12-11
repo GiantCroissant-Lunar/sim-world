@@ -73,6 +73,25 @@ public sealed class InMemoryRegionRepository : IRegionRepository
         }
     }
 
+    public Task<List<Region>> GetByLevelAsync(int level, CancellationToken cancellationToken = default)
+    {
+        lock (_lock)
+        {
+            var regions = _regions.Values
+                .Where(r => r.Level == level)
+                .ToList();
+            return Task.FromResult(regions);
+        }
+    }
+
+    public Task<List<Region>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        lock (_lock)
+        {
+            return Task.FromResult(_regions.Values.ToList());
+        }
+    }
+
     /// <summary>
     /// Gets all regions (for debugging/inspection).
     /// </summary>

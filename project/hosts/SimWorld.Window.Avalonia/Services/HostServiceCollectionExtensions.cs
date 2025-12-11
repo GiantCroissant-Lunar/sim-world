@@ -1,9 +1,13 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Space;
 using SimWorld.EventSourcing;
 using SimWorld.Host.Abstractions;
+using SimWorld.Storage.ArangoDB;
 using SimWorld.Window.Avalonia.Services.InMemory;
+using SimWorld.Window.Avalonia.Services.KeyboardShortcuts;
+using SimWorld.Window.Avalonia.Services.Settings;
 
 namespace SimWorld.Window.Avalonia.Services;
 
@@ -78,6 +82,61 @@ public static class HostServiceCollectionExtensions
         // Register WorldStateProjector which implements IProjector
         services.AddSingleton<SimWorld.Projectors.WorldStateProjector>();
         services.AddSingleton<IProjector>(sp => sp.GetRequiredService<SimWorld.Projectors.WorldStateProjector>());
+
+        return services;
+    }
+
+    /// <summary>
+    /// Adds the ArangoDB-backed world state reader with all required dependencies.
+    /// This is the production setup for RFC-014 Phase 2.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configuration">Configuration containing ArangoDB connection settings.</param>
+    /// <returns>The service collection for chaining.</returns>
+    public static IServiceCollection AddArangoWorldStateReader(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // Bind ArangoDB options from configuration
+        var arangoSection = configuration.GetSection("ArangoDB");
+        var options = new ArangoDbOptions
+        {
+            Url = arangoSection["Url"] ?? "http://localhost:8529",
+            Database = arangoSection["Database"] ?? "simworld",
+            Username = arangoSection["Username"],
+            Password = arangoSection["Password"]
+        };
+
+        // Register ArangoDbContext as singleton
+        services.AddSingleton(options);
+        services.AddSingleton<ArangoDbContext>();
+
+        // Register ArangoDB repositories (from SimWorld.Storage.ArangoDB)
+        services.AddSimWorldArangoRepositories();
+
+        // Register EventStore which wraps IEventStoreRepository
+        services.AddSingleton<IEventStore, EventStore>();
+
+        // Register the ProjectedWorldStateReader
+        services.AddProjectedWorldStateReader();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Adds Phase 3 services: settings, themes, and keyboard shortcuts.
+    /// RFC-014 Phase 3: Polish features.
+    /// </summary>
+    public static IServiceCollection AddPhase3Services(this IServiceCollection services)
+    {
+        // Settings service for user preferences persistence
+        services.AddSingleton<ISettingsService, JsonSettingsService>();
+
+        // Theme service for dark/light switching
+        services.AddSingleton<ThemeService>();
+
+        // Keyboard shortcut service
+        services.AddSingleton<KeyboardShortcutService>();
 
         return services;
     }

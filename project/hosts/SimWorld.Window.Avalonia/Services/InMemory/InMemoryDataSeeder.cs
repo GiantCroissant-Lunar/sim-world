@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Window.Avalonia.Services.InMemory;
 

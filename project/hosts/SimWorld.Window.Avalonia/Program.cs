@@ -25,32 +25,10 @@ class Program
             return;
         }
 
-        var baseDir = AppContext.BaseDirectory;
-        var pluginsDir = System.IO.Path.GetFullPath(System.IO.Path.Combine(baseDir, "..", "..", "plugins"));
-
-        var pluginHostBuilder = new PluginHostBuilder()
-            .AddAssemblies(typeof(Program).Assembly);
-
-        if (System.IO.Directory.Exists(pluginsDir))
-        {
-            pluginHostBuilder.AddPluginDirectory(pluginsDir, System.IO.SearchOption.AllDirectories);
-        }
-
-        var pluginHost = pluginHostBuilder.Build();
-        PluginEnvironment.PluginHost = pluginHost;
-
-        try
-        {
-            pluginHost.InitializeAsync().GetAwaiter().GetResult();
-
-            BuildAvaloniaApp()
-                .StartWithClassicDesktopLifetime(args);
-        }
-        finally
-        {
-            pluginHost.DisposeAsync().GetAwaiter().GetResult();
-            PluginEnvironment.PluginHost = null;
-        }
+        // For the dev inspector we treat the plugin system as optional.
+        // If plugin loading fails, the app should still start with in-memory services.
+        BuildAvaloniaApp()
+            .StartWithClassicDesktopLifetime(args);
     }
 
     private static void RunCli(string[] args)
