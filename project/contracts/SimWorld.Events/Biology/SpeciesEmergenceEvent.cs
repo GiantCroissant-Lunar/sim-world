@@ -1,5 +1,5 @@
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Biology;
+using SimWorld.Species.Abstractions;
 using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
 using SimWorld.Time;

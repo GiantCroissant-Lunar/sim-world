@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Biology;
 using SimWorld.Language.Abstractions.Models;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
+using SpeciesModel = SimWorld.Species.Abstractions.Species;
 
 namespace SimWorld.Events.Materialization;
 
@@ -43,14 +43,14 @@ public sealed class SpeciesReader
         _state = state;
     }
 
-    public Task<Species?> GetAsync(string id, CancellationToken cancellationToken = default)
+    public Task<SpeciesModel?> GetAsync(string id, CancellationToken cancellationToken = default)
     {
-        return _state.GetAsync<Species>("species", id, cancellationToken);
+        return _state.GetAsync<SpeciesModel>("species", id, cancellationToken);
     }
 
-    public IAsyncEnumerable<Species> QueryAsync(string? filter = null, CancellationToken cancellationToken = default)
+    public IAsyncEnumerable<SpeciesModel> QueryAsync(string? filter = null, CancellationToken cancellationToken = default)
     {
-        return _state.QueryAsync<Species>("species", filter, cancellationToken);
+        return _state.QueryAsync<SpeciesModel>("species", filter, cancellationToken);
     }
 }
 

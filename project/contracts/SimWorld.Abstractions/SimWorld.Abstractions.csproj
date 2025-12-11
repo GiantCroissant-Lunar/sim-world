@@ -13,6 +13,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
-    <ProjectReference Include="..\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
   </ItemGroup>
+
+  <!-- These interfaces are compiled in their consuming projects to avoid circular references -->
+  <ItemGroup>
+    <Compile Remove="Readers\ILanguageReader.cs" />
+    <Compile Remove="Readers\ICultureReader.cs" />
+    <Compile Remove="Readers\IWorldStateReader.cs" />
+    <Compile Remove="Causality\ICausalityEngine.cs" />
+    <Compile Remove="Causality\IConditionEvaluator.cs" />
+    <Compile Remove="Ecs\IMultiWorldCausalityEngine.cs" />
+  </ItemGroup>
+
 </Project>

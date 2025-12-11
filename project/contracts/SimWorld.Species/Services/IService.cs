@@ -1,4 +1,4 @@
-using SpeciesModel = SimWorld.Abstractions.Biology.Species;
+using SpeciesModel = SimWorld.Species.Abstractions.Species;
 using SimWorld.Abstractions.Ecs;
 
 namespace SimWorld.Species.Services;
