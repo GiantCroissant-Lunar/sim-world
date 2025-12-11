@@ -25,7 +25,8 @@ if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
 function Fix-QuickTypeCSharpHelpers {
     param(
         [string]$TopLevel,
-        [string]$FilePath
+        [string]$FilePath,
+        [string]$Namespace
     )
 
     if (-not (Test-Path $FilePath)) {
@@ -36,7 +37,10 @@ function Fix-QuickTypeCSharpHelpers {
 
     $converterName = "${TopLevel}Converter"
     $content = $content -replace 'internal static class Converter', "internal static class $converterName"
-    $content = $content -replace 'SimWorld\.Abstractions\.Generated\.Converter\.Settings', "SimWorld.Abstractions.Generated.$converterName.Settings"
+
+    # Use the actual namespace for replacement
+    $escapedNamespace = [regex]::Escape($Namespace)
+    $content = $content -replace "${escapedNamespace}\.Converter\.Settings", "${Namespace}.$converterName.Settings"
 
     foreach ($name in @('PurpleMinMaxLengthCheckConverter', 'FluffyMinMaxLengthCheckConverter', 'MinMaxValueCheckConverter')) {
         $prefixedName = "$TopLevel$name"
@@ -53,7 +57,8 @@ function Invoke-QuickTypeFromSchema {
     param(
         [string]$SchemaFile,
         [string]$TopLevel,
-        [string]$Subdirectory = ""
+        [string]$Subdirectory = "",
+        [string]$NamespaceOverride = ""
     )
 
     $schemaPath = Join-Path $schemasPath $SchemaFile
@@ -72,9 +77,11 @@ function Invoke-QuickTypeFromSchema {
     $outputFile = Join-Path $targetOutputPath ("{0}.cs" -f $TopLevel)
     Write-Host "Generating $TopLevel from $SchemaFile -> $outputFile"
 
+    $targetNamespace = if ($NamespaceOverride -ne "") { $NamespaceOverride } else { $Namespace }
+
     & npx quicktype `
         --lang csharp `
-        --namespace $Namespace `
+        --namespace $targetNamespace `
         -s schema $schemaPath `
         -o $outputFile
 
@@ -82,15 +89,30 @@ function Invoke-QuickTypeFromSchema {
         Write-Error "QuickType generation failed for $SchemaFile"
     }
 
-    Fix-QuickTypeCSharpHelpers -TopLevel $TopLevel -FilePath $outputFile
+    Fix-QuickTypeCSharpHelpers -TopLevel $TopLevel -FilePath $outputFile -Namespace $targetNamespace
 }
 
 Invoke-QuickTypeFromSchema -SchemaFile "world-event.schema.json" -TopLevel "WorldEvent"
-Invoke-QuickTypeFromSchema -SchemaFile "world-parameters.schema.json" -TopLevel "WorldParameters"
+Invoke-QuickTypeFromSchema -SchemaFile "world-summary.schema.json" -TopLevel "WorldSummaryDto" -Subdirectory "World"
+Invoke-QuickTypeFromSchema -SchemaFile "world-events-view.schema.json" -TopLevel "WorldEventsViewDto" -Subdirectory "World"
+Invoke-QuickTypeFromSchema -SchemaFile "world-list-view.schema.json" -TopLevel "WorldListViewDto" -Subdirectory "World"
+Invoke-QuickTypeFromSchema -SchemaFile "world-diagnostics.schema.json" -TopLevel "WorldDiagnosticsDto" -Subdirectory "World"
+Invoke-QuickTypeFromSchema -SchemaFile "service-health.schema.json" -TopLevel "ServiceHealthDto" -Subdirectory "Diagnostics"
 Invoke-QuickTypeFromSchema -SchemaFile "language/language.schema.json" -TopLevel "LanguageDto" -Subdirectory "Language"
-Invoke-QuickTypeFromSchema -SchemaFile "language/lexeme.schema.json" -TopLevel "LexemeDto" -Subdirectory "Language"
 Invoke-QuickTypeFromSchema -SchemaFile "language/orthform.dto.schema.json" -TopLevel "OrthFormDto" -Subdirectory "Language"
 Invoke-QuickTypeFromSchema -SchemaFile "language/glyph.schema.json" -TopLevel "GlyphDto" -Subdirectory "Language"
 Invoke-QuickTypeFromSchema -SchemaFile "language/sound-change-rule.schema.json" -TopLevel "SoundChangeRuleDto" -Subdirectory "Language"
+
+# Geology
+$GeologyNamespace = "SimWorld.Abstractions.Generated.Geology"
+$GeologyConfigNamespace = "SimWorld.Abstractions.Generated.Geology.Configuration"
+$GeologyEventsRegisteredNamespace = "SimWorld.Abstractions.Generated.Geology.Events.Registered"
+$GeologyEventsAppliedNamespace = "SimWorld.Abstractions.Generated.Geology.Events.Applied"
+
+Invoke-QuickTypeFromSchema -SchemaFile "geology/terrain-config.schema.json" -TopLevel "TerrainConfigDto" -Subdirectory "Geology" -NamespaceOverride $GeologyConfigNamespace
+Invoke-QuickTypeFromSchema -SchemaFile "geology/terrain-keyframe.v1.schema.json" -TopLevel "TerrainKeyframeDto" -Subdirectory "Geology" -NamespaceOverride $GeologyNamespace
+Invoke-QuickTypeFromSchema -SchemaFile "geology/terrain-anchoring-config.v1.schema.json" -TopLevel "TerrainAnchoringConfigDto" -Subdirectory "Geology" -NamespaceOverride $GeologyNamespace
+Invoke-QuickTypeFromSchema -SchemaFile "events/geology/terrain-keyframe-registered.v1.schema.json" -TopLevel "TerrainKeyframeRegisteredEventPayload" -Subdirectory "Geology" -NamespaceOverride $GeologyEventsRegisteredNamespace
+Invoke-QuickTypeFromSchema -SchemaFile "events/geology/terrain-keyframe-applied.v1.schema.json" -TopLevel "TerrainKeyframeAppliedEventPayload" -Subdirectory "Geology" -NamespaceOverride $GeologyEventsAppliedNamespace
 
 Write-Host "DTO generation complete." -ForegroundColor Green

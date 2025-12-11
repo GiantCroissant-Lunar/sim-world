@@ -1,0 +1,33 @@
+<Project>
+  <PropertyGroup>
+    <_RepoRootFromTargets>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</_RepoRootFromTargets>
+    <ArtifactsRoot Condition="'$(ArtifactsRoot)' == ''">$(_RepoRootFromTargets)build\_artifacts</ArtifactsRoot>
+    <ArtifactsVersion Condition="'$(ArtifactsVersion)' == ''">local</ArtifactsVersion>
+  </PropertyGroup>
+
+  <Target Name="CopyHostArtifacts" AfterTargets="Publish" Condition="'$(IsHostProject)' == 'true' and '$(PublishDir)' != ''">
+    <PropertyGroup>
+      <ArtifactsDir>$(ArtifactsRoot)\$(ArtifactsVersion)\hosts\$(MSBuildProjectName)\</ArtifactsDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PublishFiles Include="$(PublishDir)**\*.*" />
+    </ItemGroup>
+
+    <MakeDir Directories="$(ArtifactsDir)" />
+    <Copy SourceFiles="@(PublishFiles)" DestinationFolder="$(ArtifactsDir)\%(RecursiveDir)" />
+  </Target>
+
+  <Target Name="CopyPluginArtifacts" AfterTargets="Publish" Condition="'$(IsPluginProject)' == 'true' and '$(PublishDir)' != ''">
+    <PropertyGroup>
+      <ArtifactsDir>$(ArtifactsRoot)\$(ArtifactsVersion)\plugins\$(MSBuildProjectName)\</ArtifactsDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PublishFiles Include="$(PublishDir)**\*.*" />
+    </ItemGroup>
+
+    <MakeDir Directories="$(ArtifactsDir)" />
+    <Copy SourceFiles="@(PublishFiles)" DestinationFolder="$(ArtifactsDir)\%(RecursiveDir)" />
+  </Target>
+</Project>
