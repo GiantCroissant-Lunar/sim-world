@@ -1,0 +1,7 @@
+{
+  "hostsDir": "project/hosts",
+  "pluginsDir": "project/plugins",
+  "solution": "project/SimWorld.sln",
+  "versionEnv": "Version",
+  "artifactsVersion": "simworld"
+}
