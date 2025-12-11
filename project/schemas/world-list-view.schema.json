@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/world-list-view.schema.json",
+  "title": "WorldListView",
+  "description": "List of worlds with basic summary information for SimWorld.Api and tools.",
+  "type": "object",
+  "required": ["worlds"],
+  "properties": {
+    "worlds": {
+      "type": "array",
+      "description": "Available worlds.",
+      "items": {
+        "title": "WorldListItem",
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "currentTick",
+          "earliestTick",
+          "latestTick",
+          "regionCount",
+          "speciesCount",
+          "cultureCount",
+          "languageCount",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "World identifier (e.g. 'test-world')."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable name for the world."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "description": "Optional longer description of the world."
+          },
+          "currentTick": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Current simulation tick for this world."
+          },
+          "earliestTick": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Earliest tick with available history for this world."
+          },
+          "latestTick": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Latest tick with available history for this world."
+          },
+          "regionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of regions in the world."
+          },
+          "speciesCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of species tracked in the world."
+          },
+          "cultureCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of cultures in the world."
+          },
+          "languageCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of languages in the world."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Real-world timestamp when the world was created."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

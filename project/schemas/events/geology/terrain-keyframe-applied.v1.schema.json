@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/events/geology/terrain-keyframe-applied.v1.schema.json",
+  "title": "TerrainKeyframeAppliedEvent",
+  "description": "Payload for TerrainKeyframeApplied event when a keyframe's terrain becomes the active reference for anchoring (RFC-015)",
+  "type": "object",
+  "$simworld": {
+    "version": 1,
+    "semanticVersion": "1.0.0",
+    "severity": "non-breaking",
+    "releasedAt": "2024-12-09T00:00:00Z"
+  },
+  "required": ["keyframeId", "worldId", "activeFromTick"],
+  "properties": {
+    "keyframeId": {
+      "type": "string",
+      "description": "Unique identifier for the applied keyframe",
+      "pattern": "^kf_[a-zA-Z0-9_-]+$"
+    },
+    "worldId": {
+      "type": "string",
+      "description": "The world this keyframe belongs to"
+    },
+    "activeFromTick": {
+      "type": "integer",
+      "description": "Canonical tick from which this keyframe is active",
+      "minimum": 0
+    },
+    "nextKeyframeId": {
+      "type": ["string", "null"],
+      "description": "ID of the next keyframe in the timeline, if any",
+      "pattern": "^kf_[a-zA-Z0-9_-]+$"
+    },
+    "previousKeyframeId": {
+      "type": ["string", "null"],
+      "description": "ID of the previous keyframe in the timeline, if any",
+      "pattern": "^kf_[a-zA-Z0-9_-]+$"
+    }
+  },
+  "additionalProperties": false
+}

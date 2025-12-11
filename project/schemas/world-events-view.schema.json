@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/world-events-view.schema.json",
+  "title": "WorldEventsView",
+  "description": "Projection of recent events for a world, optimized for API and tools.",
+  "type": "object",
+  "required": ["worldId", "events"],
+  "properties": {
+    "worldId": {
+      "type": "string",
+      "description": "Identifier of the world these events belong to."
+    },
+    "events": {
+      "type": "array",
+      "description": "Recent events for the world in presentation-friendly form.",
+      "items": {
+        "type": "object",
+        "required": ["id", "tick", "type", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event identifier (may or may not match internal event ID)."
+          },
+          "tick": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Simulation tick when this event occurred."
+          },
+          "type": {
+            "type": "string",
+            "description": "Logical event type key (e.g. 'world.initialized')."
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of the event."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

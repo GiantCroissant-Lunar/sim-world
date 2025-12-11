@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/geology/terrain-keyframe.v1.schema.json",
+  "title": "TerrainKeyframe",
+  "description": "A terrain keyframe represents a specific terrain state at a point in time, backed by external data or a procedural snapshot (RFC-015)",
+  "type": "object",
+  "required": [
+    "id",
+    "worldId",
+    "tick",
+    "sourceKind",
+    "heightfieldChecksum",
+    "anchoring"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this keyframe (e.g., 'kf_world1_100Ma')",
+      "pattern": "^kf_[a-zA-Z0-9_-]+$"
+    },
+    "worldId": {
+      "type": "string",
+      "description": "The world this keyframe belongs to"
+    },
+    "tick": {
+      "type": "integer",
+      "description": "Canonical tick at which this keyframe is considered active",
+      "minimum": 0
+    },
+    "ageInMillionsOfYears": {
+      "type": ["number", "null"],
+      "description": "Optional real-world age annotation (e.g., 100 million years before present)",
+      "minimum": 0
+    },
+    "sourceKind": {
+      "$ref": "#/$defs/TerrainKeyframeSourceKind",
+      "description": "Source of the terrain field data"
+    },
+    "externalSourceId": {
+      "type": ["string", "null"],
+      "description": "Reference to external dataset if sourceKind is ExternalDataset (e.g., 'PaleoDEM-100Ma')",
+      "pattern": "^[A-Za-z0-9-_.]+$"
+    },
+    "externalSourceVersion": {
+      "type": ["string", "null"],
+      "description": "Version of the external dataset"
+    },
+    "heightfieldChecksum": {
+      "type": "string",
+      "description": "Hash for integrity verification of raw bytes after resample/reproj",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "anchoring": {
+      "$ref": "#/$defs/TerrainAnchoringConfig",
+      "description": "Anchoring / blending configuration for simulation between keyframes"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "TerrainKeyframeSourceKind": {
+      "type": "string",
+      "title": "TerrainKeyframeSourceKind",
+      "description": "Source kind for a terrain keyframe",
+      "enum": ["ExternalDataset", "ProceduralSnapshot"]
+    },
+    "TerrainAnchoringConfig": {
+      "type": "object",
+      "title": "TerrainAnchoringConfig",
+      "description": "Configuration for how simulation anchors to keyframe terrain (RFC-015)",
+      "required": ["anchorStrength", "maxDriftClu", "lockBathymetry"],
+      "properties": {
+        "anchorStrength": {
+          "type": "number",
+          "description": "Strength of anchoring: 0.0 (no anchoring) to 1.0 (hard anchoring)",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "maxDriftClu": {
+          "type": "number",
+          "description": "Maximum allowed deviation from target in canonical length units (CLU)",
+          "minimum": 0.0
+        },
+        "lockBathymetry": {
+          "type": "boolean",
+          "description": "If true, do not allow sign changes (land↔ocean) from anchoring alone"
+        }
+      }
+    }
+  }
+}

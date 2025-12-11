@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/world-diagnostics.schema.json",
+  "title": "WorldDiagnostics",
+  "description": "Diagnostics snapshot for a world, used by SimWorld.Api and tools.",
+  "type": "object",
+  "required": ["status", "timestamp", "world"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "description": "Overall diagnostics status for the world (e.g. 'ok', 'degraded', 'error')."
+    },
+    "message": {
+      "type": ["string", "null"],
+      "description": "Optional human-readable diagnostics message."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp for this diagnostics snapshot."
+    },
+    "world": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "World identifier (e.g. 'test-world')."
+        },
+        "description": {
+          "type": ["string", "null"],
+          "description": "Optional description of the world for diagnostics purposes."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

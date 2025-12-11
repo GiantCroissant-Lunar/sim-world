@@ -75,7 +75,7 @@
       }
     },
     "terrainConfig": {
-      "$ref": "https://sim-world.local/schemas/geology/terrain-config.v1.schema.json",
+      "$ref": "geology/terrain-config.schema.json",
       "description": "Configuration for terrain heightfield source. Defines how the world's terrain is initialized and managed (procedural tectonics vs external data)."
     },
     "primordialVocabularySize": {

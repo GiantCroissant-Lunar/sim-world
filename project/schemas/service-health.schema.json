@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/service-health.schema.json",
+  "title": "ServiceHealth",
+  "description": "Generic health response for SimWorld services.",
+  "type": "object",
+  "required": ["status", "service", "timestamp"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "description": "Health status (e.g. 'healthy', 'degraded', 'unhealthy')."
+    },
+    "service": {
+      "type": "string",
+      "description": "Logical service name (e.g. 'simworld-api')."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp when this health snapshot was produced."
+    },
+    "details": {
+      "type": ["object", "null"],
+      "description": "Optional structured health details (per-subsystem status, metrics, etc.).",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

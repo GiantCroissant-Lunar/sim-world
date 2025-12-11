@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sim-world.local/schemas/geology/terrain-anchoring-config.v1.schema.json",
+  "title": "TerrainAnchoringConfig",
+  "description": "Configuration for how simulation anchors to keyframe terrain. All distances are in canonical units (RFC-004)",
+  "type": "object",
+  "required": ["anchorStrength", "maxDriftClu", "lockBathymetry"],
+  "properties": {
+    "anchorStrength": {
+      "type": "number",
+      "description": "Strength of anchoring: 0.0 (no anchoring) to 1.0 (hard anchoring)",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "maxDriftClu": {
+      "type": "number",
+      "description": "Maximum allowed deviation from target in canonical length units (CLU)",
+      "minimum": 0.0
+    },
+    "lockBathymetry": {
+      "type": "boolean",
+      "description": "If true, do not allow sign changes (land↔ocean) from anchoring alone"
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "anchorStrength": 0.5,
+      "maxDriftClu": 2.0,
+      "lockBathymetry": true
+    },
+    {
+      "anchorStrength": 0.0,
+      "maxDriftClu": 999999,
+      "lockBathymetry": false
+    },
+    {
+      "anchorStrength": 1.0,
+      "maxDriftClu": 0.0,
+      "lockBathymetry": true
+    }
+  ]
+}
