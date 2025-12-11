@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using SimWorld.Abstractions.Ecs;
 using SimWorld.Ecs.Worlds;
 using Xunit;
 
@@ -99,5 +104,74 @@ public class EcoWorldTests
 
         // Assert
         Assert.Equal(1, world.TicksPerCycle);
+    }
+
+    [Fact]
+    public async Task StepAsync_EmitsHabitatFloodStressEvent_ForNewFrequentFloodRegion()
+    {
+        // Arrange
+        var hydrologyView = new TestHydrologyView(new[] { "region_1" });
+
+        using var world = new EcoWorld("test-world", hydrologyView: hydrologyView);
+
+        // Act
+        var events = await world.StepAsync();
+
+        // Assert
+        var habitatEvent = Assert.Single(events);
+        Assert.Equal("HabitatFloodStress", habitatEvent.EventType);
+        Assert.Equal("Species", habitatEvent.DomainLayer);
+        Assert.Equal("Region", habitatEvent.EntityType);
+        Assert.Equal("region_1", habitatEvent.EntityId);
+    }
+
+    private sealed class TestHydrologyView : IHydrologyView
+    {
+        private readonly HashSet<string> _frequentRegions;
+
+        public TestHydrologyView(IEnumerable<string> frequentRegions)
+        {
+            if (frequentRegions is null) throw new ArgumentNullException(nameof(frequentRegions));
+            _frequentRegions = new HashSet<string>(frequentRegions, StringComparer.Ordinal);
+        }
+
+        public Task<HydrologyRegionState?> GetHydrologyForRegionAsync(
+            string regionId,
+            long tick,
+            CancellationToken ct = default)
+        {
+            if (!_frequentRegions.Contains(regionId))
+            {
+                return Task.FromResult<HydrologyRegionState?>(null);
+            }
+
+            var state = new HydrologyRegionState(
+                regionId,
+                tick,
+                LastMegaFloodPeakDischarge: null,
+                MaxMegaFloodPeakDischarge: null,
+                MegaFloodCount: 3,
+                LastMegaFloodSource: null,
+                LastMegaFloodErosionImpact: null,
+                LastMegaFloodTick: tick - 1);
+
+            return Task.FromResult<HydrologyRegionState?>(state);
+        }
+
+        public Task<IReadOnlyList<string>> GetRegionsWithSignificantFloodingAsync(
+            long tick,
+            double minPeakDischarge,
+            CancellationToken ct = default)
+        {
+            return Task.FromResult((IReadOnlyList<string>)_frequentRegions.ToArray());
+        }
+
+        public Task<IReadOnlyList<string>> GetRegionsWithFrequentMegaFloodingAsync(
+            long tick,
+            int minMegaFloodCount,
+            CancellationToken ct = default)
+        {
+            return Task.FromResult((IReadOnlyList<string>)_frequentRegions.ToArray());
+        }
     }
 }

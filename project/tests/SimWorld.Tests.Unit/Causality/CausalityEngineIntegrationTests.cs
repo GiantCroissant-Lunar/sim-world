@@ -4,12 +4,13 @@ using SimWorld.Abstractions.Biology;
 using SimWorld.Abstractions.Causality;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using SimWorld.Core.Causality;
 using Xunit;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
-using CultureModel = SimWorld.Abstractions.Culture.Culture;
-using SettlementModel = SimWorld.Abstractions.Settlement.Settlement;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
+using CultureModel = SimWorld.Culture.Abstractions.Culture;
+using SettlementModel = SimWorld.Abstractions.Settlement.SettlementSummary;
+using SpeciesModel = SimWorld.Abstractions.Biology.Species;
 
 namespace SimWorld.Tests.Unit.Causality;
 
@@ -252,13 +253,13 @@ public class CausalityEngineIntegrationTests
 
     private sealed class TestSpeciesReader : ISpeciesReader
     {
-        public Task<Species?> GetByIdAsync(string speciesId, CancellationToken ct = default) => Task.FromResult<Species?>(null);
-        public async IAsyncEnumerable<Species> GetExtantSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
-        public async IAsyncEnumerable<Species> GetExtinctSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
-        public async IAsyncEnumerable<Species> GetDescendantsAsync(string ancestorId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
-        public async IAsyncEnumerable<Species> GetAncestryAsync(string speciesId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
-        public async IAsyncEnumerable<Species> GetByHabitatAsync(string habitat, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
-        public async IAsyncEnumerable<Species> GetIntelligentSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public Task<SpeciesModel?> GetByIdAsync(string speciesId, CancellationToken ct = default) => Task.FromResult<SpeciesModel?>(null);
+        public async IAsyncEnumerable<SpeciesModel> GetExtantSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SpeciesModel> GetExtinctSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SpeciesModel> GetDescendantsAsync(string ancestorId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SpeciesModel> GetAncestryAsync(string speciesId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SpeciesModel> GetByHabitatAsync(string habitat, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SpeciesModel> GetIntelligentSpeciesAsync(CancellationToken ct = default) { await Task.CompletedTask; yield break; }
         public Task<int> CountAsync(bool? extantOnly = null, CancellationToken ct = default) => Task.FromResult(0);
     }
 
@@ -271,8 +272,8 @@ public class CausalityEngineIntegrationTests
         public async IAsyncEnumerable<LanguageModel> GetAncestryAsync(string languageId, int maxDepth = 10, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
         public async IAsyncEnumerable<LanguageModel> GetByFamilyAsync(string familyId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
         public async IAsyncEnumerable<LanguageModel> GetByRegionAsync(string regionId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
-        public async IAsyncEnumerable<SimWorld.Abstractions.Language.Models.Lexeme> GetLexemesAsync(string languageId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
-        public async IAsyncEnumerable<SimWorld.Abstractions.Language.Models.Lexeme> GetEtymologyAsync(string lexemeId, int maxDepth = 20, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SimWorld.Language.Abstractions.Models.Lexeme> GetLexemesAsync(string languageId, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
+        public async IAsyncEnumerable<SimWorld.Language.Abstractions.Models.Lexeme> GetEtymologyAsync(string lexemeId, int maxDepth = 20, CancellationToken ct = default) { await Task.CompletedTask; yield break; }
         public Task<int> CountAsync(bool? livingOnly = null, CancellationToken ct = default) => Task.FromResult(0);
     }
 

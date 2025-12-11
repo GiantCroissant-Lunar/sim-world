@@ -1,12 +1,14 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using SimWorld.Language.Abstractions.Mapping;
 using SimWorld.EventSourcing;
 using SimWorld.Ecs;
 using SimWorld.Storage.ArangoDB;
@@ -102,7 +104,7 @@ public sealed class ScriptReformIntegrationTests
             StrokeCount = strokes,
             Style = GlyphStyle.Regular,
             SimplifiedFrom = null,
-            CreatedTick = SimWorld.Abstractions.Time.CanonicalTick.FromLong(0),
+            CreatedTick = SimWorld.Time.Primitives.CanonicalTick.FromLong(0),
             RadicalPosition = RadicalPosition.Left,
             Variants = null
         };

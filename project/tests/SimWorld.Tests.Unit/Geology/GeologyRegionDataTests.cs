@@ -1,5 +1,5 @@
-using SimWorld.Abstractions.Geology;
-using SimWorld.Abstractions.Time;
+using SimWorld.Geology.Abstractions;
+using SimWorld.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Geology;

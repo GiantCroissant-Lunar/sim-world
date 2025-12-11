@@ -8,5 +8,7 @@
     <PackageVersion Include="coverlet.collector" Version="6.0.0" />
     <PackageVersion Include="NSubstitute" Version="5.1.0" />
     <PackageVersion Include="Moq" Version="4.20.70" />
+    <!-- RFC-023: Pilot test for repository generator -->
+    <PackageVersion Include="ArangoDB.Client" Version="0.7.70" />
   </ItemGroup>
 </Project>

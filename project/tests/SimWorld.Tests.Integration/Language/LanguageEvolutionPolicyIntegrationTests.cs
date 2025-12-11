@@ -1,4 +1,5 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,8 +10,9 @@ using System.Threading.Tasks;
 using ArangoDB.Client;
 using RulesEngine.Models;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using SimWorld.Language.Abstractions.Mapping;
 using SimWorld.Core.Services;
 using SimWorld.Ecs;
 using SimWorld.EventSourcing;
@@ -19,8 +21,8 @@ using SimWorld.Storage.ArangoDB.Repositories;
 using SimWorld.Time;
 using SimWorld.Time.Runtime;
 using Xunit;
-using AbstractionsCanonicalTick = SimWorld.Abstractions.Time.CanonicalTick;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Tests.Integration.Language;
 

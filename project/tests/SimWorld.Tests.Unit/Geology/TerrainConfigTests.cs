@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Geology;
@@ -68,8 +68,8 @@ public class TerrainConfigTests
         // Arrange
         var keyframes = new List<TerrainKeyframe>
         {
-            new() { Id = "keyframe_001" },
-            new() { Id = "keyframe_002" }
+            CreateTestKeyframe("kf_world1_001", tick: 1000),
+            CreateTestKeyframe("kf_world1_002", tick: 2000)
         };
 
         // Act
@@ -135,5 +135,20 @@ public class TerrainConfigTests
 
         // Act & Assert
         Assert.Equal(config1.TerrainSource, config2.TerrainSource);
+    }
+
+    private static TerrainKeyframe CreateTestKeyframe(string id, long tick)
+    {
+        return new TerrainKeyframe
+        {
+            Id = id,
+            WorldId = "test_world",
+            Tick = tick,
+            SourceKind = TerrainKeyframeSourceKind.ExternalDataset,
+            ExternalSourceId = "TestDEM",
+            ExternalSourceVersion = "1.0.0",
+            HeightfieldChecksum = "sha256:" + new string('a', 64),
+            Anchoring = TerrainAnchoringConfig.Default
+        };
     }
 }

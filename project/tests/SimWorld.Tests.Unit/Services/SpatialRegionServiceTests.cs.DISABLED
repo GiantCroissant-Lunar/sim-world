@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using NSubstitute;
+using SimWorld.Abstractions;
+using SimWorld.Abstractions.Events;
+using SimWorld.Abstractions.Space;
+using SimWorld.Abstractions.Time;
+using SimWorld.Core.Services;
+using SimWorld.Storage.ArangoDB;
+using Xunit;
+
+namespace SimWorld.Tests.Unit.Services;
+
+public sealed class SpatialRegionServiceTests
+{
+    private static SpatialRegionService CreateService(
+        IEventStore? eventStore = null,
+        IRegionRepository? regionRepository = null,
+        IRegionBoundaryRepository? boundaryRepository = null,
+        IWorldStateContext? worldStateContext = null)
+    {
+        return new SpatialRegionService(
+            eventStore ?? Substitute.For<IEventStore>(),
+            regionRepository ?? Substitute.For<IRegionRepository>(),
+            boundaryRepository ?? Substitute.For<IRegionBoundaryRepository>(),
+            worldStateContext ?? Substitute.For<IWorldStateContext>());
+    }
+
+    [Fact]
+    public async Task SplitRegionAsync_Throws_WhenChildRegionPolygonInvalid()
+    {
+        // Arrange: small but valid parent (area == MinAreaClu2) so split children fall below min area
+        var regionId = new RegionId("region_test");
+        var parentRegion = new Region
+        {
+            Id = regionId,
+            WorldId = "world_1",
+            Level = 0,
+            ParentId = null,
+            ChildIds = new List<RegionId>(),
+            NeighborIds = new List<RegionId>(),
+            Site = new Point2(5, 5),
+            Vertices = new List<Point2>
+            {
+                new(0, 0),
+                new(10, 0),
+                new(10, 10),
+                new(0, 10)
+            },
+            Area = new CanonicalArea(100.0),
+            VoronoiCellIds = null,
+            FormedTick = new CanonicalTick(0),
+            DissolvedTick = null,
+            Status = RegionStatus.Active,
+            Type = RegionType.Province,
+            Biome = null,
+            SchemaVersion = 1
+        };
+
+        var regionRepository = Substitute.For<IRegionRepository>();
+        regionRepository.GetByIdAsync(regionId.Value, Arg.Any<CancellationToken>())
+            .Returns(parentRegion);
+
+        var service = CreateService(regionRepository: regionRepository);
+
+        // Act & Assert: axis-aligned split should produce at least one child below MinAreaClu2,
+        // which our RFC-019 enforcement now rejects.
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.SplitRegionAsync(regionId, childCount: 1, SplitStrategy.AxisAligned, CancellationToken.None));
+    }
+}

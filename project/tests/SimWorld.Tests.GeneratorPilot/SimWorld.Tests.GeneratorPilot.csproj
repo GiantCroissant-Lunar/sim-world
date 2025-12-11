@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- RFC-023: Emit generated source for inspection -->
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)GeneratedFiles</CompilerGeneratedFilesOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\contracts\SimWorld.Storage\SimWorld.Storage.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB.Infrastructure\SimWorld.Storage.ArangoDB.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ArangoDB.Client" />
+  </ItemGroup>
+  <!-- RFC-023: Source generator reference -->
+  <ItemGroup>
+    <Analyzer Include="..\..\source-generators\SimWorld.Storage.Generators\bin\Debug\netstandard2.0\SimWorld.Storage.Generators.dll" />
+  </ItemGroup>
+</Project>

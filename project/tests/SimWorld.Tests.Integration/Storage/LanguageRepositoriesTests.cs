@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
-using SimWorld.Abstractions.Time;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using SimWorld.Language.Abstractions.Mapping;
+using SimWorld.Time.Primitives;
 using SimWorld.Storage.ArangoDB;
 using SimWorld.Storage.ArangoDB.Repositories;
 using Xunit;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Tests.Integration.Storage;
 

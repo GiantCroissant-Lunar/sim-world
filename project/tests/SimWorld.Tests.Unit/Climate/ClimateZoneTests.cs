@@ -1,5 +1,5 @@
 using SimWorld.Abstractions.Climate;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Climate;

@@ -32,20 +32,20 @@ public class EarthDefaultsTests
     public void EarthDefaults_ContainsExpectedGeologyThresholds()
     {
         // Test geology thresholds
-        Assert.Equal(0.0, EarthDefaults.Geology.SeaLevelClu);
-        Assert.Equal(9.0, EarthDefaults.Geology.MaxMountainHeightClu);
-        Assert.Equal(-11.0, EarthDefaults.Geology.MaxOceanDepthClu);
-        Assert.Equal(0.84, EarthDefaults.Geology.AvgLandElevationClu);
-        Assert.Equal(-3.7, EarthDefaults.Geology.AvgOceanDepthClu);
+        Assert.Equal(0.0, EarthDefaults.GeologyDefaults.SeaLevelClu);
+        Assert.Equal(9.0, EarthDefaults.GeologyDefaults.MaxMountainHeightClu);
+        Assert.Equal(-11.0, EarthDefaults.GeologyDefaults.MaxOceanDepthClu);
+        Assert.Equal(0.84, EarthDefaults.GeologyDefaults.AvgLandElevationClu);
+        Assert.Equal(-3.7, EarthDefaults.GeologyDefaults.AvgOceanDepthClu);
     }
 
     [Fact]
     public void EarthDefaults_ContainsExpectedClimateThresholds()
     {
         // Test climate thresholds
-        Assert.Equal(14.0, EarthDefaults.Climate.GlobalAvgTempC);
-        Assert.Equal(2.0, EarthDefaults.Climate.TempChangeEventThresholdC);
-        Assert.Equal(100.0, EarthDefaults.Climate.RainfallChangeEventThresholdMm);
+        Assert.Equal(14.0, EarthDefaults.ClimateDefaults.GlobalAvgTempC);
+        Assert.Equal(2.0, EarthDefaults.ClimateDefaults.TempChangeEventThresholdC);
+        Assert.Equal(100.0, EarthDefaults.ClimateDefaults.RainfallChangeEventThresholdMm);
     }
 
     [Fact]

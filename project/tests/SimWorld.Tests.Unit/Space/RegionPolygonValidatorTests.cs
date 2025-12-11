@@ -2,7 +2,7 @@ using System;
 using System.Text.Json;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Space;

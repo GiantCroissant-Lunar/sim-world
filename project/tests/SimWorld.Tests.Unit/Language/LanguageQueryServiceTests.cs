@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
 using SimWorld.Core.Services;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using Xunit;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Tests.Unit.Language;
 

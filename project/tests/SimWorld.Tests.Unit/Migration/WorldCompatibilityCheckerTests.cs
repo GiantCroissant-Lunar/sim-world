@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 using SimWorld.EventSourcing.Migration;
 using Xunit;
 

@@ -1,5 +1,5 @@
-using SimWorld.Cli.Infrastructure;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Console.Command.Infrastructure;
+using SimWorld.Events.Versioning;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Cli;

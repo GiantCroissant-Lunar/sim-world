@@ -1,6 +1,6 @@
 using System.Text.Json;
-using SimWorld.Core.Events.Migration;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Migration;
+using SimWorld.Events.Versioning;
 using SimWorld.EventSourcing.Migration;
 using SimWorld.EventSourcing.Migration.Migrators;
 using Xunit;

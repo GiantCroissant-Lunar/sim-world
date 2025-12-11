@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Text\SimWorld.Text.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
@@ -16,8 +17,16 @@
     <ProjectReference Include="..\..\plugins\SimWorld.Infrastructure.Materialization\SimWorld.Infrastructure.Materialization.csproj" />
     <ProjectReference Include="..\..\hosts\SimWorld.Console.Cli\SimWorld.Console.Cli.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Climate\SimWorld.Climate.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Geology\SimWorld.Geology.Contracts.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Geology\SimWorld.Geology.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Hydrology\SimWorld.Hydrology.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Species\SimWorld.Species.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.WebGpu\SimWorld.WebGpu.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.WorldCreation\SimWorld.WorldCreation.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.WebGpu.Core\SimWorld.WebGpu.Core.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Geology.Gpu\SimWorld.Geology.Gpu.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Climate.Gpu\SimWorld.Climate.Gpu.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
@@ -30,6 +39,5 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="**\SimulationOrchestratorTests.cs" />
-    <Compile Remove="WorldCreation\WorldCreationPipelineTests.cs" />
   </ItemGroup>
 </Project>

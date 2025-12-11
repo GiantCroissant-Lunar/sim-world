@@ -3,10 +3,18 @@ using System.Threading;
 using System.Threading.Tasks;
 using Moq;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Abstractions.Events;
+using SimWorld.Geology.Abstractions;
+using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.WorldCreation;
+using SimWorld.Time.Primitives;
+using SimWorld.Abstractions.Biology;
+using SimWorld.Culture.Abstractions;
+using SimWorld.Language.Abstractions;
+using SimWorld.WorldCreation;
+using SimWorld.Core.Services;
 using SimWorld.Core.Services.WorldCreation;
+using SimWorld.Text;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.WorldCreation;
@@ -29,23 +37,35 @@ public class WorldCreationPipelineTests
         var mockVoronoiSubdivider = new Mock<IHierarchicalVoronoiSubdivider>();
 
         // Setup mocks
-        mockEventStore.Setup(e => e.AppendEvent(It.IsAny<WorldEvent>(), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockEventStore
+            .Setup(e => e.AppendEvent(It.IsAny<WorldEvent>(), It.IsAny<CancellationToken>()))
+            .Returns<WorldEvent, CancellationToken>((ev, _) => Task.FromResult(ev));
 
-        mockWorldRepository.Setup(w => w.Create(It.IsAny<World>(), It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockWorldRepository
+            .Setup(w => w.Create(It.IsAny<World>(), It.IsAny<CancellationToken>()))
+            .Returns<World, CancellationToken>((world, _) => Task.FromResult(world));
 
-        mockRegionRepository.Setup(r => r.GetAllAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        mockRegionRepository
+            .Setup(r => r.GetByWorldIdAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new System.Collections.Generic.List<Region>());
 
         mockHeightfieldService.Setup(h => h.ExistsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
-        mockPrimordialLexemeRepository.Setup(l => l.CountAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        mockPrimordialLexemeRepository
+            .Setup(l => l.CountAsync())
             .ReturnsAsync(500);
 
-        mockPrimordialNameGenerator.Setup(g => g.GenerateLexeme(It.IsAny<SemanticField>(), It.IsAny<Random>()))
-            .Returns(new PrimordialLexeme());
+        mockPrimordialNameGenerator
+            .Setup(g => g.GenerateLexeme(It.IsAny<SemanticField>(), It.IsAny<Random>()))
+            .Returns<SemanticField, Random>((field, _) => new PrimordialLexeme
+            {
+                Id = $"lex_{field}_test",
+                TrueForm = $"prim_{field}",
+                Meaning = field.ToString(),
+                Field = field,
+                CreatedTick = 0
+            });
 
         mockVoronoiSubdivider.Setup(v => v.Subdivide(
             It.IsAny<Region>(),
@@ -56,7 +76,25 @@ public class WorldCreationPipelineTests
             {
                 ChildRegions = new System.Collections.Generic.List<Region>(),
                 VoronoiMappings = new System.Collections.Generic.List<RegionVoronoiMapping>(),
-                UpdatedParent = new Region()
+                UpdatedParent = new Region
+                {
+                    Id = RegionId.Create("test_world", 0),
+                    WorldId = "test_world",
+                    Level = 0,
+                    ParentId = null,
+                    ChildIds = Array.Empty<RegionId>(),
+                    NeighborIds = Array.Empty<RegionId>(),
+                    Site = new Point2(0, 0),
+                    Vertices = Array.Empty<Point2>(),
+                    Area = new CanonicalArea(1_000_000),
+                    VoronoiCellIds = null,
+                    FormedTick = new CanonicalTick(0),
+                    DissolvedTick = null,
+                    Status = RegionStatus.Active,
+                    Type = RegionType.TectonicPlate,
+                    Biome = null,
+                    SchemaVersion = 1
+                }
             });
 
         // Create pipeline
@@ -66,27 +104,54 @@ public class WorldCreationPipelineTests
             mockRegionRepository.Object,
             mockEventStore.Object);
 
+        var mockTerrainKeyframes = new Mock<ITerrainKeyframeService>();
+
         var physicalBootstrapper = new PhysicalBootstrapper(
             mockHeightfieldService.Object,
-            mockEventStore.Object);
+            mockEventStore.Object,
+            mockTerrainKeyframes.Object);
 
         var primordialBootstrapper = new PrimordialBootstrapper(
             mockPrimordialNameGenerator.Object,
             mockPrimordialLexemeRepository.Object,
             mockEventStore.Object);
 
-        var worldValidator = new WorldValidator(
+        // WorldValidator has its own focused tests; for pipeline we just need a stub implementation
+        var mockValidator = new Mock<SimWorld.Core.Services.WorldCreation.WorldValidator>(
             mockEventStore.Object,
             mockRegionRepository.Object,
             mockHeightfieldService.Object,
-            mockPrimordialLexemeRepository.Object);
+            mockPrimordialLexemeRepository.Object)
+        { CallBase = true };
+
+        mockValidator
+            .Setup(v => v.ValidateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string wId, CancellationToken _) => new WorldValidationResult
+            {
+                WorldId = wId,
+                IsReady = true,
+                Errors = Array.Empty<string>(),
+                Warnings = Array.Empty<string>()
+            });
 
         var pipeline = new WorldCreationPipeline(
             genesisEmitter,
             spatialBootstrapper,
             physicalBootstrapper,
             primordialBootstrapper,
-            worldValidator,
+            new SpeciesSeeder(
+                new WorldGenerationService(new PrimordialWorldNamingService(new StubFieldNamingService())),
+                Mock.Of<ISpeciesRepository>(),
+                mockRegionRepository.Object,
+                mockEventStore.Object,
+                mockPrimordialNameGenerator.Object),
+            new CultureSeeder(
+                Mock.Of<ICultureRepository>(),
+                Mock.Of<SimWorld.Settlement.ISettlementRepository>(),
+                Mock.Of<ILanguageRepository>(),
+                mockRegionRepository.Object,
+                mockEventStore.Object),
+            mockValidator.Object,
             mockRegionRepository.Object);
 
         // Act
@@ -95,51 +160,36 @@ public class WorldCreationPipelineTests
         // Assert
         Assert.True(result.Success);
         Assert.NotEmpty(result.WorldId);
-        Assert.Equal(5, result.StageResults.Count); // Genesis, Spatial, Physical, Primordial, Validation
-        Assert.Contains("Genesis", result.StageResults.Keys);
-        Assert.Contains("Spatial Bootstrap", result.StageResults.Keys);
-        Assert.Contains("Physical Bootstrap", result.StageResults.Keys);
-        Assert.Contains("Primordial Bootstrap", result.StageResults.Keys);
-        Assert.Contains("Validation", result.StageResults.Keys);
+
+        // Genesis, Spatial, Physical, Primordial, Species, Culture, Validation
+        Assert.Equal(7, result.StageResults.Count);
+        Assert.Contains(WorldCreationStage.Genesis, result.StageResults.Keys);
+        Assert.Contains(WorldCreationStage.SpatialBootstrap, result.StageResults.Keys);
+        Assert.Contains(WorldCreationStage.PhysicalBootstrap, result.StageResults.Keys);
+        Assert.Contains(WorldCreationStage.PrimordialBootstrap, result.StageResults.Keys);
+        Assert.Contains(WorldCreationStage.SpeciesSeeds, result.StageResults.Keys);
+        Assert.Contains(WorldCreationStage.CultureSeeds, result.StageResults.Keys);
+        Assert.Contains(WorldCreationStage.Validation, result.StageResults.Keys);
     }
 
-    [Fact]
-    public async Task ValidateWorldAsync_Should_ReturnValidationResult()
+    private sealed class StubFieldNamingService : IPrimordialFieldNamingService
     {
-        // Arrange
-        var worldId = "test_world";
+        public Task<PrimordialNameResult> ComposeCanonicalPrimordialNameAsync(
+            string worldId,
+            SemanticField field,
+            IReadOnlyList<string> modifiers,
+            CancellationToken cancellationToken = default)
+        {
+            var result = new PrimordialNameResult
+            {
+                TrueForm = $"prim_{field}",
+                Meaning = field.ToString(),
+                PrimaryField = field,
+                Components = Array.Empty<string>(),
+                ExpansionResult = null
+            };
 
-        var mockEventStore = new Mock<IEventStore>();
-        var mockRegionRepository = new Mock<IRegionRepository>();
-        var mockHeightfieldService = new Mock<IHeightfieldService>();
-        var mockPrimordialLexemeRepository = new Mock<IPrimordialLexemeRepository>();
-
-        mockEventStore.Setup(e => e.VerifyIntegrity(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-
-        mockEventStore.Setup(e => e.GetLastEvent(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new WorldEvent { EventType = Rfc020EventTypes.World.Genesis });
-
-        mockRegionRepository.Setup(r => r.GetAllAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new System.Collections.Generic.List<Region> { new Region() });
-
-        mockHeightfieldService.Setup(h => h.ExistsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-
-        mockPrimordialLexemeRepository.Setup(l => l.CountAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(500);
-
-        var validator = new WorldValidator(
-            mockEventStore.Object,
-            mockRegionRepository.Object,
-            mockHeightfieldService.Object,
-            mockPrimordialLexemeRepository.Object);
-
-        // Act
-        var result = await validator.ValidateAsync(worldId, CancellationToken.None);
-
-        // Assert
-        Assert.True(result.IsValid);
-        Assert.Empty(result.Errors);
+            return Task.FromResult(result);
+        }
     }
 }

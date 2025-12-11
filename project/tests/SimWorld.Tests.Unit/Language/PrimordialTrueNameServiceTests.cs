@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions.Primordial;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using SimWorld.Core.Services;
 using Xunit;
 

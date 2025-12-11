@@ -1,15 +1,16 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
 using SimWorld.Ecs;
 using SimWorld.Time;
 using Xunit;
-using AbstractionsCanonicalTick = SimWorld.Abstractions.Time.CanonicalTick;
+using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
 
 namespace SimWorld.Tests.Unit.Ecs;
 

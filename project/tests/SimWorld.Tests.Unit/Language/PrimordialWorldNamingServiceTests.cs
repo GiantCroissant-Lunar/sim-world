@@ -7,7 +7,7 @@ using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
 using SimWorld.Core.Services;
 using SimWorld.Text;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Language;

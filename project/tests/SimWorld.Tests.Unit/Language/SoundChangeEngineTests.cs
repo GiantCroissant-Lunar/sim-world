@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions.Models;
 using SimWorld.Core.Services;
 using Xunit;
 

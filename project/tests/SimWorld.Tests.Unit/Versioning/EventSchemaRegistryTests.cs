@@ -1,5 +1,5 @@
 using System;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Versioning;

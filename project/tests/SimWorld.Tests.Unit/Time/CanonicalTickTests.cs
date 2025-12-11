@@ -1,5 +1,5 @@
 using System;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Time;

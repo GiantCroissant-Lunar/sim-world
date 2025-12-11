@@ -1,13 +1,15 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Culture;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
-using SimWorld.Abstractions.Political;
+using SimWorld.Culture.Abstractions;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using SimWorld.Political;
+using SimWorld.Settlement;
 using SimWorld.Abstractions.Settlement;
 using SimWorld.Ecs;
 using SimWorld.Time;
@@ -161,7 +163,7 @@ public sealed class SimulationOrchestratorTests
         }
     }
 
-    private sealed class NoOpSettlementRepository : ISettlementRepository
+    private sealed class NoOpSettlementRepository : SimWorld.Settlement.ISettlementRepository
     {
         public Task<Settlement?> GetAsync(string id, CancellationToken cancellationToken = default)
         {
@@ -253,6 +255,7 @@ public sealed class SimulationOrchestratorTests
         services.AddSingleton<ISettlementRepository, NoOpSettlementRepository>();
         services.AddSingleton("world_test");
         services.AddSingleton(world);
+        services.AddPoliticalServices();
         services.AddRfc006Services();
 
         var provider = services.BuildServiceProvider();
@@ -285,6 +288,7 @@ public sealed class SimulationOrchestratorTests
         services.AddSingleton<ISettlementRepository, NoOpSettlementRepository>();
         services.AddSingleton("world_test");
         services.AddSingleton(world);
+        services.AddPoliticalServices();
         services.AddRfc006Services();
 
         var provider = services.BuildServiceProvider();

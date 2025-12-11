@@ -1,4 +1,5 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -7,11 +8,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using RulesEngine.Models;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions.Models;
 using SimWorld.Ecs;
 using SimWorld.Time;
-using AbstractionsCanonicalTick = SimWorld.Abstractions.Time.CanonicalTick;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Language;

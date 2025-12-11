@@ -1,5 +1,5 @@
 using SimWorld.Abstractions.Ecs;
-using SimWorld.Ecs.Views;
+using SimWorld.Climate.Ecs.Views;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Ecs.Views;

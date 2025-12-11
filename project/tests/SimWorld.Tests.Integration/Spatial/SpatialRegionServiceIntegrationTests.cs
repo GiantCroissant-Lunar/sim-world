@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using SimWorld.Core.Services.RegionSplitters;
 using Xunit;
 
@@ -18,7 +18,7 @@ public class SpatialRegionServiceIntegrationTests
     public async Task VoronoiSubdivision_CreatesValidChildRegions()
     {
         // Arrange
-        var subdivider = new NetTopologySuiteVoronoiSubdivider();
+        var subdivider = new SpadeVoronoiSubdivider();
         var rng = new Random(42); // Fixed seed for reproducibility
 
         var parentRegion = new Region
@@ -32,12 +32,12 @@ public class SpatialRegionServiceIntegrationTests
             Site = new Point2(0, 0),
             Vertices = new List<Point2>
             {
-                new Point2(-10, -10),
-                new Point2(10, -10),
-                new Point2(10, 10),
-                new Point2(-10, 10)
+                new Point2(-100, -100),
+                new Point2(100, -100),
+                new Point2(100, 100),
+                new Point2(-100, 100)
             },
-            Area = new CanonicalArea(400.0),
+            Area = new CanonicalArea(40000.0),
             VoronoiCellIds = null,
             FormedTick = new CanonicalTick(0),
             DissolvedTick = null,
@@ -49,7 +49,7 @@ public class SpatialRegionServiceIntegrationTests
 
         var subdivisionParams = new SubdivisionParams
         {
-            MinChildArea = 50.0,
+            MinChildArea = 1000.0,
             SitePlacement = SitePlacementStrategy.PoissonDisk,
             UseLloydRelaxation = true,
             LloydIterations = 2
@@ -87,7 +87,7 @@ public class SpatialRegionServiceIntegrationTests
     public async Task VoronoiSubdivision_WithLloydRelaxation_ImprovesCellDistribution()
     {
         // Arrange
-        var subdivider = new NetTopologySuiteVoronoiSubdivider();
+        var subdivider = new SpadeVoronoiSubdivider();
         var rng = new Random(42);
 
         var parentRegion = new Region
@@ -101,12 +101,12 @@ public class SpatialRegionServiceIntegrationTests
             Site = new Point2(0, 0),
             Vertices = new List<Point2>
             {
-                new Point2(-10, -10),
-                new Point2(10, -10),
-                new Point2(10, 10),
-                new Point2(-10, 10)
+                new Point2(-100, -100),
+                new Point2(100, -100),
+                new Point2(100, 100),
+                new Point2(-100, 100)
             },
-            Area = new CanonicalArea(400.0),
+            Area = new CanonicalArea(40000.0),
             VoronoiCellIds = null,
             FormedTick = new CanonicalTick(0),
             DissolvedTick = null,
@@ -119,7 +119,7 @@ public class SpatialRegionServiceIntegrationTests
         // Test with Lloyd relaxation
         var paramsWithLloyd = new SubdivisionParams
         {
-            MinChildArea = 50.0,
+            MinChildArea = 1000.0,
             SitePlacement = SitePlacementStrategy.Random,
             UseLloydRelaxation = true,
             LloydIterations = 3
@@ -128,7 +128,7 @@ public class SpatialRegionServiceIntegrationTests
         // Test without Lloyd relaxation
         var paramsWithoutLloyd = new SubdivisionParams
         {
-            MinChildArea = 50.0,
+            MinChildArea = 1000.0,
             SitePlacement = SitePlacementStrategy.Random,
             UseLloydRelaxation = false,
             LloydIterations = 0
@@ -164,7 +164,7 @@ public class SpatialRegionServiceIntegrationTests
     public async Task VoronoiSubdivision_RespectsMinimumAreaConstraint()
     {
         // Arrange
-        var subdivider = new NetTopologySuiteVoronoiSubdivider();
+        var subdivider = new SpadeVoronoiSubdivider();
         var rng = new Random(42);
 
         var parentRegion = new Region
@@ -178,12 +178,12 @@ public class SpatialRegionServiceIntegrationTests
             Site = new Point2(0, 0),
             Vertices = new List<Point2>
             {
-                new Point2(-10, -10),
-                new Point2(10, -10),
-                new Point2(10, 10),
-                new Point2(-10, 10)
+                new Point2(-100, -100),
+                new Point2(100, -100),
+                new Point2(100, 100),
+                new Point2(-100, 100)
             },
-            Area = new CanonicalArea(400.0),
+            Area = new CanonicalArea(40000.0),
             VoronoiCellIds = null,
             FormedTick = new CanonicalTick(0),
             DissolvedTick = null,
@@ -196,7 +196,7 @@ public class SpatialRegionServiceIntegrationTests
         // Set a high minimum area that should filter out some cells
         var subdivisionParams = new SubdivisionParams
         {
-            MinChildArea = 150.0, // High minimum area
+            MinChildArea = 8000.0, // High minimum area
             SitePlacement = SitePlacementStrategy.Random,
             UseLloydRelaxation = false
         };
@@ -223,7 +223,7 @@ public class SpatialRegionServiceIntegrationTests
     public async Task VoronoiSubdivision_CreatesProperRegionHierarchy()
     {
         // Arrange
-        var subdivider = new NetTopologySuiteVoronoiSubdivider();
+        var subdivider = new SpadeVoronoiSubdivider();
         var rng = new Random(42);
 
         var parentRegion = new Region
@@ -237,12 +237,12 @@ public class SpatialRegionServiceIntegrationTests
             Site = new Point2(0, 0),
             Vertices = new List<Point2>
             {
-                new Point2(-10, -10),
-                new Point2(10, -10),
-                new Point2(10, 10),
-                new Point2(-10, 10)
+                new Point2(-100, -100),
+                new Point2(100, -100),
+                new Point2(100, 100),
+                new Point2(-100, 100)
             },
-            Area = new CanonicalArea(400.0),
+            Area = new CanonicalArea(40000.0),
             VoronoiCellIds = null,
             FormedTick = new CanonicalTick(0),
             DissolvedTick = null,
@@ -254,7 +254,7 @@ public class SpatialRegionServiceIntegrationTests
 
         var subdivisionParams = new SubdivisionParams
         {
-            MinChildArea = 50.0,
+            MinChildArea = 1000.0,
             SitePlacement = SitePlacementStrategy.PoissonDisk,
             UseLloydRelaxation = true,
             LloydIterations = 2

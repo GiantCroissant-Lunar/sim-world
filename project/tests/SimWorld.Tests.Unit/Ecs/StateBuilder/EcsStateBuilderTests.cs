@@ -2,7 +2,7 @@ using System.Text.Json;
 using Arch.Core;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Ecs;
-using SimWorld.Ecs.Components.Eco;
+using SimWorld.Species.Ecs.Components;
 using SimWorld.Ecs.Components.Physical;
 using SimWorld.Ecs.Components.SocioCultural;
 using SimWorld.Ecs.StateBuilder;

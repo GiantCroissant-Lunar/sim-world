@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Hydrology;
+using SimWorld.Hydrology.Abstractions;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Hydrology;

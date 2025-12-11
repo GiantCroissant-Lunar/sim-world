@@ -1,8 +1,9 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Text.Json;
 using SimWorld.Abstractions;
-using SimWorld.Core.Events.Materialization.Models;
+using SimWorld.Events.Materialization.Models;
 using SimWorld.Infrastructure.Materialization.Snapshots;
 using SimWorld.Time;
 using Xunit;

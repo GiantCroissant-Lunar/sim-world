@@ -1,7 +1,8 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Core.Events.Materialization.Models;
+using SimWorld.Events.Materialization.Models;
 using SimWorld.Infrastructure.Materialization;
 using SimWorld.Storage.ArangoDB;
 using SimWorld.Time;

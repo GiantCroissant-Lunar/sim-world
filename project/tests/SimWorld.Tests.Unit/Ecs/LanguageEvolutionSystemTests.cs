@@ -1,12 +1,14 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Ecs;
 using SimWorld.Time;
-using AbstractionsCanonicalTick = SimWorld.Abstractions.Time.CanonicalTick;
-using SimWorld.Abstractions.Language.Models;
+using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using SimWorld.Language.Abstractions.Models;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Ecs;
@@ -103,9 +105,9 @@ public sealed class LanguageEvolutionSystemTests
         Assert.Empty(log);
     }
 
-    private static SimWorld.Abstractions.Language.Models.Language CreateLanguage()
+    private static LanguageModel CreateLanguage()
     {
-        return new SimWorld.Abstractions.Language.Models.Language
+        return new LanguageModel
         {
             Id = "lang_test",
             Name = "Test Language",
