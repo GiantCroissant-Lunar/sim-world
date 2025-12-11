@@ -11,6 +11,7 @@
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Core\SimWorld.Core.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Geology\SimWorld.Geology.csproj" />
     <ProjectReference Include="..\..\..\..\plugin-archi\dotnet\PluginArchi.Extensibility.Abstractions\PluginArchi.Extensibility.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\..\plugin-archi\dotnet\PluginArchi.Extensibility.Hosting\PluginArchi.Extensibility.Hosting.csproj" />
     <ProjectReference Include="..\..\..\..\plugin-archi\src\PluginArchi.Contracts\PluginArchi.Contracts.csproj" />

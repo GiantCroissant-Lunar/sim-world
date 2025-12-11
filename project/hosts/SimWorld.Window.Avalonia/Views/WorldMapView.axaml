@@ -6,6 +6,6 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="SimWorld.Window.Avalonia.Views.WorldMapView">
   <Border BorderBrush="Gray" BorderThickness="1" Margin="2">
-    <c:RegionPolygonControl Regions="{Binding Regions}" />
+    <c:RegionPolygonControl Regions="{Binding Regions}" LogCallback="{Binding LogCallback}" />
   </Border>
 </UserControl>

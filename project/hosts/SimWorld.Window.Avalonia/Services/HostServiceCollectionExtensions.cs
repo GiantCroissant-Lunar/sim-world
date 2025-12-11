@@ -1,9 +1,14 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Abstractions;
+using SimWorld.Species.Abstractions;
+using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
+using SimWorld.Culture.Abstractions;
 using SimWorld.EventSourcing;
 using SimWorld.Host.Abstractions;
+using SimWorld.Language.Abstractions;
+using SimWorld.Settlement;
 using SimWorld.Storage.ArangoDB;
 using SimWorld.Window.Avalonia.Services.InMemory;
 using SimWorld.Window.Avalonia.Services.KeyboardShortcuts;
@@ -44,11 +49,21 @@ public static class HostServiceCollectionExtensions
         services.AddSingleton<InMemoryEventStoreRepository>();
         services.AddSingleton<InMemoryWorldRepository>();
         services.AddSingleton<InMemoryRegionRepository>();
+        services.AddSingleton<InMemorySpeciesRepository>();
+        services.AddSingleton<InMemoryPrimordialLexemeRepository>();
+        services.AddSingleton<InMemoryCultureRepository>();
+        services.AddSingleton<InMemorySettlementRepository>();
+        services.AddSingleton<InMemoryLanguageRepository>();
 
         // Register interfaces pointing to the in-memory implementations
         services.AddSingleton<IEventStoreRepository>(sp => sp.GetRequiredService<InMemoryEventStoreRepository>());
         services.AddSingleton<IWorldRepository>(sp => sp.GetRequiredService<InMemoryWorldRepository>());
         services.AddSingleton<IRegionRepository>(sp => sp.GetRequiredService<InMemoryRegionRepository>());
+        services.AddSingleton<ISpeciesRepository>(sp => sp.GetRequiredService<InMemorySpeciesRepository>());
+        services.AddSingleton<IPrimordialLexemeRepository>(sp => sp.GetRequiredService<InMemoryPrimordialLexemeRepository>());
+        services.AddSingleton<ICultureRepository>(sp => sp.GetRequiredService<InMemoryCultureRepository>());
+        services.AddSingleton<ISettlementRepository>(sp => sp.GetRequiredService<InMemorySettlementRepository>());
+        services.AddSingleton<ILanguageRepository>(sp => sp.GetRequiredService<InMemoryLanguageRepository>());
 
         // Register the EventStore which wraps IEventStoreRepository
         services.AddSingleton<IEventStore, EventStore>();
@@ -116,6 +131,10 @@ public static class HostServiceCollectionExtensions
 
         // Register EventStore which wraps IEventStoreRepository
         services.AddSingleton<IEventStore, EventStore>();
+
+        // For now, back ISpeciesRepository with in-memory storage even when using ArangoDB
+        services.AddSingleton<InMemorySpeciesRepository>();
+        services.AddSingleton<ISpeciesRepository>(sp => sp.GetRequiredService<InMemorySpeciesRepository>());
 
         // Register the ProjectedWorldStateReader
         services.AddProjectedWorldStateReader();

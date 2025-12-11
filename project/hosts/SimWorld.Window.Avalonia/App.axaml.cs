@@ -11,6 +11,12 @@ using SimWorld.Window.Avalonia.Services.KeyboardShortcuts;
 using SimWorld.Window.Avalonia.Services.Settings;
 using SimWorld.Window.Avalonia.Plugins;
 using SimWorld.Climate.Services.Extensions;
+using SimWorld.Geology.Ecs;
+using SimWorld.Core.Services;
+using SimWorld.Core.Services.WorldCreation;
+using SimWorld.Core.Services.RegionSplitters;
+using SimWorld.Abstractions.Space;
+using SimWorld.WorldCreation;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -62,19 +68,25 @@ public partial class App : Application
                 case "arangodb":
                     // RFC-014 Phase 2: Connect to ArangoDB for production data
                     services.AddArangoWorldStateReader(_configuration!);
+
+                    // Wire real world-creation pipeline for Arango-backed worlds
+                    services.AddGeologyServices();
+                    services.AddPrimordialNamingServices();
+                    services.AddWorldCreationPipeline();
                     break;
 
                 case "inmemory":
                 default:
                     // RFC-014 Phase 1: In-memory projected world state reader with sample data
-                    services.AddInMemoryProjectedWorldStateReader(seedSampleData: true);
+                    services.AddInMemoryProjectedWorldStateReader(seedSampleData: false);
+
+                    // Wire world-creation pipeline for in-memory mode
+                    services.AddSingleton<IHierarchicalVoronoiSubdivider, SpadeVoronoiSubdivider>();
+                    services.AddGeologyServices();
+                    services.AddPrimordialNamingServices();
+                    services.AddWorldCreationPipeline();
                     break;
             }
-
-            // TODO: RFC-024 world creation pipeline wiring requires stub implementations
-            // for the full dependency chain. Add back when stubs are complete:
-            // services.AddWorldCreationStubs();
-            // services.AddWorldCreationPipeline();
 
             // RFC-014 Phase 3: Add polish services (settings, themes, shortcuts)
             services.AddPhase3Services();
@@ -100,25 +112,33 @@ public partial class App : Application
             var commandPublisher = _serviceProvider.GetRequiredService<IPublisher<UiCommand>>();
             DefaultShortcuts.RegisterAll(shortcutService, themeService, settingsService, commandPublisher);
 
-            // Seed sample data on startup (only for InMemory provider)
-            if (provider.Equals("InMemory", StringComparison.OrdinalIgnoreCase))
-            {
-                var seeder = _serviceProvider.GetService<IDataSeeder>();
-                if (seeder is not null)
-                {
-                    Task.Run(async () => await seeder.SeedAsync()).GetAwaiter().GetResult();
-                }
-            }
-
             var vm = _serviceProvider.GetRequiredService<MainWindowViewModel>();
+            var worldMapVm = _serviceProvider.GetRequiredService<WorldMapViewModel>();
 
             var mainWindow = new MainWindow
             {
                 DataContext = vm
             };
 
+            // Try to get world creation pipeline (may not be available if dependencies are missing)
+            var worldCreationPipeline = _serviceProvider.GetService<IWorldCreationPipeline>();
+
+            // Set up logging callback for WorldMapViewModel
+            worldMapVm.SetLogCallback(mainWindow.LogDebug);
+
+            // Callback to reload world map when a new world is created
+            Action<string> onWorldCreated = worldId =>
+            {
+                global::Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+                {
+                    mainWindow.LogDebug($"onWorldCreated callback triggered for world: {worldId}");
+                    // Load at tick 1 since regions are created at tick 1 (post-genesis)
+                    await worldMapVm.LoadWorldAsync(worldId, tick: 1);
+                });
+            };
+
             // Inject services for button handlers and panel visibility
-            mainWindow.InjectServices(themeService, shortcutService, settingsService);
+            mainWindow.InjectServices(themeService, shortcutService, settingsService, worldCreationPipeline, onWorldCreated);
 
             // Wire up keyboard shortcut handling
             mainWindow.KeyDown += (_, e) => shortcutService.TryHandle(e);
