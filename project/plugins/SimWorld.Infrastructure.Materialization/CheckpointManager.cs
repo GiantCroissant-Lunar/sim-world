@@ -1,10 +1,11 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Core.Events.Materialization.Models;
+using SimWorld.Events.Materialization.Models;
 using SimWorld.Storage.ArangoDB;
 using SimWorld.Time;
 

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Ecs;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 
 namespace SimWorld.Ecs.Worlds;
 

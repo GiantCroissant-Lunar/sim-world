@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using SimWorld.Abstractions.Events;
 using SimWorld.Storage.ArangoDB;
 
@@ -139,6 +139,21 @@ public class SpatialRegionService : ISpatialRegionService
 
         // Perform split
         var result = splitter.Split(parentRegion, childCount, strategy, new Random());
+
+        foreach (var childRegion in result.ChildRegions)
+        {
+            if (!RegionPolygonValidator.IsValid(childRegion.Vertices, out var childError))
+            {
+                throw new InvalidOperationException(
+                    $"Child region {childRegion.Id.Value} produced by {strategy} split of {parentRegion.Id.Value} has invalid polygon: {childError}");
+            }
+        }
+
+        if (!RegionPolygonValidator.IsValid(result.UpdatedParent.Vertices, out var updatedParentError))
+        {
+            throw new InvalidOperationException(
+                $"Updated parent region {result.UpdatedParent.Id.Value} after {strategy} split has invalid polygon: {updatedParentError}");
+        }
 
         // Save child regions
         foreach (var childRegion in result.ChildRegions)

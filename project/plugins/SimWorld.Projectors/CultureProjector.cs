@@ -4,8 +4,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Time;
-using SimWorld.Core.Events.Materialization;
+using SimWorld.Time.Primitives;
+using SimWorld.Events.Materialization;
 
 namespace SimWorld.Projectors;
 

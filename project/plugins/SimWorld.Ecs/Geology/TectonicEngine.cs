@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 
 namespace SimWorld.Ecs.Geology;
 

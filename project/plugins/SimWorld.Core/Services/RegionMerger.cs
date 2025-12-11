@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Core.Services;
 
@@ -72,8 +72,13 @@ public class RegionMerger : IRegionMerger
             mergedVertices.Reverse();
         }
 
+        if (!RegionPolygonValidator.IsValid(mergedVertices, out var error))
+        {
+            throw new InvalidOperationException($"Merged region {resultRegionId.Value} has invalid polygon: {error}");
+        }
+
         // Calculate merged properties
-        var mergedArea = sourceRegions.Sum(r => r.Area.Value);
+        var mergedArea = RegionPolygonValidator.CalculatePolygonArea(mergedVertices);
         var mergedSite = CalculateMergedSite(sourceRegions);
 
         // Determine merged region type (use the most specific type from source regions)

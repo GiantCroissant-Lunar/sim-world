@@ -4,13 +4,16 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Culture;
+using SimWorld.Culture.Abstractions;
+using CultureModel = SimWorld.Culture.Abstractions.Culture;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Language;
+using SimWorld.Language.Abstractions;
+using SimWorld.Settlement;
 using SimWorld.Abstractions.Settlement;
+using SettlementAggregate = SimWorld.Settlement.Settlement;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
-using SimWorld.Abstractions.WorldCreation;
+using SimWorld.Time.Primitives;
+using SimWorld.WorldCreation;
 using SimWorld.Abstractions.Primordial;
 using System.Text.Json;
 
@@ -26,22 +29,19 @@ public class CultureSeeder
     private readonly ILanguageRepository _languageRepository;
     private readonly IRegionRepository _regionRepository;
     private readonly IEventStore _events;
-    private readonly IPrimordialNameGenerator _nameGenerator;
 
     public CultureSeeder(
         ICultureRepository cultureRepository,
         ISettlementRepository settlementRepository,
         ILanguageRepository languageRepository,
         IRegionRepository regionRepository,
-        IEventStore events,
-        IPrimordialNameGenerator nameGenerator)
+        IEventStore events)
     {
         _cultureRepository = cultureRepository;
         _settlementRepository = settlementRepository;
         _languageRepository = languageRepository;
         _regionRepository = regionRepository;
         _events = events;
-        _nameGenerator = nameGenerator;
     }
 
     public async Task<CultureSeedResult> SeedInitialCulturesAsync(
@@ -55,7 +55,7 @@ public class CultureSeeder
         var settlementsCreated = 0;
 
         // Get all regions for culture distribution
-        var regions = await _regionRepository.GetAllAsync(worldId, ct);
+        var regions = await _regionRepository.GetByWorldIdAsync(worldId, ct);
 
         // Determine number of initial cultures based on world scale
         int cultureCount = config.Scale.WorldExtent.Area.Value switch
@@ -72,50 +72,79 @@ public class CultureSeeder
             await _cultureRepository.CreateAsync(culture, ct);
             culturesCreated++;
 
-            // Emit CultureFounded event
-            await _events.AppendEvent(new WorldEvent
+            // Emit CultureFounded event using current WorldEvent schema
+            var culturePayload = new
             {
+                cultureId = culture.Id,
+                cultureName = culture.Name,
+                primaryRegionId = culture.PrimaryRegionId,
+                languageId = culture.LanguageId,
+                parentCultureId = culture.ParentCultureId,
+                foundedTick = culture.FoundedTick
+            };
+
+            using var culturePayloadJson = JsonSerializer.SerializeToDocument(culturePayload);
+
+            var cultureEvent = new WorldEvent
+            {
+                Id = Guid.NewGuid().ToString("N"),
                 WorldId = worldId,
+                SchemaVersion = 1,
                 Tick = tick,
+                RecordedAt = DateTimeOffset.UtcNow,
                 EventType = "CultureFounded",
                 DomainLayer = "Culture",
                 EntityType = "Culture",
                 EntityId = culture.Id,
-                Payload = JsonSerializer.Serialize(new
-                {
-                    CultureId = culture.Id,
-                    CultureName = culture.Name,
-                    PrimaryRegionId = culture.PrimaryRegionId,
-                    LanguageId = culture.LanguageId
-                }),
-                PreviousHash = null, // Will be set by event store
-                Timestamp = DateTimeOffset.UtcNow
-            }, ct);
+                Payload = culturePayloadJson,
+                PreviousHash = null,
+                Hash = string.Empty,
+                CausalEventId = null,
+                CausalChainId = null,
+                Description = "Initial culture seeded during world creation",
+                SignificanceScore = 6
+            };
+
+            await _events.AppendEvent(cultureEvent, ct).ConfigureAwait(false);
 
             // Create initial settlement for this culture
             var settlement = await CreateInitialSettlement(worldId, culture, regions, rng, tick);
             await _settlementRepository.CreateAsync(settlement, ct);
             settlementsCreated++;
 
-            // Emit SettlementFounded event
-            await _events.AppendEvent(new WorldEvent
+            // Emit SettlementFounded event using current WorldEvent schema
+            var settlementPayload = new
             {
+                settlementId = settlement.Id,
+                name = settlement.Name,
+                regionId = settlement.RegionId,
+                founderCultureId = culture.Id,
+                initialPopulation = settlement.Population
+            };
+
+            using var settlementPayloadJson = JsonSerializer.SerializeToDocument(settlementPayload);
+
+            var settlementEvent = new WorldEvent
+            {
+                Id = Guid.NewGuid().ToString("N"),
                 WorldId = worldId,
+                SchemaVersion = 1,
                 Tick = tick + 1,
+                RecordedAt = DateTimeOffset.UtcNow,
                 EventType = "SettlementFounded",
                 DomainLayer = "Settlement",
                 EntityType = "Settlement",
                 EntityId = settlement.Id,
-                Payload = JsonSerializer.Serialize(new
-                {
-                    SettlementId = settlement.Id,
-                    SettlementName = settlement.Name,
-                    CultureId = culture.Id,
-                    RegionId = settlement.RegionId
-                }),
-                PreviousHash = null, // Will be set by event store
-                Timestamp = DateTimeOffset.UtcNow
-            }, ct);
+                Payload = settlementPayloadJson,
+                PreviousHash = null,
+                Hash = string.Empty,
+                CausalEventId = null,
+                CausalChainId = null,
+                Description = "Initial settlement founded during world creation",
+                SignificanceScore = 6
+            };
+
+            await _events.AppendEvent(settlementEvent, ct).ConfigureAwait(false);
 
             tick += 2; // Increment tick for next culture
         }
@@ -128,7 +157,7 @@ public class CultureSeeder
         };
     }
 
-    private async Task<Culture> CreateInitialCulture(
+    private async Task<CultureModel> CreateInitialCulture(
         string worldId,
         List<Region> regions,
         Random rng,
@@ -146,11 +175,11 @@ public class CultureSeeder
         // Create a derived language from primordial lexemes
         var languageId = $"lang_{worldId}_{Guid.NewGuid():N}";
 
-        // Create the culture
-        return new Culture
+        // Create the culture (simple placeholder naming for now)
+        return new CultureModel
         {
             Id = $"culture_{worldId}_{Guid.NewGuid():N}",
-            Name = _nameGenerator.GenerateCultureName(),
+            Name = $"Culture_{primaryRegion.Id.Value}",
             ParentCultureId = null, // Root culture
             BranchTick = foundedTick,
             LanguageId = languageId,
@@ -168,9 +197,9 @@ public class CultureSeeder
         };
     }
 
-    private async Task<Settlement> CreateInitialSettlement(
+    private async Task<SettlementAggregate> CreateInitialSettlement(
         string worldId,
-        Culture culture,
+        CultureModel culture,
         List<Region> regions,
         Random rng,
         long foundedTick)
@@ -178,25 +207,28 @@ public class CultureSeeder
         // Find the primary region for this culture
         var primaryRegion = regions.First(r => r.Id.Value == culture.PrimaryRegionId);
 
-        // Generate settlement name based on culture's language
-        var settlementName = _nameGenerator.GenerateSettlementName();
+        // Simple placeholder settlement name for now
+        var settlementName = $"Settlement_{primaryRegion.Id.Value}";
+
+        var population = rng.Next(100, 1000); // Initial population
 
         // Create the settlement
-        return new Settlement
+        return new SettlementAggregate
         {
             Id = $"settlement_{worldId}_{Guid.NewGuid():N}",
             Name = settlementName,
+            Type = ClassifySettlementType(population),
             RegionId = primaryRegion.Id.Value,
-            CultureId = culture.Id,
+            DominantCultureId = culture.Id,
+            Population = population,
+            Latitude = primaryRegion.Site.Y,
+            Longitude = primaryRegion.Site.X,
+            Elevation = 0.0,
             FoundedTick = foundedTick,
-            Population = rng.Next(100, 1000), // Initial population
             IsCapital = true,
-            IsMajorCity = true,
-            IsTradeHub = rng.NextDouble() > 0.7,
-            IsReligiousCenter = rng.NextDouble() > 0.6,
-            IsEducationalCenter = rng.NextDouble() > 0.5,
-            Site = primaryRegion.Site,
-            Area = new CanonicalArea(primaryRegion.Area.Value * 0.01), // 1% of region area
+            CarryingCapacity = population * 2,
+            GrowthRate = 0.02,
+            Prosperity = 0.5 + rng.NextDouble() * 0.3,
             Notes = "Initial primordial settlement",
             SchemaVersion = 1
         };
@@ -212,7 +244,7 @@ public class CultureSeeder
             traits.Add(new CulturalTrait
             {
                 Id = $"trait_{Guid.NewGuid():N}",
-                Name = _nameGenerator.GenerateTraitName(category),
+                Name = $"Trait_{category}",
                 Category = category,
                 Strength = 0.5 + rng.NextDouble() * 0.5, // 0.5-1.0 strength
                 Description = $"Initial {category.ToLower()} trait"
@@ -233,6 +265,17 @@ public class CultureSeeder
         }
 
         return values;
+    }
+
+    private static SettlementType ClassifySettlementType(long population)
+    {
+        return population switch
+        {
+            >= 100_000 => SettlementType.Metropolis,
+            >= 10_000 => SettlementType.City,
+            >= 1_000 => SettlementType.Town,
+            _ => SettlementType.Village
+        };
     }
 }
 

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
 
 namespace SimWorld.Core.Services;
 

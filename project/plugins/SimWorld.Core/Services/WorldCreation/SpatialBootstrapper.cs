@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.WorldCreation;
-using SimWorld.Abstractions.Time;
+using SimWorld.WorldCreation;
+using SimWorld.Time.Primitives;
 using System.Text.Json;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 
 namespace SimWorld.Core.Services.WorldCreation;
 
@@ -37,148 +37,172 @@ public class SpatialBootstrapper
         WorldCreationConfig config,
         CancellationToken ct)
     {
-        var rng = new Random((int)config.Seed);
-        var stageResults = new List<StageResult>();
-        var tick = 1; // After genesis
+        var rng = new Random(checked((int)config.Seed));
+        var formedTick = new CanonicalTick(1); // First post-genesis tick for L0 plates
 
-        // Generate L0 sites (plate centers) using Poisson disk sampling
-        var sites = GeneratePoissonDiskSites(
-            config.Scale.WorldExtent,
-            config.PlateCount,
-            rng);
+        var extent = config.Scale.WorldExtent;
 
-        // Create L0 Voronoi tessellation
-        var l0Cells = _subdivider.Subdivide(
-            new Region // Dummy parent for L0
-            {
-                Id = RegionId.Create(worldId, "l0_parent"),
-                WorldId = worldId,
-                Level = -1,
-                Vertices = new List<Point2>
-                {
-                    new Point2(config.Scale.WorldExtent.MinX, config.Scale.WorldExtent.MinY),
-                    new Point2(config.Scale.WorldExtent.MaxX, config.Scale.WorldExtent.MinY),
-                    new Point2(config.Scale.WorldExtent.MaxX, config.Scale.WorldExtent.MaxY),
-                    new Point2(config.Scale.WorldExtent.MinX, config.Scale.WorldExtent.MaxY)
-                }
-            },
+        // Build a world-extent parent region polygon for subdivision
+        var parentVerticesRaw = new List<Point2>
+        {
+            new(extent.MinX, extent.MinY),
+            new(extent.MaxX, extent.MinY),
+            new(extent.MaxX, extent.MaxY),
+            new(extent.MinX, extent.MaxY)
+        };
+
+        var parentVertices = RegionPolygonValidator
+            .EnsureCounterClockwise(parentVerticesRaw)
+            .ToList();
+
+        if (!RegionPolygonValidator.IsValid(parentVertices, out var parentError))
+        {
+            throw new InvalidOperationException($"World extent polygon is invalid: {parentError}");
+        }
+
+        var parentRegion = new Region
+        {
+            Id = RegionId.Create(worldId, 0), // synthetic parent id
+            WorldId = worldId,
+            Level = -1,
+            ParentId = null,
+            ChildIds = Array.Empty<RegionId>(),
+            NeighborIds = Array.Empty<RegionId>(),
+            Site = new Point2(
+                (extent.MinX + extent.MaxX) / 2.0,
+                (extent.MinY + extent.MaxY) / 2.0),
+            Vertices = parentVertices,
+            Area = new CanonicalArea(RegionPolygonValidator.CalculatePolygonArea(parentVertices)),
+            VoronoiCellIds = null,
+            FormedTick = formedTick,
+            DissolvedTick = null,
+            Status = RegionStatus.Active,
+            Type = RegionType.VoronoiCell,
+            Biome = null,
+            SchemaVersion = 1
+        };
+
+        // Use hierarchical Voronoi subdivider as a geometry engine to get L0 cells
+        var subdivision = _subdivider.Subdivide(
+            parentRegion,
             config.PlateCount,
             new SubdivisionParams
             {
+                MinChildArea = RegionPolygonValidator.MinAreaClu2,
                 SitePlacement = SitePlacementStrategy.PoissonDisk,
                 UseLloydRelaxation = true,
                 LloydIterations = 3
             },
             rng);
 
-        // Convert to Region entities
         var regions = new List<Region>();
-        var regionEvents = new List<WorldEvent>();
 
-        foreach (var cell in l0Cells.ChildRegions)
+        // Convert subdivision cells into L0 tectonic plate regions
+        for (var index = 0; index < subdivision.ChildRegions.Count; index++)
         {
+            var cell = subdivision.ChildRegions[index];
+
+            var vertices = RegionPolygonValidator.RemoveCollinearPoints(cell.Vertices);
+
+            if (!RegionPolygonValidator.IsValid(vertices, out var error))
+            {
+                throw new InvalidOperationException(
+                    $"Invalid L0 region polygon produced during spatial bootstrap: {error}");
+            }
+
+            var regionId = RegionId.Create(worldId, index);
+
             var region = new Region
             {
-                Id = RegionId.Create(worldId, cell.VoronoiCellIds.First()),
+                Id = regionId,
                 WorldId = worldId,
                 Level = 0,
                 ParentId = null,
-                ChildIds = new List<RegionId>(),
-                NeighborIds = new List<RegionId>(),
+                ChildIds = Array.Empty<RegionId>(),
+                NeighborIds = Array.Empty<RegionId>(),
                 Site = cell.Site,
-                Vertices = PolygonWinding.EnsureCounterClockwise(cell.Vertices).ToList(),
-                Area = new CanonicalArea(ComputePolygonArea(cell.Vertices)),
+                Vertices = vertices,
+                Area = new CanonicalArea(RegionPolygonValidator.CalculatePolygonArea(vertices)),
                 VoronoiCellIds = cell.VoronoiCellIds,
-                FormedTick = new CanonicalTick(tick),
+                FormedTick = formedTick,
                 DissolvedTick = null,
                 Status = RegionStatus.Active,
-                Type = RegionType.TectonicPlate
+                Type = RegionType.TectonicPlate,
+                Biome = null,
+                SchemaVersion = 1
             };
 
             regions.Add(region);
+        }
 
-            // Emit RegionFormed event
-            var regionFormedEvent = new WorldEvent
+        // Build neighbor graph based on shared polygon edges
+        var updatedRegions = new List<Region>(regions.Count);
+        foreach (var region in regions)
+        {
+            var neighborIds = ComputeNeighbors(region, regions);
+            updatedRegions.Add(region with { NeighborIds = neighborIds });
+        }
+
+        // Persist regions and emit RegionFormed events
+        foreach (var region in updatedRegions)
+        {
+            await _regions.SaveAsync(region, ct).ConfigureAwait(false);
+
+            var payload = new
             {
+                regionId = region.Id.Value,
+                level = region.Level,
+                type = region.Type.ToString(),
+                site = new { x = region.Site.X, y = region.Site.Y },
+                vertices = region.Vertices.Select(v => new { x = v.X, y = v.Y }).ToList(),
+                area = region.Area.Value,
+                neighborIds = region.NeighborIds.Select(id => id.Value).ToList()
+            };
+
+            using var payloadJson = JsonSerializer.SerializeToDocument(payload);
+
+            var worldEvent = new WorldEvent
+            {
+                Id = Guid.NewGuid().ToString("N"),
                 WorldId = worldId,
-                Tick = tick,
+                SchemaVersion = 1,
+                Tick = formedTick.Value,
+                RecordedAt = DateTimeOffset.UtcNow,
                 EventType = Rfc008EventTypes.Spatial.RegionFormed,
                 DomainLayer = "Spatial",
                 EntityType = "Region",
                 EntityId = region.Id.Value,
-                Payload = JsonSerializer.Serialize(new
-                {
-                    RegionId = region.Id.Value,
-                    Level = region.Level,
-                    Area = region.Area.Value,
-                    Site = region.Site,
-                    Type = region.Type.ToString()
-                }),
-                PreviousHash = null, // Will be set by event store
-                Timestamp = DateTimeOffset.UtcNow
+                Payload = payloadJson,
+                PreviousHash = null,
+                Hash = string.Empty,
+                CausalEventId = null,
+                CausalChainId = null,
+                Description = "L0 tectonic plate formed during spatial bootstrap",
+                SignificanceScore = 8
             };
 
-            regionEvents.Add(regionFormedEvent);
+            await _events.AppendEvent(worldEvent, ct).ConfigureAwait(false);
         }
 
-        // Build adjacency graph
-        foreach (var region in regions)
-        {
-            var neighbors = ComputeNeighbors(region, regions);
-            region.NeighborIds.AddRange(neighbors);
-        }
-
-        // Persist regions
-        await _regions.BulkInsert(regions, ct);
-
-        // Emit all region events
-        foreach (var regionEvent in regionEvents)
-        {
-            await _events.AppendEvent(regionEvent, ct);
-        }
-
-        // Create border edges
-        await CreateBorderEdgesAsync(worldId, regions, tick, ct);
+        // TODO: Implement border edge creation and associated events when RegionBoundary model is wired
+        await CreateBorderEdgesAsync(worldId, updatedRegions, formedTick.Value, ct).ConfigureAwait(false);
 
         return new SpatialBootstrapResult
         {
-            RegionCount = regions.Count,
-            EdgeCount = regions.Sum(r => r.NeighborIds.Count) / 2
+            RegionCount = updatedRegions.Count,
+            EdgeCount = updatedRegions.Sum(r => r.NeighborIds.Count) / 2
         };
     }
-
-    private List<Point2> GeneratePoissonDiskSites(
-        CanonicalExtent extent,
-        int count,
-        Random rng)
-    {
-        // Poisson disk sampling for even distribution
-        var sites = new List<Point2>();
-        var minDistance = Math.Min(extent.Width, extent.Height) / Math.Sqrt(count * 2);
-
-        // Simplified: uniform random with rejection
-        while (sites.Count < count)
-        {
-            var x = extent.MinX + rng.NextDouble() * extent.Width;
-            var y = extent.MinY + rng.NextDouble() * extent.Height;
-            var candidate = new Point2(x, y);
-
-            if (sites.All(s => Distance(s, candidate) >= minDistance))
-            {
-                sites.Add(candidate);
-            }
-        }
-
-        return sites;
-    }
-
-    private List<RegionId> ComputeNeighbors(Region region, List<Region> allRegions)
+    private static List<RegionId> ComputeNeighbors(Region region, IReadOnlyList<Region> allRegions)
     {
         var neighbors = new List<RegionId>();
 
         foreach (var other in allRegions)
         {
-            if (other.Id == region.Id) continue;
+            if (other.Id == region.Id)
+            {
+                continue;
+            }
 
             // Simple polygon adjacency check
             if (PolygonsAreAdjacent(region.Vertices, other.Vertices))
@@ -190,7 +214,7 @@ public class SpatialBootstrapper
         return neighbors;
     }
 
-    private bool PolygonsAreAdjacent(List<Point2> poly1, List<Point2> poly2)
+    private static bool PolygonsAreAdjacent(IReadOnlyList<Point2> poly1, IReadOnlyList<Point2> poly2)
     {
         // Check if polygons share any edges
         for (int i = 0; i < poly1.Count; i++)
@@ -217,22 +241,6 @@ public class SpatialBootstrapper
     private double Distance(Point2 a, Point2 b)
     {
         return Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));
-    }
-
-    private double ComputePolygonArea(List<Point2> vertices)
-    {
-        // Shoelace formula
-        double area = 0;
-        int n = vertices.Count;
-
-        for (int i = 0; i < n; i++)
-        {
-            int j = (i + 1) % n;
-            area += vertices[i].X * vertices[j].Y;
-            area -= vertices[i].Y * vertices[j].X;
-        }
-
-        return Math.Abs(area) / 2.0;
     }
 
     private async Task CreateBorderEdgesAsync(

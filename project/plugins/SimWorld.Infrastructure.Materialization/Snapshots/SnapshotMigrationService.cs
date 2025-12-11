@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Logging;
-using SimWorld.Core.Events.Materialization;
-using SimWorld.Core.Events.Materialization.Models;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Time.Primitives;
+using SimWorld.Events.Materialization;
+using SimWorld.Events.Materialization.Models;
+using SimWorld.Events.Versioning;
 using SimWorld.EventSourcing.Migration;
 using SimWorld.Time;
 

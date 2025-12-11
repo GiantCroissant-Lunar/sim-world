@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 using SimWorld.EventSourcing;
 using SimWorld.Time;
 

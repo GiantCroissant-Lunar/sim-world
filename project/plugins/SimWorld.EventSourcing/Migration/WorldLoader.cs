@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.EventSourcing.Migration;
 
-namespace SimWorld.Core.Events.Versioning;
+namespace SimWorld.Events.Versioning;
 
 /// <summary>
 /// Service for loading worlds with automatic compatibility checking and migration.

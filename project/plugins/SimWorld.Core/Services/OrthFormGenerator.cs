@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
-using SimWorld.Abstractions.Time;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Core.Services;
 

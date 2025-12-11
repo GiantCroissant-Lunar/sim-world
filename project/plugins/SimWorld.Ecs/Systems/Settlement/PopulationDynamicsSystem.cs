@@ -6,8 +6,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Settlement;
+using SimWorld.Settlement;
 using SimWorld.Time;
-using SettlementModel = SimWorld.Abstractions.Settlement.Settlement;
+using SettlementModel = SimWorld.Settlement.Settlement;
 
 namespace SimWorld.Ecs.Systems.Settlement;
 
@@ -258,28 +259,26 @@ public sealed class PopulationDynamicsSystem : BaseSystem
             return 0.0;
         }
 
-        // Calculate pressure based on population vs carrying capacity
-        var crowdingPressure = settlement.Population / (double)settlement.CarryingCapacity;
+        var populationRatio = settlement.Population / (double)settlement.CarryingCapacity;
 
-        // Adjust based on settlement type (some types handle crowding better)
-        var typeModifier = settlement.Type switch
+        // Basic model: pressure increases as population approaches/exceeds carrying capacity
+        var pressure = Math.Max(0.0, Math.Min(1.0, (populationRatio - 0.5) * 2)); // 0 at 50%, 1 at 100%
+
+        // Modify pressure based on prosperity
+        if (settlement.Prosperity < 0.3)
         {
-            SettlementType.Metropolis => 0.8, // Cities handle crowding better
-            SettlementType.City => 0.9,
-            SettlementType.Town => 1.0,
-            SettlementType.Village => 1.2, // Villages more sensitive to crowding
-            SettlementType.Fort => 0.7, // Forts designed for high density
-            SettlementType.Port => 0.8, // Ports handle high population
-            _ => 1.0
-        };
+            pressure += 0.2;
+        }
+        else if (settlement.Prosperity > 0.7)
+        {
+            pressure -= 0.1;
+        }
 
-        var adjustedPressure = crowdingPressure * typeModifier;
-
-        return Math.Max(0.0, Math.Min(1.0, adjustedPressure));
+        return Math.Max(0.0, Math.Min(1.0, pressure));
     }
 
     /// <summary>
-    /// Calculate migration likelihood from a settlement based on push factors.
+    /// Calculate migration likelihood for a settlement based on population pressure and conditions.
     /// </summary>
     /// <param name="settlementId">The settlement to analyze.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

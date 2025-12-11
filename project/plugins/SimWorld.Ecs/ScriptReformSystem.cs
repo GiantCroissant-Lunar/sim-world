@@ -5,8 +5,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
 using SimWorld.Time;
 
 namespace SimWorld.Ecs;

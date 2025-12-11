@@ -6,8 +6,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Settlement;
+using SimWorld.Settlement;
 using SimWorld.Time;
-using SettlementModel = SimWorld.Abstractions.Settlement.Settlement;
+using SettlementModel = SimWorld.Settlement.Settlement;
 
 namespace SimWorld.Ecs.Systems.Settlement;
 
@@ -185,7 +186,7 @@ public sealed class SettlementLifecycleSystem : BaseSystem
         string newSettlementName,
         string rebuildingCause,
         string rebuildingCultureId,
-        string? rebuildingStateId = null,
+        string rebuildingStateId = null,
         long? initialPopulation = null,
         CancellationToken cancellationToken = default)
     {
@@ -228,10 +229,10 @@ public sealed class SettlementLifecycleSystem : BaseSystem
             IsCapital = false, // Rebuilt settlements are not capitals unless explicitly set
             CarryingCapacity = originalSettlement.CarryingCapacity,
             GrowthRate = originalSettlement.GrowthRate,
-            Prosperity = GetDefaultProsperity(originalSettlement.Type) * 0.7, // Lower prosperity when rebuilding
-            PopulationHistory = new[]
+            Prosperity = originalSettlement.Prosperity,
+            PopulationHistory = new List<PopulationHistoryEntry>(originalSettlement.PopulationHistory)
             {
-                new PopulationHistoryEntry
+                new()
                 {
                     Tick = Clock.CurrentTick.Value,
                     Population = population,
@@ -240,107 +241,16 @@ public sealed class SettlementLifecycleSystem : BaseSystem
             }
         };
 
-        var createdSettlement = await _settlementRepository.CreateAsync(rebuiltSettlement, cancellationToken)
+        await _settlementRepository.UpdateAsync(rebuiltSettlement, cancellationToken)
             .ConfigureAwait(false);
 
         await EmitSettlementRebuiltEventAsync(
-            createdSettlement,
+            rebuiltSettlement,
             originalSettlementId,
             rebuildingCause,
             cancellationToken).ConfigureAwait(false);
 
-        return createdSettlement;
-    }
-
-    /// <summary>
-    /// Upgrade a settlement to a higher type (e.g., Village to Town).
-    /// </summary>
-    /// <param name="settlementId">The settlement to upgrade.</param>
-    /// <param name="newType">The new settlement type.</param>
-    /// <param name="upgradeReason">Reason for upgrade.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The upgraded settlement.</returns>
-    public async Task<SettlementModel> UpgradeSettlementAsync(
-        string settlementId,
-        SettlementType newType,
-        string upgradeReason,
-        CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(settlementId)) throw new ArgumentException("Settlement ID required.", nameof(settlementId));
-        if (string.IsNullOrWhiteSpace(upgradeReason)) throw new ArgumentException("Upgrade reason required.", nameof(upgradeReason));
-
-        var settlement = await _settlementRepository.GetAsync(settlementId, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (settlement is null)
-        {
-            throw new InvalidOperationException($"Settlement '{settlementId}' not found.");
-        }
-
-        if (settlement.EndTick.HasValue)
-        {
-            throw new InvalidOperationException($"Settlement '{settlementId}' is destroyed and cannot be upgraded.");
-        }
-
-        // Validate upgrade is to higher level
-        if (!IsValidUpgrade(settlement.Type, newType))
-        {
-            throw new ArgumentException($"Cannot upgrade from {settlement.Type} to {newType}. Invalid upgrade path.");
-        }
-
-        var upgradedSettlement = settlement with
-        {
-            Type = newType,
-            CarryingCapacity = GetDefaultCarryingCapacity(newType),
-            GrowthRate = GetDefaultGrowthRate(newType),
-            Prosperity = Math.Min(1.0, settlement.Prosperity + 0.1) // Upgrade improves prosperity
-        };
-
-        await _settlementRepository.UpdateAsync(upgradedSettlement, cancellationToken)
-            .ConfigureAwait(false);
-
-        return upgradedSettlement;
-    }
-
-    /// <summary>
-    /// Set a settlement as a capital of its controlling state.
-    /// </summary>
-    /// <param name="settlementId">The settlement to make capital.</param>
-    /// <param name="stateId">The state this settlement becomes capital of.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The updated settlement.</returns>
-    public async Task<SettlementModel> SetAsCapitalAsync(
-        string settlementId,
-        string stateId,
-        CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(settlementId)) throw new ArgumentException("Settlement ID required.", nameof(settlementId));
-        if (string.IsNullOrWhiteSpace(stateId)) throw new ArgumentException("State ID required.", nameof(stateId));
-
-        var settlement = await _settlementRepository.GetAsync(settlementId, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (settlement is null)
-        {
-            throw new InvalidOperationException($"Settlement '{settlementId}' not found.");
-        }
-
-        if (settlement.EndTick.HasValue)
-        {
-            throw new InvalidOperationException($"Settlement '{settlementId}' is destroyed and cannot be a capital.");
-        }
-
-        var capitalSettlement = settlement with
-        {
-            IsCapital = true,
-            ControllingStateId = stateId,
-            Prosperity = Math.Min(1.0, settlement.Prosperity + 0.2) // Capital status improves prosperity
-        };
-
-        await _settlementRepository.UpdateAsync(capitalSettlement, cancellationToken)
-            .ConfigureAwait(false);
-
-        return capitalSettlement;
+        return rebuiltSettlement;
     }
 
     private static long GetDefaultPopulation(SettlementType type)
@@ -350,14 +260,14 @@ public sealed class SettlementLifecycleSystem : BaseSystem
             SettlementType.Village => 500,
             SettlementType.Town => 5000,
             SettlementType.City => 50000,
-            SettlementType.Metropolis => 500000,
-            SettlementType.Fort => 200,
-            SettlementType.Temple => 1000,
-            SettlementType.TradingPost => 300,
-            SettlementType.Farm => 100,
-            SettlementType.Mine => 400,
-            SettlementType.Port => 2000,
-            _ => 500
+            SettlementType.Metropolis => 200000,
+            SettlementType.Fort => 1000,
+            SettlementType.Temple => 2000,
+            SettlementType.TradingPost => 1500,
+            SettlementType.Farm => 300,
+            SettlementType.Mine => 800,
+            SettlementType.Port => 10000,
+            _ => 1000
         };
     }
 
@@ -368,14 +278,14 @@ public sealed class SettlementLifecycleSystem : BaseSystem
             SettlementType.Village => 2000,
             SettlementType.Town => 20000,
             SettlementType.City => 200000,
-            SettlementType.Metropolis => 2000000,
-            SettlementType.Fort => 1000,
-            SettlementType.Temple => 5000,
-            SettlementType.TradingPost => 1500,
-            SettlementType.Farm => 500,
-            SettlementType.Mine => 2000,
-            SettlementType.Port => 10000,
-            _ => 2000
+            SettlementType.Metropolis => 1000000,
+            SettlementType.Fort => 5000,
+            SettlementType.Temple => 10000,
+            SettlementType.TradingPost => 8000,
+            SettlementType.Farm => 1500,
+            SettlementType.Mine => 4000,
+            SettlementType.Port => 50000,
+            _ => 10000
         };
     }
 
@@ -383,11 +293,11 @@ public sealed class SettlementLifecycleSystem : BaseSystem
     {
         return type switch
         {
-            SettlementType.Village => 0.02,
+            SettlementType.Village => 0.01,
             SettlementType.Town => 0.015,
-            SettlementType.City => 0.01,
-            SettlementType.Metropolis => 0.005,
-            SettlementType.Fort => 0.01,
+            SettlementType.City => 0.02,
+            SettlementType.Metropolis => 0.025,
+            SettlementType.Fort => 0.005,
             SettlementType.Temple => 0.015,
             SettlementType.TradingPost => 0.025,
             SettlementType.Farm => 0.03,
@@ -480,7 +390,7 @@ public sealed class SettlementLifecycleSystem : BaseSystem
     private async Task EmitSettlementDestroyedEventAsync(
         SettlementModel settlement,
         string destructionCause,
-        string? destroyingStateId,
+        string destroyingStateId,
         CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;

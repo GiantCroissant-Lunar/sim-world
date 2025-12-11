@@ -5,9 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Abstractions;
-using SimWorld.Ecs.Systems.Culture;
-using SimWorld.Ecs.Systems.Political;
-using SimWorld.Ecs.Systems.Settlement;
 using SimWorld.Time;
 
 namespace SimWorld.Ecs;
@@ -90,37 +87,14 @@ public sealed class SimulationOrchestrator
         }
 
         // Culture Systems (Cultural Phase)
-        var cultureTraitSystem = serviceProvider.GetRequiredService<CultureTraitSystem>();
-        scheduler.AddSystem(cultureTraitSystem, SimulationPhases.Cultural);
-
-        var cultureValueSystem = serviceProvider.GetRequiredService<CultureValueSystem>();
-        scheduler.AddSystem(cultureValueSystem, SimulationPhases.Cultural);
-
-        var cultureSplitSystem = serviceProvider.GetRequiredService<CultureSplitSystem>();
-        scheduler.AddSystem(cultureSplitSystem, SimulationPhases.Cultural);
-
-        var migrationSystem = serviceProvider.GetRequiredService<MigrationSystem>();
-        scheduler.AddSystem(migrationSystem, SimulationPhases.Cultural);
-
         // Political Systems (Political Phase)
-        var successionSystem = serviceProvider.GetRequiredService<SuccessionSystem>();
-        scheduler.AddSystem(successionSystem, SimulationPhases.Political);
-
-        var stateFormationSystem = serviceProvider.GetRequiredService<StateFormationSystem>();
-        scheduler.AddSystem(stateFormationSystem, SimulationPhases.Political);
-
-        var warSystem = serviceProvider.GetRequiredService<WarSystem>();
-        scheduler.AddSystem(warSystem, SimulationPhases.Political);
-
-        var treatySystem = serviceProvider.GetRequiredService<TreatySystem>();
-        scheduler.AddSystem(treatySystem, SimulationPhases.Political);
-
         // Settlement Systems (Historical Phase)
-        var settlementLifecycleSystem = serviceProvider.GetRequiredService<SettlementLifecycleSystem>();
-        scheduler.AddSystem(settlementLifecycleSystem, SimulationPhases.Historical);
+        var registrars = serviceProvider.GetServices<ISystemRegistrar>();
 
-        var populationDynamicsSystem = serviceProvider.GetRequiredService<PopulationDynamicsSystem>();
-        scheduler.AddSystem(populationDynamicsSystem, SimulationPhases.Historical);
+        foreach (var registrar in registrars)
+        {
+            registrar.RegisterSystems(scheduler, serviceProvider, worldId);
+        }
     }
 
     /// <summary>
@@ -296,6 +270,11 @@ public interface IInitializableSystem
     /// <param name="cancellationToken">Token used to cancel the initialization.</param>
     /// <returns>A task that completes when initialization is finished.</returns>
     Task InitializeAsync(string worldId, CancellationToken cancellationToken);
+}
+
+public interface ISystemRegistrar
+{
+    void RegisterSystems(SystemScheduler scheduler, IServiceProvider serviceProvider, string worldId);
 }
 
 /// <summary>

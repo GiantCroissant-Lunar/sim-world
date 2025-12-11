@@ -5,9 +5,9 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Culture;
-using SimWorld.Abstractions.Language;
-using CultureModel = SimWorld.Abstractions.Culture.Culture;
+using SimWorld.Culture.Abstractions;
+using SimWorld.Language.Abstractions;
+using CultureModel = SimWorld.Culture.Abstractions.Culture;
 using SimWorld.Time;
 
 namespace SimWorld.Ecs.Systems.Culture;

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using SimWorld.Core.Events.Migration;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Migration;
+using SimWorld.Events.Versioning;
 
 namespace SimWorld.EventSourcing.Migration;
 

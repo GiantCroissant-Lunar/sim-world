@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SimWorld.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Time.Runtime;
 

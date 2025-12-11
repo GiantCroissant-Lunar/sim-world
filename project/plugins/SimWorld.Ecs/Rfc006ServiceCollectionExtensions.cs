@@ -17,8 +17,10 @@ public static class Rfc006ServiceCollectionExtensions
 
         // Register all RFC-006 domain services
         services.AddCultureServices();
-        services.AddPoliticalServices();
         services.AddSettlementServices();
+
+        services.AddSingleton<ISystemRegistrar, CultureSystemRegistrar>();
+        services.AddSingleton<ISystemRegistrar, SettlementSystemRegistrar>();
 
         return services;
     }

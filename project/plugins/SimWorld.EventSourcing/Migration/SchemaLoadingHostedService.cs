@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 
 namespace SimWorld.EventSourcing.Migration;
 

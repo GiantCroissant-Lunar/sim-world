@@ -1,5 +1,5 @@
 using System.Text.Json;
-using SimWorld.Core.Events.Migration;
+using SimWorld.Events.Migration;
 
 namespace SimWorld.EventSourcing.Migration.CollectionMigrators;
 

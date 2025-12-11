@@ -6,16 +6,22 @@ using SimWorld.Abstractions.Space;
 namespace SimWorld.Core.Services.RegionSplitters;
 
 /// <summary>
-/// Voronoi-based region splitter implementation using NetTopologySuite for proper Voronoi subdivision.
+/// Voronoi-based region splitter implementation using Spade (spade-port) for primary subdivision,
+/// with NetTopologySuite as a fallback when Spade cannot produce valid children.
 /// This replaces the simplified quad-based approach with true Voronoi diagram computation.
 /// </summary>
 public class VoronoiRegionSplitter : IRegionSplitter
 {
-    private readonly NetTopologySuiteVoronoiSubdivider _voronoiSubdivider;
+    private readonly IHierarchicalVoronoiSubdivider _voronoiSubdivider;
 
     public VoronoiRegionSplitter()
     {
-        _voronoiSubdivider = new NetTopologySuiteVoronoiSubdivider();
+        _voronoiSubdivider = new SpadeVoronoiSubdivider();
+    }
+
+    public VoronoiRegionSplitter(IHierarchicalVoronoiSubdivider voronoiSubdivider)
+    {
+        _voronoiSubdivider = voronoiSubdivider ?? throw new ArgumentNullException(nameof(voronoiSubdivider));
     }
 
     /// <inheritdoc />
@@ -42,7 +48,7 @@ public class VoronoiRegionSplitter : IRegionSplitter
             ChildRegions = childRegions,
             NewBoundaries = newBoundaries,
             UpdatedParent = updatedParent,
-            Metadata = $"Split {parent.Id.Value} into {childCount} children using NetTopologySuite Voronoi subdivision"
+            Metadata = $"Split {parent.Id.Value} into {childCount} children using Spade Voronoi subdivision (NetTopologySuite fallback when needed)"
         };
     }
 

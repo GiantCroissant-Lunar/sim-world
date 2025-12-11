@@ -2,7 +2,7 @@ using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 
 namespace SimWorld.EventSourcing.Migration;
 
@@ -136,7 +136,7 @@ public static class VersioningServiceCollectionExtensions
             foreach (var assembly in assemblies)
             {
                 var migratorTypes = assembly.GetTypes()
-                    .Where(t => typeof(Core.Events.Migration.IEventMigrator).IsAssignableFrom(t)
+                    .Where(t => typeof(SimWorld.Events.Migration.IEventMigrator).IsAssignableFrom(t)
                                 && !t.IsAbstract
                                 && !t.IsInterface);
 
@@ -144,7 +144,7 @@ public static class VersioningServiceCollectionExtensions
                 {
                     try
                     {
-                        var migrator = (Core.Events.Migration.IEventMigrator)Activator.CreateInstance(type)!;
+                        var migrator = (SimWorld.Events.Migration.IEventMigrator)Activator.CreateInstance(type)!;
                         chain.Register(migrator);
                     }
                     catch
@@ -178,7 +178,7 @@ public static class VersioningServiceCollectionExtensions
             foreach (var assembly in assemblies)
             {
                 var migratorTypes = assembly.GetTypes()
-                    .Where(t => typeof(Core.Events.Migration.ICollectionMigrator).IsAssignableFrom(t)
+                    .Where(t => typeof(SimWorld.Events.Migration.ICollectionMigrator).IsAssignableFrom(t)
                                 && !t.IsAbstract
                                 && !t.IsInterface);
 
@@ -186,7 +186,7 @@ public static class VersioningServiceCollectionExtensions
                 {
                     try
                     {
-                        var migrator = (Core.Events.Migration.ICollectionMigrator)Activator.CreateInstance(type)!;
+                        var migrator = (SimWorld.Events.Migration.ICollectionMigrator)Activator.CreateInstance(type)!;
                         chain.Register(migrator);
                     }
                     catch

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Ecs;
-using SimWorld.Ecs.Components.Eco;
+using SimWorld.Species.Ecs.Components;
 using SimWorld.Ecs.Components.Physical;
 using SimWorld.Ecs.Components.SocioCultural;
 using SimWorld.Ecs.Worlds;
@@ -42,6 +42,7 @@ public sealed class EcsStateBuilder : IEcsStateBuilder
     {
         ArgumentException.ThrowIfNullOrEmpty(domainName);
         ArgumentNullException.ThrowIfNull(eventsSinceSnapshot);
+        ct.ThrowIfCancellationRequested();
 
         var world = CreateWorld(domainName);
 

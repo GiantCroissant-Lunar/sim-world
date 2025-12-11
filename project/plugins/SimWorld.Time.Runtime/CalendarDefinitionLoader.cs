@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using NJsonSchema;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Time.Runtime;
 
@@ -15,9 +16,9 @@ namespace SimWorld.Time.Runtime;
 /// </summary>
 public static class CalendarDefinitionLoader
 {
-    private sealed class CanonicalTickJsonConverter : JsonConverter<SimWorld.Time.CanonicalTick>
+    private sealed class CanonicalTickJsonConverter : JsonConverter<CanonicalTick>
     {
-        public override SimWorld.Time.CanonicalTick Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override CanonicalTick Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             if (reader.TokenType != JsonTokenType.Number)
             {
@@ -25,10 +26,10 @@ public static class CalendarDefinitionLoader
             }
 
             var value = reader.GetInt64();
-            return new SimWorld.Time.CanonicalTick(value);
+            return new CanonicalTick(value);
         }
 
-        public override void Write(Utf8JsonWriter writer, SimWorld.Time.CanonicalTick value, JsonSerializerOptions options)
+        public override void Write(Utf8JsonWriter writer, CanonicalTick value, JsonSerializerOptions options)
         {
             writer.WriteNumberValue(value.Value);
         }

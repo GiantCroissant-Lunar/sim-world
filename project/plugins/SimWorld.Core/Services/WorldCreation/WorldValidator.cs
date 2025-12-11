@@ -5,10 +5,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.WorldCreation;
+using SimWorld.WorldCreation;
 using System.Text.Json;
 
 namespace SimWorld.Core.Services.WorldCreation;
@@ -35,7 +35,7 @@ public class WorldValidator
         _lexemes = lexemes;
     }
 
-    public async Task<WorldValidationResult> ValidateAsync(
+    public virtual async Task<WorldValidationResult> ValidateAsync(
         string worldId,
         CancellationToken ct)
     {
@@ -43,17 +43,30 @@ public class WorldValidator
         var warnings = new List<string>();
 
         // 1. Verify hash chain integrity
-        var chainValid = await _events.VerifyIntegrity(worldId, ct);
-        if (!chainValid)
-            errors.Add("Hash chain integrity check failed");
+        var chainResult = await _events.VerifyIntegrity(worldId, ct).ConfigureAwait(false);
+        if (!chainResult.IsValid)
+        {
+            var message = string.IsNullOrWhiteSpace(chainResult.Message)
+                ? "Hash chain integrity check failed"
+                : chainResult.Message!;
+            errors.Add(message);
+        }
 
-        // 2. Verify Genesis event exists
-        var genesis = await _events.GetLastEvent(worldId, ct);
-        if (genesis?.EventType != Rfc020EventTypes.World.Genesis)
+        // 2. Verify Genesis event exists (by querying for at least one Genesis event)
+        var genesisQuery = new EventQuery
+        {
+            WorldId = worldId,
+            EventTypes = new[] { Rfc020EventTypes.WorldEvents.Genesis }
+        };
+
+        var genesisEvents = await _events.QueryEvents(genesisQuery, ct).ConfigureAwait(false);
+        if (genesisEvents.Count == 0)
+        {
             errors.Add("Genesis event missing or invalid");
+        }
 
         // 3. Verify regions exist and are connected
-        var regions = await _regions.GetAllAsync(worldId, ct);
+        var regions = await _regions.GetByWorldIdAsync(worldId, ct).ConfigureAwait(false);
         if (regions.Count == 0)
             errors.Add("No regions found");
 
@@ -64,7 +77,7 @@ public class WorldValidator
         // 4. Verify region polygons
         foreach (var region in regions)
         {
-            var validation = RegionValidation.Validate(region.Vertices);
+            var validation = RegionPolygonValidator.Validate(region.Vertices);
             if (!validation.IsValid)
             {
                 errors.AddRange(validation.Errors.Select(e => $"Region {region.Id}: {e}"));
@@ -77,7 +90,7 @@ public class WorldValidator
             errors.Add("Heightfield not initialized");
 
         // 6. Verify primordial vocabulary
-        var lexemeCount = await _lexemes.CountAsync(worldId, ct);
+        var lexemeCount = await _lexemes.CountAsync().ConfigureAwait(false);
         if (lexemeCount < 100)
             warnings.Add($"Primordial vocabulary is small ({lexemeCount} lexemes)");
 
@@ -87,30 +100,47 @@ public class WorldValidator
         // Emit WorldReady event if valid
         if (errors.Count == 0)
         {
-            await _events.AppendEvent(new WorldEvent
+            var lastEvent = await _events.GetLastEvent(worldId, ct).ConfigureAwait(false);
+            var nextTick = lastEvent?.Tick + 1 ?? 1;
+
+            var payload = new
             {
+                RegionCount = regions.Count,
+                LexemeCount = lexemeCount,
+                ValidationPassed = true
+            };
+
+            using var payloadJson = JsonSerializer.SerializeToDocument(payload);
+
+            var worldReadyEvent = new WorldEvent
+            {
+                Id = Guid.NewGuid().ToString("N"),
                 WorldId = worldId,
-                Tick = (await _events.GetLastEvent(worldId, ct))?.Tick + 1 ?? 1,
-                EventType = Rfc020EventTypes.World.WorldReady,
+                SchemaVersion = 1,
+                Tick = nextTick,
+                RecordedAt = DateTimeOffset.UtcNow,
+                EventType = Rfc020EventTypes.WorldEvents.WorldReady,
                 DomainLayer = "World",
                 EntityType = "World",
                 EntityId = worldId,
-                Payload = JsonSerializer.Serialize(new
-                {
-                    RegionCount = regions.Count,
-                    LexemeCount = lexemeCount,
-                    ValidationPassed = true
-                }),
-                PreviousHash = null, // Will be set by event store
-                Timestamp = DateTimeOffset.UtcNow
-            }, ct);
+                Payload = payloadJson,
+                PreviousHash = null,
+                Hash = string.Empty,
+                CausalEventId = null,
+                CausalChainId = null,
+                Description = "World ready for simulation after validation",
+                SignificanceScore = 9
+            };
+
+            await _events.AppendEvent(worldReadyEvent, ct).ConfigureAwait(false);
         }
 
         return new WorldValidationResult
         {
-            IsValid = errors.Count == 0,
-            Errors = errors,
-            Warnings = warnings
+            WorldId = worldId,
+            IsReady = errors.Count == 0,
+            Warnings = warnings,
+            Errors = errors
         };
     }
 

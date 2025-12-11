@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.EventSourcing;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 using SimWorld.Ecs.Geology;
 using SimWorld.Ecs.Policies;
 using SimWorld.EventSourcing;

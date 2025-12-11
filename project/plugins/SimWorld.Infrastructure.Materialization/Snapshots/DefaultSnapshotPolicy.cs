@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Core.Events.Materialization;
-using SimWorld.Core.Events.Materialization.Models;
+using SimWorld.Events.Materialization;
+using SimWorld.Events.Materialization.Models;
 using SimWorld.Time;
 
 namespace SimWorld.Infrastructure.Materialization.Snapshots;

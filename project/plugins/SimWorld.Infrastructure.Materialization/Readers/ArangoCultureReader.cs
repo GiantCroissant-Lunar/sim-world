@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Storage;
-using CultureModel = SimWorld.Abstractions.Culture.Culture;
+using CultureModel = SimWorld.Culture.Abstractions.Culture;
 
 namespace SimWorld.Infrastructure.Materialization.Readers;
 

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Causality;
 using SimWorld.Abstractions.Ecs;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Ecs.StateBuilder;
 using SimWorld.Ecs.Views;
@@ -36,9 +36,6 @@ public static class MultiWorldServiceCollectionExtensions
         services.AddSingleton<InMemoryRegionTopologyView>();
         services.AddSingleton<IRegionTopologyView>(sp => sp.GetRequiredService<InMemoryRegionTopologyView>());
 
-        services.AddSingleton<InMemoryClimateView>();
-        services.AddSingleton<IClimateView>(sp => sp.GetRequiredService<InMemoryClimateView>());
-
         // Register ECS state builder
         services.AddSingleton<IEcsStateBuilder>(sp =>
         {
@@ -59,7 +56,8 @@ public static class MultiWorldServiceCollectionExtensions
             var climateView = sp.GetService<IClimateView>();
             var regionView = sp.GetService<IRegionTopologyView>();
             var logger = sp.GetService<ILogger<EcoWorld>>();
-            return new EcoWorld(worldId, climateView, regionView, logger);
+            var hydrologyView = sp.GetService<IHydrologyView>();
+            return new EcoWorld(worldId, climateView, regionView, logger, hydrologyView);
         });
 
         services.AddSingleton<ISocioCulturalWorld>(sp =>
@@ -149,7 +147,8 @@ public static class MultiWorldServiceCollectionExtensions
             var climateView = sp.GetService<IClimateView>();
             var regionView = sp.GetService<IRegionTopologyView>();
             var logger = sp.GetService<ILogger<EcoWorld>>();
-            return new EcoWorld(worldId, climateView, regionView, logger);
+            var hydrologyView = sp.GetService<IHydrologyView>();
+            return new EcoWorld(worldId, climateView, regionView, logger, hydrologyView);
         });
 
         services.AddSingleton<ISocioCulturalWorld>(sp =>

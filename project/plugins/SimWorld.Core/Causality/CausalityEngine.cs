@@ -499,7 +499,7 @@ public sealed class CausalityEngine : ICausalityEngine
             Name = "Mega-flood destroys settlement",
             TriggerEventType = "MegaFlood",
             TriggerDomainLayer = "Hydrology",
-            TriggerCondition = null,
+            TriggerCondition = "PayloadHelpers.GetDouble(input.Payload, \"peakDischarge\", 0.0) >= 1_000_000.0",
             EffectEventType = "SettlementDestroyed",
             EffectDomainLayer = "Settlement",
             Probability = 0.95f,

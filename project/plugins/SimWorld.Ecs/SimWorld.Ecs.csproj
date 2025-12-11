@@ -7,8 +7,25 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.Contracts.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Settlement\SimWorld.Settlement.Contracts.csproj" />
     <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
+    <ProjectReference Include="..\SimWorld.Species\SimWorld.Species.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Views\InMemoryClimateView.cs" />
+    <Compile Remove="Policies\ClimateSignificancePolicy.cs" />
+    <Compile Remove="GeologyServiceCollectionExtensions.cs" />
+    <Compile Remove="Policies\GeologySignificancePolicy.cs" />
+    <Compile Remove="Systems\GeologySystem.cs" />
+    <Compile Remove="Geology\ErosionEngine.cs" />
+    <Compile Remove="Geology\HeightfieldImporter.cs" />
+    <Compile Remove="Geology\HeightfieldSimulator.cs" />
+    <Compile Remove="Geology\TectonicEngine.cs" />
+    <Compile Remove="TerrainSourceManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Arch" />

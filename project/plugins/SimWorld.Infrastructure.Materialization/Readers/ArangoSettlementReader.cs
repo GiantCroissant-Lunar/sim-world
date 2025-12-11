@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Settlement;
 using SimWorld.Abstractions.Storage;
-using SettlementModel = SimWorld.Abstractions.Settlement.Settlement;
+using SettlementModel = SimWorld.Abstractions.Settlement.SettlementSummary;
 
 namespace SimWorld.Infrastructure.Materialization.Readers;
 

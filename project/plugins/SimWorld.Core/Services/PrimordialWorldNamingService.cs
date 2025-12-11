@@ -1,11 +1,12 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions.Biology;
 using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
-using AbstractionsCanonicalTick = SimWorld.Abstractions.Time.CanonicalTick;
+using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
 using SpaceTerrainType = SimWorld.Abstractions.Space.TerrainType;
 
 namespace SimWorld.Core.Services;

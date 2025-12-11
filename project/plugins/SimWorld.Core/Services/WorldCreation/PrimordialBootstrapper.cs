@@ -5,9 +5,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Language;
+using SimWorld.Language.Abstractions;
 using SimWorld.Abstractions.Primordial;
-using SimWorld.Abstractions.WorldCreation;
+using SimWorld.WorldCreation;
 using System.Text.Json;
 
 namespace SimWorld.Core.Services.WorldCreation;
@@ -42,32 +42,24 @@ public class PrimordialBootstrapper
         // Generate core semantic vocabulary
         var lexemes = new List<PrimordialLexeme>();
 
-        // Mandatory semantic fields with minimum coverage
+        // Mandatory semantic fields with minimum coverage (aligned with current SemanticField enum)
         var fieldCounts = new Dictionary<SemanticField, int>
         {
-            [SemanticField.WATER] = 20,
-            [SemanticField.EARTH] = 20,
-            [SemanticField.FIRE] = 15,
-            [SemanticField.AIR] = 15,
-            [SemanticField.LIFE] = 20,
-            [SemanticField.DEATH] = 10,
-            [SemanticField.PERSON] = 25,
-            [SemanticField.ANIMAL] = 30,
-            [SemanticField.PLANT] = 25,
-            [SemanticField.BODY] = 20,
-            [SemanticField.FOOD] = 20,
-            [SemanticField.TOOL] = 20,
-            [SemanticField.BUILDING] = 15,
-            [SemanticField.ABSTRACT] = 30,
-            [SemanticField.EMOTION] = 25,
-            [SemanticField.ACTION] = 40,
-            [SemanticField.QUANTITY] = 20,
-            [SemanticField.QUALITY] = 30,
-            [SemanticField.TIME] = 20,
-            [SemanticField.SPACE] = 25,
-            [SemanticField.SOCIETY] = 20,
-            [SemanticField.RELIGION] = 15,
-            [SemanticField.MAGIC] = 20
+            [SemanticField.Water] = 20,
+            [SemanticField.Earth] = 20,
+            [SemanticField.Fire] = 15,
+            [SemanticField.Air] = 15,
+            [SemanticField.Life] = 20,
+            [SemanticField.Plant] = 20,
+            [SemanticField.Animal] = 25,
+            [SemanticField.Time] = 15,
+            [SemanticField.Space] = 15,
+            [SemanticField.Quality] = 20,
+            [SemanticField.Action] = 30,
+            [SemanticField.Being] = 20,
+            [SemanticField.Relation] = 15,
+            [SemanticField.Place] = 15,
+            [SemanticField.Tool] = 15
         };
 
         foreach (var (field, count) in fieldCounts)
@@ -88,26 +80,42 @@ public class PrimordialBootstrapper
         }
 
         // Persist lexemes
-        await _lexemes.BulkInsertAsync(worldId, lexemes, ct);
+        await _lexemes.CreateManyAsync(lexemes).ConfigureAwait(false);
 
-        // Emit vocabulary created event
-        await _events.AppendEvent(new WorldEvent
+        // Emit vocabulary created event using current WorldEvent schema
+        var payload = new
         {
+            totalLexemes = lexemes.Count,
+            semanticFieldCoverage = fieldCounts,
+            sampleLexemes = lexemes
+                .Take(10)
+                .Select(l => new { l.Id, l.TrueForm, l.Meaning })
+                .ToList()
+        };
+
+        using var payloadJson = JsonSerializer.SerializeToDocument(payload);
+
+        var worldEvent = new WorldEvent
+        {
+            Id = Guid.NewGuid().ToString("N"),
             WorldId = worldId,
+            SchemaVersion = 1,
             Tick = tick,
-            EventType = Rfc020EventTypes.Language.PrimordialVocabularyCreated,
+            RecordedAt = DateTimeOffset.UtcNow,
+            EventType = Rfc020EventTypes.LanguageEvents.PrimordialVocabularyCreated,
             DomainLayer = "Language",
             EntityType = "PrimordialLexeme",
             EntityId = $"primordial_{worldId}",
-            Payload = JsonSerializer.Serialize(new
-            {
-                TotalLexemes = lexemes.Count,
-                SemanticFieldCoverage = fieldCounts,
-                SampleLexemes = lexemes.Take(10).Select(l => new { l.Id, l.TrueForm, l.Meaning })
-            }),
-            PreviousHash = null, // Will be set by event store
-            Timestamp = DateTimeOffset.UtcNow
-        }, ct);
+            Payload = payloadJson,
+            PreviousHash = null,
+            Hash = string.Empty,
+            CausalEventId = null,
+            CausalChainId = null,
+            Description = "Primordial vocabulary created during world creation",
+            SignificanceScore = 8
+        };
+
+        await _events.AppendEvent(worldEvent, ct).ConfigureAwait(false);
 
         return new PrimordialBootstrapResult
         {

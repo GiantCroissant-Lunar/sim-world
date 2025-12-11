@@ -1,7 +1,7 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Culture;
+using SimWorld.Culture.Abstractions;
 using SimWorld.Abstractions.EventSourcing;
 using SimWorld.Ecs.Systems.Culture;
 

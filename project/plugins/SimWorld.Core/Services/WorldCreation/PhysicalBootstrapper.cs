@@ -5,9 +5,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.WorldCreation;
+using SimWorld.WorldCreation;
 using System.Text.Json;
 
 namespace SimWorld.Core.Services.WorldCreation;
@@ -19,13 +19,16 @@ public class PhysicalBootstrapper
 {
     private readonly IHeightfieldService _heightfield;
     private readonly IEventStore _events;
+    private readonly ITerrainKeyframeService _terrainKeyframes;
 
     public PhysicalBootstrapper(
         IHeightfieldService heightfield,
-        IEventStore events)
+        IEventStore events,
+        ITerrainKeyframeService terrainKeyframes)
     {
         _heightfield = heightfield;
         _events = events;
+        _terrainKeyframes = terrainKeyframes;
     }
 
     public async Task<PhysicalBootstrapResult> BootstrapAsync(
@@ -60,12 +63,13 @@ public class PhysicalBootstrapper
         long tick,
         CancellationToken ct)
     {
-        var rng = new Random((int)config.Seed + 1000);
+        var rng = new Random(checked((int)config.Seed + 1000));
 
         // Initialize heightfield with noise
         var heightfield = await _heightfield.CreateEmpty(
             config.Scale.WorldExtent,
-            resolution: 1024);
+            resolution: 1024,
+            ct).ConfigureAwait(false);
 
         // Apply continental/oceanic base heights
         foreach (var region in regions)
@@ -75,7 +79,7 @@ public class PhysicalBootstrapper
                 ? rng.NextDouble() * -3.0 - 1.0 // -4 to -1 CLU
                 : rng.NextDouble() * 0.5 + 0.1;  // 0.1 to 0.6 CLU
 
-            await _heightfield.FillRegion(heightfield, region, baseHeight);
+            await _heightfield.FillRegion(heightfield, region, baseHeight, ct).ConfigureAwait(false);
         }
 
         // Add noise for terrain variation
@@ -83,32 +87,48 @@ public class PhysicalBootstrapper
             octaves: 6,
             persistence: 0.5,
             scale: 100.0,
-            seed: config.Seed);
+            seed: config.Seed,
+            ct).ConfigureAwait(false);
 
-        // Emit TerrainSourceSet event
-        await _events.AppendEvent(new WorldEvent
+        var checksum = _heightfield.ComputeChecksum(heightfield);
+
+        // Emit TerrainSourceSet event using current WorldEvent schema
+        var payload = new
         {
+            source = TerrainSourceKind.ProceduralTectonics.ToString(),
+            resolution = heightfield.Resolution,
+            checksum
+        };
+
+        using var payloadJson = JsonSerializer.SerializeToDocument(payload);
+
+        var worldEvent = new WorldEvent
+        {
+            Id = Guid.NewGuid().ToString("N"),
             WorldId = worldId,
+            SchemaVersion = 1,
             Tick = tick,
-            EventType = Rfc020EventTypes.Geology.TerrainSourceSet,
+            RecordedAt = DateTimeOffset.UtcNow,
+            EventType = Rfc020EventTypes.GeologyEvents.TerrainSourceSet,
             DomainLayer = "Geology",
             EntityType = "World",
             EntityId = worldId,
-            Payload = JsonSerializer.Serialize(new
-            {
-                Source = "ProceduralTectonics",
-                Resolution = 1024,
-                Checksum = _heightfield.ComputeChecksum(heightfield)
-            }),
-            PreviousHash = null, // Will be set by event store
-            Timestamp = DateTimeOffset.UtcNow
-        }, ct);
+            Payload = payloadJson,
+            PreviousHash = null,
+            Hash = string.Empty,
+            CausalEventId = null,
+            CausalChainId = null,
+            Description = "Terrain source initialized (procedural tectonics)",
+            SignificanceScore = 7
+        };
+
+        await _events.AppendEvent(worldEvent, ct).ConfigureAwait(false);
 
         return new PhysicalBootstrapResult
         {
             TerrainSource = TerrainSourceKind.ProceduralTectonics,
-            HeightfieldResolution = 1024,
-            HeightfieldChecksum = _heightfield.ComputeChecksum(heightfield)
+            HeightfieldResolution = heightfield.Resolution,
+            HeightfieldChecksum = checksum
         };
     }
 
@@ -125,33 +145,49 @@ public class PhysicalBootstrapper
         // For now, create a placeholder heightfield
         var heightfield = await _heightfield.CreateEmpty(
             config.Scale.WorldExtent,
-            resolution: 1024);
+            resolution: 1024,
+            ct).ConfigureAwait(false);
 
-        // Emit TerrainSourceSet event
-        await _events.AppendEvent(new WorldEvent
+        var checksum = _heightfield.ComputeChecksum(heightfield);
+
+        var payload = new
         {
+            source = config.Terrain.TerrainSource.ToString(),
+            resolution = heightfield.Resolution,
+            externalSourceId = config.Terrain.ExternalSourceId,
+            externalSourceVersion = config.Terrain.ExternalSourceVersion,
+            checksum
+        };
+
+        using var payloadJson = JsonSerializer.SerializeToDocument(payload);
+
+        var worldEvent = new WorldEvent
+        {
+            Id = Guid.NewGuid().ToString("N"),
             WorldId = worldId,
+            SchemaVersion = 1,
             Tick = tick,
-            EventType = Rfc020EventTypes.Geology.TerrainSourceSet,
+            RecordedAt = DateTimeOffset.UtcNow,
+            EventType = Rfc020EventTypes.GeologyEvents.TerrainSourceSet,
             DomainLayer = "Geology",
             EntityType = "World",
             EntityId = worldId,
-            Payload = JsonSerializer.Serialize(new
-            {
-                Source = config.Terrain.TerrainSource.ToString(),
-                Resolution = 1024,
-                ExternalSourceId = config.Terrain.ExternalSourceId,
-                Checksum = _heightfield.ComputeChecksum(heightfield)
-            }),
-            PreviousHash = null, // Will be set by event store
-            Timestamp = DateTimeOffset.UtcNow
-        }, ct);
+            Payload = payloadJson,
+            PreviousHash = null,
+            Hash = string.Empty,
+            CausalEventId = null,
+            CausalChainId = null,
+            Description = "Terrain source initialized (external heightfield)",
+            SignificanceScore = 7
+        };
+
+        await _events.AppendEvent(worldEvent, ct).ConfigureAwait(false);
 
         return new PhysicalBootstrapResult
         {
             TerrainSource = config.Terrain.TerrainSource,
-            HeightfieldResolution = 1024,
-            HeightfieldChecksum = _heightfield.ComputeChecksum(heightfield)
+            HeightfieldResolution = heightfield.Resolution,
+            HeightfieldChecksum = checksum
         };
     }
 
@@ -168,33 +204,116 @@ public class PhysicalBootstrapper
         // For now, create a placeholder heightfield
         var heightfield = await _heightfield.CreateEmpty(
             config.Scale.WorldExtent,
-            resolution: 1024);
+            resolution: 1024,
+            ct).ConfigureAwait(false);
 
-        // Emit TerrainSourceSet event
-        await _events.AppendEvent(new WorldEvent
+        var keyframes = config.Terrain.Keyframes;
+        var keyframeCount = keyframes?.Count ?? 0;
+        var checksum = _heightfield.ComputeChecksum(heightfield);
+
+        // Register keyframes with the runtime keyframe service so the Physical World
+        // can construct timelines and anchoring state (RFC-015 §7.1).
+        if (keyframes is { Count: > 0 })
         {
+            foreach (var keyframe in keyframes)
+            {
+                // Ensure keyframe worldId matches the newly created world
+                var worldKeyframe = keyframe.WorldId == worldId
+                    ? keyframe
+                    : keyframe with { WorldId = worldId };
+
+                await _terrainKeyframes.RegisterKeyframeAsync(worldKeyframe, ct).ConfigureAwait(false);
+            }
+        }
+
+        // Emit one TerrainKeyframeRegistered event per configured keyframe (RFC-015 §5.1)
+        if (keyframes is { Count: > 0 })
+        {
+            foreach (var keyframe in keyframes)
+            {
+                var keyframePayload = new
+                {
+                    worldId,
+                    tick = keyframe.Tick,
+                    ageInMillionsOfYears = keyframe.AgeInMillionsOfYears,
+                    sourceKind = keyframe.SourceKind.ToString(),
+                    externalSourceId = keyframe.ExternalSourceId,
+                    externalSourceVersion = keyframe.ExternalSourceVersion,
+                    heightfieldChecksum = keyframe.HeightfieldChecksum,
+                    keyframeId = keyframe.Id,
+                    anchoring = new
+                    {
+                        anchorStrength = keyframe.Anchoring.AnchorStrength,
+                        maxDriftClu = keyframe.Anchoring.MaxDriftClu,
+                        lockBathymetry = keyframe.Anchoring.LockBathymetry
+                    }
+                };
+
+                using var keyframePayloadJson = JsonSerializer.SerializeToDocument(keyframePayload);
+
+                var keyframeEvent = new WorldEvent
+                {
+                    Id = Guid.NewGuid().ToString("N"),
+                    WorldId = worldId,
+                    SchemaVersion = 1,
+                    Tick = tick,
+                    RecordedAt = DateTimeOffset.UtcNow,
+                    EventType = Rfc020EventTypes.GeologyEvents.TerrainKeyframeRegistered,
+                    DomainLayer = "Geology",
+                    EntityType = "TerrainKeyframe",
+                    EntityId = keyframe.Id,
+                    Payload = keyframePayloadJson,
+                    PreviousHash = null,
+                    Hash = string.Empty,
+                    CausalEventId = null,
+                    CausalChainId = null,
+                    Description = "Terrain keyframe registered during world creation",
+                    SignificanceScore = 6
+                };
+
+                await _events.AppendEvent(keyframeEvent, ct).ConfigureAwait(false);
+            }
+        }
+
+        var payload = new
+        {
+            source = TerrainSourceKind.ExternalKeyframed.ToString(),
+            resolution = heightfield.Resolution,
+            keyframeCount,
+            extrapolationMode = config.Terrain.ExtrapolationMode.ToString(),
+            checksum
+        };
+
+        using var payloadJson = JsonSerializer.SerializeToDocument(payload);
+
+        var worldEvent = new WorldEvent
+        {
+            Id = Guid.NewGuid().ToString("N"),
             WorldId = worldId,
+            SchemaVersion = 1,
             Tick = tick,
-            EventType = Rfc020EventTypes.Geology.TerrainSourceSet,
+            RecordedAt = DateTimeOffset.UtcNow,
+            EventType = Rfc020EventTypes.GeologyEvents.TerrainSourceSet,
             DomainLayer = "Geology",
             EntityType = "World",
             EntityId = worldId,
-            Payload = JsonSerializer.Serialize(new
-            {
-                Source = "ExternalKeyframed",
-                Resolution = 1024,
-                KeyframeCount = config.Terrain.Keyframes?.Count ?? 0,
-                Checksum = _heightfield.ComputeChecksum(heightfield)
-            }),
-            PreviousHash = null, // Will be set by event store
-            Timestamp = DateTimeOffset.UtcNow
-        }, ct);
+            Payload = payloadJson,
+            PreviousHash = null,
+            Hash = string.Empty,
+            CausalEventId = null,
+            CausalChainId = null,
+            Description = "Terrain source initialized (external keyframed)",
+            SignificanceScore = 7
+        };
+
+        await _events.AppendEvent(worldEvent, ct).ConfigureAwait(false);
 
         return new PhysicalBootstrapResult
         {
             TerrainSource = TerrainSourceKind.ExternalKeyframed,
-            HeightfieldResolution = 1024,
-            HeightfieldChecksum = _heightfield.ComputeChecksum(heightfield)
+            HeightfieldResolution = heightfield.Resolution,
+            HeightfieldChecksum = checksum,
+            KeyframeCount = keyframeCount
         };
     }
 }

@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions.Models;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 using SimWorld.Time;
 using RulesEngine.Models;
 
@@ -54,7 +55,7 @@ public sealed class LanguageEvolutionSystem : BaseSystem
     }
 
     public async Task EvolveLanguageAsync(
-        Language language,
+        LanguageModel language,
         WorldContext context,
         long tick,
         CancellationToken cancellationToken = default)

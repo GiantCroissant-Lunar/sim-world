@@ -12,15 +12,31 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.Contracts.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Text\SimWorld.Text.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.WorldCreation\SimWorld.WorldCreation.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Time.Runtime\SimWorld.Time.Runtime.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
+    <ProjectReference Include="..\..\..\..\spade-port\dotnet\src\Spade.Advanced\Spade.Advanced.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Ecs\FeatureNamingSystem.cs" />
     <Compile Remove="Services\SpatialRegionService.cs" />
     <!-- Exclude WorldCreation folder - needs refactoring to match current schema -->
     <Compile Remove="Services\WorldCreation\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Services\WorldCreation\GenesisEmitter.cs" />
+    <Compile Include="Services\WorldCreation\SpatialBootstrapper.cs" />
+    <Compile Include="Services\WorldCreation\PhysicalBootstrapper.cs" />
+    <Compile Include="Services\WorldCreation\PrimordialBootstrapper.cs" />
+    <Compile Include="Services\WorldCreation\SpeciesSeeder.cs" />
+    <Compile Include="Services\WorldCreation\CultureSeeder.cs" />
+    <Compile Include="Services\WorldCreation\WorldValidator.cs" />
+    <Compile Include="Services\WorldCreation\WorldCreationPipeline.cs" />
+    <Compile Include="Services\WorldCreation\WorldCreationServiceCollectionExtensions.cs" />
   </ItemGroup>
 </Project>

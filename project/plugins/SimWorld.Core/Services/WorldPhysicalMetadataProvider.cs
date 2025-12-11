@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using GeneratedWorldParameters = SimWorld.Abstractions.Generated.WorldParameters;
 using GeneratedCanonicalScale = SimWorld.Abstractions.Generated.CanonicalScale;
 using SpaceCanonicalScale = SimWorld.Abstractions.Space.CanonicalScale;

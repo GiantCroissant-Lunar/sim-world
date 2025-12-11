@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace SimWorld.EventSourcing.Migration;
 
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 
 /// <summary>
 /// Default implementation of <see cref="IEventVersionProvider"/> that uses

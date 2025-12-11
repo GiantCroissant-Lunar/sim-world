@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Concurrent;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 
 namespace SimWorld.Ecs;
 

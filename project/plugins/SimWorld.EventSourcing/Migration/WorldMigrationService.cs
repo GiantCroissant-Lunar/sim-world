@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using Microsoft.Extensions.Logging;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 using SimWorld.Storage;
 
 namespace SimWorld.EventSourcing.Migration;

@@ -3,10 +3,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.WorldCreation;
+using SimWorld.WorldCreation;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Time.Primitives;
+using SimWorld.Geology.Abstractions;
 using System.Text.Json;
 
 namespace SimWorld.Core.Services.WorldCreation;
@@ -32,19 +32,20 @@ public class GenesisEmitter
         // Generate world ID
         var worldId = $"world_{Guid.NewGuid():N}";
 
-        // Create world document
+        var nowSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        // Create world document for genesis using current World schema
         var world = new World
         {
             Id = worldId,
-            Name = config.Name,
-            Description = config.Description,
-            Seed = config.Seed,
-            CanonicalScale = config.Scale,
-            CreatedAt = DateTimeOffset.UtcNow,
-            CurrentTick = 0
+            Seed = checked((int)config.Seed),
+            CurrentTick = 0,
+            CurrentPhase = config.InitialPhase.ToString(),
+            GenesisHash = string.Empty,
+            CurrentHash = string.Empty,
+            CreatedAt = nowSeconds,
+            UpdatedAt = nowSeconds
         };
-
-        await _worlds.Create(world, ct);
 
         // Create Genesis event payload
         var genesisPayload = new GenesisEventPayload
@@ -59,19 +60,40 @@ public class GenesisEmitter
             AdditionalParams = new()
         };
 
+        using var payloadJson = JsonSerializer.SerializeToDocument(genesisPayload);
+
         // Emit Genesis event (tick 0, null previous hash)
-        await _events.AppendEvent(new WorldEvent
+        var genesisEvent = new WorldEvent
         {
+            Id = Guid.NewGuid().ToString("N"),
             WorldId = worldId,
+            SchemaVersion = 1,
             Tick = 0,
-            EventType = Rfc020EventTypes.World.Genesis,
+            RecordedAt = DateTimeOffset.UtcNow,
+            EventType = Rfc020EventTypes.WorldEvents.Genesis,
             DomainLayer = "World",
             EntityType = "World",
             EntityId = worldId,
-            Payload = JsonSerializer.Serialize(genesisPayload),
+            Payload = payloadJson,
             PreviousHash = null,
-            Timestamp = DateTimeOffset.UtcNow
-        }, ct);
+            Hash = string.Empty,
+            CausalEventId = null,
+            CausalChainId = null,
+            Description = "Genesis event",
+            SignificanceScore = 10
+        };
+
+        var appendedEvent = await _events.AppendEvent(genesisEvent, ct).ConfigureAwait(false);
+
+        // Update world hash fields based on the appended genesis event
+        world = world with
+        {
+            GenesisHash = appendedEvent.Hash,
+            CurrentHash = appendedEvent.Hash,
+            UpdatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+        };
+
+        await _worlds.Create(world, ct).ConfigureAwait(false);
 
         return worldId;
     }

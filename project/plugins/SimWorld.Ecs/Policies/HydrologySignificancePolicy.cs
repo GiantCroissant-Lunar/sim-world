@@ -33,7 +33,7 @@ public class HydrologySignificancePolicy : ISignificancePolicy
 
         return candidate.EventType switch
         {
-            Rfc005EventTypes.Hydrology.MegaFlood => EvaluateMegaFlood(candidate),
+            Rfc005EventTypes.HydrologyEvents.MegaFlood => EvaluateMegaFlood(candidate),
             _ => true
         };
     }

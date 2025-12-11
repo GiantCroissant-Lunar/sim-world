@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.WorldCreation;
+using SimWorld.WorldCreation;
 using SimWorld.Abstractions.Space;
 
 namespace SimWorld.Core.Services.WorldCreation;
@@ -50,116 +50,134 @@ public class WorldCreationPipeline : IWorldCreationPipeline
         CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
-        var stageResults = new Dictionary<string, StageResult>();
+        var stageResults = new Dictionary<WorldCreationStage, StageResult>();
         var warnings = new List<string>();
         var errors = new List<string>();
 
         try
         {
+            string? worldId = null;
+
             // Stage 1: Genesis
             var genesisStage = await ExecuteStageAsync(
-                "Genesis",
+                WorldCreationStage.Genesis,
                 async () =>
                 {
-                    var worldId = await _genesisEmitter.EmitGenesisAsync(config, ct);
-                    return (WorldId: worldId, EventsEmitted: 1);
+                    worldId = await _genesisEmitter.EmitGenesisAsync(config, ct);
+                    return 1; // Genesis emits a single event
                 },
                 true, // Required stage
                 ct);
 
-            stageResults.Add("Genesis", genesisStage);
-            var worldId = genesisStage.WorldId;
+            stageResults.Add(WorldCreationStage.Genesis, genesisStage);
+
+            if (string.IsNullOrEmpty(worldId))
+            {
+                errors.Add("Genesis stage did not produce a valid world id.");
+
+                return new WorldCreationResult
+                {
+                    WorldId = "failed",
+                    Success = false,
+                    GenesisEventCount = 0,
+                    TotalEventCount = 0,
+                    Duration = stopwatch.Elapsed,
+                    Warnings = warnings,
+                    Errors = errors,
+                    StageResults = stageResults
+                };
+            }
 
             // Stage 2: Spatial Bootstrap
             var spatialStage = await ExecuteStageAsync(
-                "Spatial Bootstrap",
+                WorldCreationStage.SpatialBootstrap,
                 async () =>
                 {
-                    var result = await _spatialBootstrapper.BootstrapAsync(worldId, config, ct);
-                    return (WorldId: worldId, EventsEmitted: result.RegionCount + result.EdgeCount);
+                    var result = await _spatialBootstrapper.BootstrapAsync(worldId!, config, ct);
+                    return result.RegionCount + result.EdgeCount;
                 },
                 true, // Required stage
                 ct);
 
-            stageResults.Add("Spatial Bootstrap", spatialStage);
+            stageResults.Add(WorldCreationStage.SpatialBootstrap, spatialStage);
 
             // Stage 3: Physical Bootstrap
-            var regions = await _regionRepository.GetAllAsync(worldId, ct);
+            var regions = await _regionRepository.GetByWorldIdAsync(worldId!, ct);
             var physicalStage = await ExecuteStageAsync(
-                "Physical Bootstrap",
+                WorldCreationStage.PhysicalBootstrap,
                 async () =>
                 {
-                    var result = await _physicalBootstrapper.BootstrapAsync(worldId, config, regions, ct);
-                    return (WorldId: worldId, EventsEmitted: 1); // TerrainSourceSet event
+                    var result = await _physicalBootstrapper.BootstrapAsync(worldId!, config, regions, ct);
+                    return 1; // TerrainSourceSet event
                 },
                 true, // Required stage
                 ct);
 
-            stageResults.Add("Physical Bootstrap", physicalStage);
+            stageResults.Add(WorldCreationStage.PhysicalBootstrap, physicalStage);
 
             // Stage 4: Primordial Bootstrap
             var primordialStage = await ExecuteStageAsync(
-                "Primordial Bootstrap",
+                WorldCreationStage.PrimordialBootstrap,
                 async () =>
                 {
-                    var result = await _primordialBootstrapper.BootstrapAsync(worldId, config, ct);
-                    return (WorldId: worldId, EventsEmitted: 1); // PrimordialVocabularyCreated event
+                    var result = await _primordialBootstrapper.BootstrapAsync(worldId!, config, ct);
+                    return 1; // PrimordialVocabularyCreated event
                 },
                 true, // Required stage
                 ct);
 
-            stageResults.Add("Primordial Bootstrap", primordialStage);
+            stageResults.Add(WorldCreationStage.PrimordialBootstrap, primordialStage);
 
             // Stage 5: Species Seeding (Optional)
             var speciesStage = await ExecuteStageAsync(
-                "Species Seeding",
+                WorldCreationStage.SpeciesSeeds,
                 async () =>
                 {
-                    var result = await _speciesSeeder.SeedInitialSpeciesAsync(worldId, config, ct);
-                    return (WorldId: worldId, EventsEmitted: result.SpeciesCount * 2); // Speciation events
+                    var result = await _speciesSeeder.SeedInitialSpeciesAsync(worldId!, config, ct);
+                    return result.SpeciesCount * 2; // Speciation events
                 },
                 false, // Optional stage
                 ct);
 
-            stageResults.Add("Species Seeding", speciesStage);
+            stageResults.Add(WorldCreationStage.SpeciesSeeds, speciesStage);
 
             // Stage 6: Culture Seeding (Optional)
             var cultureStage = await ExecuteStageAsync(
-                "Culture Seeding",
+                WorldCreationStage.CultureSeeds,
                 async () =>
                 {
-                    var result = await _cultureSeeder.SeedInitialCulturesAsync(worldId, config, ct);
-                    return (WorldId: worldId, EventsEmitted: result.CultureCount * 2); // CultureFounded + SettlementFounded events
+                    var result = await _cultureSeeder.SeedInitialCulturesAsync(worldId!, config, ct);
+                    return result.CultureCount * 2; // CultureFounded + SettlementFounded events
                 },
                 false, // Optional stage
                 ct);
 
-            stageResults.Add("Culture Seeding", cultureStage);
+            stageResults.Add(WorldCreationStage.CultureSeeds, cultureStage);
 
             // Stage 7: Validation
             var validationStage = await ExecuteStageAsync(
-                "Validation",
+                WorldCreationStage.Validation,
                 async () =>
                 {
-                    var result = await _worldValidator.ValidateAsync(worldId, ct);
-                    if (!result.IsValid)
+                    var result = await _worldValidator.ValidateAsync(worldId!, ct);
+                    if (!result.IsReady)
                     {
                         errors.AddRange(result.Errors);
                         warnings.AddRange(result.Warnings);
                     }
-                    return (WorldId: worldId, EventsEmitted: result.IsValid ? 1 : 0); // WorldReady event if valid
+                    return result.IsReady ? 1 : 0; // WorldReady event if valid
                 },
                 true, // Required stage
                 ct);
 
-            stageResults.Add("Validation", validationStage);
+            stageResults.Add(WorldCreationStage.Validation, validationStage);
 
             // Calculate total events
             var totalEvents = stageResults.Sum(s => s.Value.EventsEmitted);
 
             return new WorldCreationResult
             {
-                WorldId = worldId,
+                WorldId = worldId!,
                 Success = errors.Count == 0,
                 GenesisEventCount = 1,
                 TotalEventCount = totalEvents,
@@ -194,8 +212,8 @@ public class WorldCreationPipeline : IWorldCreationPipeline
     }
 
     private async Task<StageResult> ExecuteStageAsync(
-        string stageName,
-        Func<Task<(string WorldId, int EventsEmitted)>> stageAction,
+        WorldCreationStage stage,
+        Func<Task<int>> stageAction,
         bool isRequired,
         CancellationToken ct)
     {
@@ -203,17 +221,14 @@ public class WorldCreationPipeline : IWorldCreationPipeline
         var warnings = new List<string>();
         var errors = new List<string>();
         int eventsEmitted = 0;
-        string worldId = "";
 
         try
         {
-            var result = await stageAction();
-            worldId = result.WorldId;
-            eventsEmitted = result.EventsEmitted;
+            eventsEmitted = await stageAction();
 
             return new StageResult
             {
-                StageName = stageName,
+                Stage = stage,
                 Success = true,
                 Duration = stageStopwatch.Elapsed,
                 EventsEmitted = eventsEmitted,
@@ -223,13 +238,14 @@ public class WorldCreationPipeline : IWorldCreationPipeline
         }
         catch (Exception ex)
         {
+            var stageName = stage.ToString();
             errors.Add($"Stage '{stageName}' failed: {ex.Message}");
 
             if (isRequired)
             {
                 return new StageResult
                 {
-                    StageName = stageName,
+                    Stage = stage,
                     Success = false,
                     Duration = stageStopwatch.Elapsed,
                     EventsEmitted = eventsEmitted,
@@ -243,7 +259,7 @@ public class WorldCreationPipeline : IWorldCreationPipeline
                 warnings.Add($"Optional stage '{stageName}' failed: {ex.Message}");
                 return new StageResult
                 {
-                    StageName = stageName,
+                    Stage = stage,
                     Success = true, // Continue pipeline
                     Duration = stageStopwatch.Elapsed,
                     EventsEmitted = eventsEmitted,

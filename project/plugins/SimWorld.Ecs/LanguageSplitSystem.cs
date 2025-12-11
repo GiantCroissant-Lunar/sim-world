@@ -1,14 +1,16 @@
 using System;
+using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 using SimWorld.Time;
-using AbstractionsCanonicalTick = SimWorld.Abstractions.Time.CanonicalTick;
+using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
 
 namespace SimWorld.Ecs;
 
@@ -37,8 +39,8 @@ public sealed class LanguageSplitSystem : BaseSystem
         return Task.CompletedTask;
     }
 
-    public async Task<Language> SplitLanguageAsync(
-        Language parent,
+    public async Task<LanguageModel> SplitLanguageAsync(
+        LanguageModel parent,
         long tick,
         string reason,
         CancellationToken cancellationToken = default)
@@ -87,7 +89,7 @@ public sealed class LanguageSplitSystem : BaseSystem
             newLexemes.Add(saved);
         }
 
-        var daughter = new Language
+        var daughter = new LanguageModel
         {
             Id = daughterId,
             Name = parent.Name,
@@ -113,8 +115,8 @@ public sealed class LanguageSplitSystem : BaseSystem
     }
 
     private async Task EmitLanguageSplitEventAsync(
-        Language parent,
-        Language daughter,
+        LanguageModel parent,
+        LanguageModel daughter,
         IReadOnlyList<Lexeme> newLexemes,
         long tick,
         string reason,

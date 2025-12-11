@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 
 namespace SimWorld.EventSourcing.Migration;
 

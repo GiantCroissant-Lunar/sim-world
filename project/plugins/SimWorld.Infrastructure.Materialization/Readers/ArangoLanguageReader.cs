@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Storage;
-using SimWorld.Abstractions.Language.Models;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using SimWorld.Language.Abstractions.Models;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Infrastructure.Materialization.Readers;
 

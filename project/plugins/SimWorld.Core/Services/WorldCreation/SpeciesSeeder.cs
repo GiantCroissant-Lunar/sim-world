@@ -8,8 +8,8 @@ using SimWorld.Abstractions.Biology;
 using SimWorld.Abstractions.Events;
 using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
-using SimWorld.Abstractions.WorldCreation;
+using SimWorld.Time.Primitives;
+using SimWorld.WorldCreation;
 using System.Text.Json;
 
 using PrimordialSpeciesType = SimWorld.Abstractions.Primordial.SpeciesType;
@@ -51,7 +51,7 @@ public class SpeciesSeeder
         var speciesCreated = 0;
 
         // Get all regions for habitat distribution
-        var regions = await _regionRepository.GetAllAsync(worldId, ct);
+        var regions = await _regionRepository.GetByWorldIdAsync(worldId, ct);
 
         // Generate initial species based on world type and scale
         var speciesRequests = GenerateInitialSpeciesRequests(worldId, config, regions, rng);
@@ -69,25 +69,41 @@ public class SpeciesSeeder
             await _speciesRepository.CreateAsync(species, ct);
             speciesCreated++;
 
-            // Emit Speciation event
-            await _events.AppendEvent(new WorldEvent
+            // Emit Speciation event using current WorldEvent schema
+            var payload = new
             {
+                parentSpeciesId = (string?)null,
+                childSpeciesId = species.Id,
+                mechanism = "Genesis",
+                primordialName = species.PrimordialName,
+                isIntelligent = species.IsIntelligent,
+                initialPopulation = 0,
+                habitats = species.PreferredHabitats
+            };
+
+            using var payloadJson = JsonSerializer.SerializeToDocument(payload);
+
+            var worldEvent = new WorldEvent
+            {
+                Id = Guid.NewGuid().ToString("N"),
                 WorldId = worldId,
+                SchemaVersion = 1,
                 Tick = tick,
+                RecordedAt = DateTimeOffset.UtcNow,
                 EventType = "Speciation",
-                DomainLayer = "Biology",
+                DomainLayer = "Species",
                 EntityType = "Species",
                 EntityId = species.Id,
-                Payload = JsonSerializer.Serialize(new
-                {
-                    SpeciesId = species.Id,
-                    PrimordialName = species.PrimordialName,
-                    IntelligenceLevel = species.Behavior.Intelligence.ToString(),
-                    HabitatPreferences = species.PreferredHabitats
-                }),
-                PreviousHash = null, // Will be set by event store
-                Timestamp = DateTimeOffset.UtcNow
-            }, ct);
+                Payload = payloadJson,
+                PreviousHash = null,
+                Hash = string.Empty,
+                CausalEventId = null,
+                CausalChainId = null,
+                Description = "Initial species seeded during world creation",
+                SignificanceScore = 6
+            };
+
+            await _events.AppendEvent(worldEvent, ct).ConfigureAwait(false);
 
             tick++; // Increment tick for each species event
         }
@@ -150,17 +166,15 @@ public class SpeciesSeeder
                     : IntelligenceLevel.Animal
             };
 
-            requests.Add(new SpeciesGenerationRequest
-            {
-                Id = $"species_{worldId}_{speciesIdCounter++}",
-                Type = speciesType,
-                Characteristics = characteristics,
-                Behavior = behavior,
-                PreferredHabitats = habitats,
-                IsIntelligent = isIntelligent,
-                CanFly = canFly,
-                IsAquatic = isAquatic
-            });
+            requests.Add(new SpeciesGenerationRequest(
+                Id: $"species_{worldId}_{speciesIdCounter++}",
+                Type: speciesType,
+                Characteristics: characteristics,
+                Behavior: behavior,
+                PreferredHabitats: habitats,
+                IsIntelligent: isIntelligent,
+                CanFly: canFly,
+                IsAquatic: isAquatic));
         }
 
         return requests;
