@@ -61,6 +61,27 @@ services:
     networks:
       - simworld-network
 
+  # QuestDB - Time series database for simulation metrics
+  questdb:
+    image: questdb/questdb:latest
+    container_name: simworld-questdb
+    restart: unless-stopped
+    environment:
+      QDB_TELEMETRY_ENABLED: "false"
+    ports:
+      - "9000:9000" # REST API / Web Console
+      - "9009:9009" # InfluxDB Line Protocol
+      - "8812:8812" # PostgreSQL Wire Protocol
+    volumes:
+      - questdb_data:/var/lib/questdb
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - simworld-network
+
   # Letta - AI agent memory and context management (MCP Server mode)
   letta:
     image: lettaai/letta:latest
@@ -96,6 +117,8 @@ volumes:
     name: simworld_arangodb_apps
   postgres_data:
     name: simworld_postgres_data
+  questdb_data:
+    name: simworld_questdb_data
   letta_data:
     name: simworld_letta_data
 

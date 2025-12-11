@@ -110,21 +110,22 @@ FOR v, e IN 1..20 OUTBOUND "lexemes/linvaar" derived_from
 
 ## Technology Stack
 
-| Component     | Technology                                  |
-| ------------- | ------------------------------------------- |
-| ECS Framework | Arch ECS (high-performance, cache-friendly) |
-| Database      | ArangoDB Community Edition (Apache 2.0)     |
-| C# SDK        | ArangoDB.Client or OpenAPI-generated        |
-| Rule Engine   | Microsoft.RulesEngine                       |
-| API Schema    | Microsoft.OpenAPI.NET                       |
-| GPU Compute   | Silk.NET + WebGPU (from Build-World)        |
-| Hashing       | SHA256 (local hash-chain, no blockchain)    |
+| Component     | Technology                                   |
+| ------------- | -------------------------------------------- |
+| ECS Framework | Arch ECS (high-performance, cache-friendly)  |
+| Database      | ArangoDB (Graph/Doc) + QuestDB (Time Series) |
+| C# SDK        | ArangoDB.Client or OpenAPI-generated         |
+| Rule Engine   | Microsoft.RulesEngine                        |
+| API Schema    | Microsoft.OpenAPI.NET                        |
+| GPU Compute   | Silk.NET + WebGPU (from Build-World)         |
+| Hashing       | SHA256 (local hash-chain, no blockchain)     |
 
 ## Infrastructure
 
 All services run on **Mac Mini M4** (juis-mac-mini, 100.79.159.89) via Docker, accessed from Windows via Tailscale:
 
 - **ArangoDB** (`:8529`) - Graph database for world simulation
+- **QuestDB** (`:9000`) - Time series database for metrics
 - **PostgreSQL** (`:5432`) - Letta memory storage
 - **Letta** (`:8283`) - AI agent memory/context management
 
