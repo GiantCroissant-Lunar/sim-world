@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="..\..\source-generators\ProxyService.Local.props" />
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\SimWorld.Time\SimWorld.Time.csproj" />
+    <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+    <ProjectReference Include="..\..\..\..\plugin-archi\src\PluginArchi.Contracts\PluginArchi.Contracts.csproj" />
+  </ItemGroup>
+</Project>
