@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SimWorld.WebGpu</RootNamespace>
+    <Description>WebGPU compute pipeline contracts for RFC-013</Description>
+  </PropertyGroup>
+</Project>

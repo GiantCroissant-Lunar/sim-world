@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using SimWorld.Abstractions.Space;
 
 namespace SimWorld.Abstractions.Biology;

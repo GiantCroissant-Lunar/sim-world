@@ -38,4 +38,14 @@ public interface IRegionRepository
     /// Deletes a region.
     /// </summary>
     Task DeleteAsync(string regionId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets all regions at a specific hierarchy level.
+    /// </summary>
+    Task<List<Region>> GetByLevelAsync(int level, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets all regions in the repository.
+    /// </summary>
+    Task<List<Region>> GetAllAsync(CancellationToken cancellationToken = default);
 }

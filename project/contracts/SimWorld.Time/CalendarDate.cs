@@ -1,4 +1,4 @@
-using SimWorld.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Time;
 

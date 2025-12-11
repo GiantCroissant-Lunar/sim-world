@@ -9,7 +9,7 @@ public static class Rfc005EventTypes
     /// <summary>
     /// Geology domain event types.
     /// </summary>
-    public static class Geology
+    public static class GeologyEvents
     {
         /// <summary>
         /// Plate collision creating mountain ranges.
@@ -45,7 +45,7 @@ public static class Rfc005EventTypes
     /// <summary>
     /// Climate domain event types.
     /// </summary>
-    public static class Climate
+    public static class ClimateEvents
     {
         /// <summary>
         /// Ice age beginning triggered by temperature thresholds.
@@ -69,7 +69,7 @@ public static class Rfc005EventTypes
     /// <summary>
     /// Hydrology domain event types.
     /// </summary>
-    public static class Hydrology
+    public static class HydrologyEvents
     {
         /// <summary>
         /// Major river avulsion event.

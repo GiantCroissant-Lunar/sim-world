@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 using SimWorld.Abstractions.Space;
 
 namespace SimWorld.Abstractions.WorldCreation;

@@ -1,3 +1,5 @@
+using SimWorld.Time.Primitives;
+
 namespace SimWorld.Time;
 
 /// <summary>

@@ -1,5 +1,5 @@
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
-using SimWorld.Abstractions.Language.Models;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
+using SimWorld.Language.Abstractions.Models;
 
 namespace SimWorld.Abstractions.Readers;
 

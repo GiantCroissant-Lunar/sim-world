@@ -1,4 +1,4 @@
-using CultureModel = SimWorld.Abstractions.Culture.Culture;
+using CultureModel = SimWorld.Culture.Abstractions.Culture;
 
 namespace SimWorld.Abstractions.Readers;
 

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Abstractions.Primordial;
 

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions.Climate;
-using SimWorld.Abstractions.Culture;
-using SimWorld.Abstractions.Geology;
-using SimWorld.Abstractions.Hydrology;
+using SimWorld.Culture.Abstractions;
+using SimWorld.Geology.Abstractions;
+using SimWorld.Hydrology.Abstractions;
 using SimWorld.Abstractions.Political;
 using SimWorld.Abstractions.Settlement;
 
@@ -61,7 +61,7 @@ public interface IRegionDataAccessor
     /// <param name="regionId">The region ID.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>List of settlements in the region.</returns>
-    Task<List<Settlement.Settlement>> GetSettlementDataAsync(
+    Task<List<SettlementSummary>> GetSettlementDataAsync(
         RegionId regionId,
         CancellationToken cancellationToken = default);
 
@@ -119,7 +119,7 @@ public record RegionCompleteData
     /// <summary>
     /// Settlement data for the region.
     /// </summary>
-    public List<Settlement.Settlement> Settlements { get; init; } = new();
+    public List<SettlementSummary> Settlements { get; init; } = new();
 
     /// <summary>
     /// Hydrology data for the region.

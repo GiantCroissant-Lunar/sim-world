@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 
 namespace SimWorld.Geology.Services;
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Hydrology;
+using SimWorld.Hydrology.Abstractions;
 
 namespace SimWorld.Abstractions;
 

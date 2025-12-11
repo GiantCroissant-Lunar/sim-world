@@ -67,7 +67,7 @@ public static class EarthDefaults
     // GEOLOGY THRESHOLDS
     // ─────────────────────────────────────────────────────────
 
-    public static class Geology
+    public static class GeologyDefaults
     {
         /// <summary>Sea level elevation (0 CLU = sea level).</summary>
         public const double SeaLevelClu = 0.0;
@@ -101,7 +101,7 @@ public static class EarthDefaults
     // CLIMATE THRESHOLDS
     // ─────────────────────────────────────────────────────────
 
-    public static class Climate
+    public static class ClimateDefaults
     {
         /// <summary>Global average temperature in °C.</summary>
         public const double GlobalAvgTempC = 14.0;
@@ -129,7 +129,7 @@ public static class EarthDefaults
     // SETTLEMENT & CULTURE THRESHOLDS
     // ─────────────────────────────────────────────────────────
 
-    public static class Settlement
+    public static class SettlementDefaults
     {
         /// <summary>Minimum distance between major settlements (10 CLU = 10 km).</summary>
         public const double MinTownSpacingClu = 10.0;
@@ -157,7 +157,7 @@ public static class EarthDefaults
     // LANGUAGE THRESHOLDS
     // ─────────────────────────────────────────────────────────
 
-    public static class Language
+    public static class LanguageDefaults
     {
         /// <summary>Ticks before dialect becomes distinct language (cultural phase).</summary>
         public const int LanguageSplitTicksThreshold = 2000;
@@ -176,7 +176,7 @@ public static class EarthDefaults
     // SPECIES THRESHOLDS
     // ─────────────────────────────────────────────────────────
 
-    public static class Species
+    public static class SpeciesDefaults
     {
         /// <summary>Ticks for speciation event (biological phase).</summary>
         public const int SpeciationTicksThreshold = 100;

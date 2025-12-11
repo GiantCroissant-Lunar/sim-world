@@ -1,11 +1,11 @@
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Abstractions;
 
 /// <summary>
 /// Physical metadata about a world's scale and temporal state.
-/// Separate from versioning/migration metadata (WorldMetadata in SimWorld.Core.Events.Versioning).
+/// Separate from versioning/migration metadata (WorldMetadata in SimWorld.Events.Versioning).
 /// Per RFC-004 §5.1.
 /// </summary>
 public sealed record WorldPhysicalMetadata

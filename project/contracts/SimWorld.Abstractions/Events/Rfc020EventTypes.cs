@@ -9,7 +9,7 @@ public static class Rfc020EventTypes
     /// <summary>
     /// World domain event types for world lifecycle and creation.
     /// </summary>
-    public static class World
+    public static class WorldEvents
     {
         /// <summary>
         /// The first event in any world's history - world genesis.
@@ -27,7 +27,7 @@ public static class Rfc020EventTypes
     /// <summary>
     /// Geology domain event types for terrain and physical world initialization.
     /// </summary>
-    public static class Geology
+    public static class GeologyEvents
     {
         /// <summary>
         /// Terrain source has been set and initialized.
@@ -45,7 +45,7 @@ public static class Rfc020EventTypes
     /// <summary>
     /// Language domain event types for primordial vocabulary.
     /// </summary>
-    public static class Language
+    public static class LanguageEvents
     {
         /// <summary>
         /// Primordial vocabulary has been created for the world.

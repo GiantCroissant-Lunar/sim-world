@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Abstractions.Settlement;
 
@@ -82,7 +82,7 @@ public sealed record PopulationHistoryEntry
 /// <summary>
 /// Represents a settlement in the world.
 /// </summary>
-public sealed record Settlement
+public sealed record SettlementSummary
 {
     /// <summary>
     /// Unique identifier for the settlement.

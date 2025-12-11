@@ -1,4 +1,4 @@
-using SettlementModel = SimWorld.Abstractions.Settlement.Settlement;
+using SettlementModel = SimWorld.Abstractions.Settlement.SettlementSummary;
 using SimWorld.Abstractions.Settlement;
 
 namespace SimWorld.Abstractions.Readers;

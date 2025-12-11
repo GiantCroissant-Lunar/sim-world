@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Abstractions.Political;
 

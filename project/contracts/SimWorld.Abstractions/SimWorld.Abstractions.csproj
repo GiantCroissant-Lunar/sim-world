@@ -8,5 +8,11 @@
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="Riok.Mapperly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+    <ProjectReference Include="..\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
   </ItemGroup>
 </Project>

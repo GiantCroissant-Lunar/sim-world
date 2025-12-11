@@ -1,4 +1,5 @@
-using SimWorld.Abstractions.Time;
+using System;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Abstractions.Space;
 
@@ -126,8 +127,68 @@ public enum RegionType
 
 /// <summary>
 /// A 2D point in canonical units.
+/// See RFC-019 Appendix A for specification.
 /// </summary>
-public readonly record struct Point2(double X, double Y);
+public readonly record struct Point2(double X, double Y)
+{
+    /// <summary>
+    /// The origin point (0, 0).
+    /// </summary>
+    public static Point2 Origin => new(0, 0);
+
+    /// <summary>
+    /// Adds two points component-wise.
+    /// </summary>
+    public static Point2 operator +(Point2 a, Point2 b) => new(a.X + b.X, a.Y + b.Y);
+
+    /// <summary>
+    /// Subtracts two points component-wise.
+    /// </summary>
+    public static Point2 operator -(Point2 a, Point2 b) => new(a.X - b.X, a.Y - b.Y);
+
+    /// <summary>
+    /// Scales a point by a scalar value.
+    /// </summary>
+    public static Point2 operator *(Point2 p, double s) => new(p.X * s, p.Y * s);
+
+    /// <summary>
+    /// Scales a point by a scalar value (scalar on left).
+    /// </summary>
+    public static Point2 operator *(double s, Point2 p) => new(p.X * s, p.Y * s);
+
+    /// <summary>
+    /// Gets the length (magnitude) of the vector from origin to this point.
+    /// </summary>
+    public double Length => Math.Sqrt(X * X + Y * Y);
+
+    /// <summary>
+    /// Gets the normalized (unit length) vector pointing in the same direction.
+    /// Returns Origin if length is zero.
+    /// </summary>
+    public Point2 Normalized
+    {
+        get
+        {
+            var len = Length;
+            return len > 0 ? this * (1.0 / len) : Origin;
+        }
+    }
+
+    /// <summary>
+    /// Computes the dot product of two vectors.
+    /// </summary>
+    public static double Dot(Point2 a, Point2 b) => a.X * b.X + a.Y * b.Y;
+
+    /// <summary>
+    /// Computes the cross product (z-component of 3D cross product with z=0).
+    /// </summary>
+    public static double Cross(Point2 a, Point2 b) => a.X * b.Y - a.Y * b.X;
+
+    /// <summary>
+    /// Computes the distance between two points.
+    /// </summary>
+    public static double Distance(Point2 a, Point2 b) => (b - a).Length;
+}
 
 /// <summary>
 /// A spatial region in the world. Core entity for all spatial operations.
