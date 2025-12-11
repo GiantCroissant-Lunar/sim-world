@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\contracts\SimWorld.Settlement\SimWorld.Settlement.Contracts.csproj" />
     <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\SimWorld.Species\SimWorld.Species.csproj" />
+    <ProjectReference Include="..\SimWorld.Core\SimWorld.Core.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>

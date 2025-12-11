@@ -1,5 +1,7 @@
 using SimWorld.Abstractions.Ecs;
-using SimWorld.Abstractions.Readers;
+using SimWorld.Species.Abstractions;
+using ISpeciesReader = SimWorld.Species.Abstractions.Readers.ISpeciesReader;
+using SpeciesModel = SimWorld.Species.Abstractions.Species;
 
 namespace SimWorld.Species.Services;
 
@@ -14,37 +16,37 @@ public sealed class Service : IService
         _populationView = populationView ?? throw new ArgumentNullException(nameof(populationView));
     }
 
-    public Task<SimWorld.Abstractions.Biology.Species?> GetByIdAsync(string speciesId, CancellationToken ct = default)
+    public Task<SpeciesModel?> GetByIdAsync(string speciesId, CancellationToken ct = default)
     {
         return _speciesReader.GetByIdAsync(speciesId, ct);
     }
 
-    public IAsyncEnumerable<SimWorld.Abstractions.Biology.Species> GetExtantSpeciesAsync(CancellationToken ct = default)
+    public IAsyncEnumerable<SpeciesModel> GetExtantSpeciesAsync(CancellationToken ct = default)
     {
         return _speciesReader.GetExtantSpeciesAsync(ct);
     }
 
-    public IAsyncEnumerable<SimWorld.Abstractions.Biology.Species> GetExtinctSpeciesAsync(CancellationToken ct = default)
+    public IAsyncEnumerable<SpeciesModel> GetExtinctSpeciesAsync(CancellationToken ct = default)
     {
         return _speciesReader.GetExtinctSpeciesAsync(ct);
     }
 
-    public IAsyncEnumerable<SimWorld.Abstractions.Biology.Species> GetDescendantsAsync(string ancestorId, int maxDepth = 10, CancellationToken ct = default)
+    public IAsyncEnumerable<SpeciesModel> GetDescendantsAsync(string ancestorId, int maxDepth = 10, CancellationToken ct = default)
     {
         return _speciesReader.GetDescendantsAsync(ancestorId, maxDepth, ct);
     }
 
-    public IAsyncEnumerable<SimWorld.Abstractions.Biology.Species> GetAncestryAsync(string speciesId, int maxDepth = 10, CancellationToken ct = default)
+    public IAsyncEnumerable<SpeciesModel> GetAncestryAsync(string speciesId, int maxDepth = 10, CancellationToken ct = default)
     {
         return _speciesReader.GetAncestryAsync(speciesId, maxDepth, ct);
     }
 
-    public IAsyncEnumerable<SimWorld.Abstractions.Biology.Species> GetByHabitatAsync(string habitat, CancellationToken ct = default)
+    public IAsyncEnumerable<SpeciesModel> GetByHabitatAsync(string habitat, CancellationToken ct = default)
     {
         return _speciesReader.GetByHabitatAsync(habitat, ct);
     }
 
-    public IAsyncEnumerable<SimWorld.Abstractions.Biology.Species> GetIntelligentSpeciesAsync(CancellationToken ct = default)
+    public IAsyncEnumerable<SpeciesModel> GetIntelligentSpeciesAsync(CancellationToken ct = default)
     {
         return _speciesReader.GetIntelligentSpeciesAsync(ct);
     }

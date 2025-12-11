@@ -14,7 +14,7 @@ namespace SimWorld.Hydrology.Ecs.Systems;
 /// ECS system responsible for hydrological simulation including rivers,
 /// water flow, and hydrological event emission.
 /// </summary>
-public class HydrologySystem : IHydrologySystem
+public class HydrologySystem : SimWorld.Hydrology.Abstractions.IHydrologySystem
 {
     private readonly IHydrologyRepository _hydrologyRepository;
     private readonly IEventStore _eventStore;

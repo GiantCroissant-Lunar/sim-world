@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Biology;
-using BiologySpecies = SimWorld.Abstractions.Biology.Species;
+using SimWorld.Species.Abstractions;
+using BiologySpecies = SimWorld.Species.Abstractions.Species;
 using SimWorld.Abstractions.Ecs;
 using SimWorld.Abstractions.Space;
 
@@ -14,7 +14,7 @@ namespace SimWorld.Species.Ecs.Systems;
 /// ECS system responsible for species simulation including population dynamics,
 /// speciation, and extinction event emission.
 /// </summary>
-public class SpeciesSystem : ISpeciesSystem
+public class SpeciesSystem : SimWorld.Species.Abstractions.ISpeciesSystem
 {
     private readonly ISpeciesRepository _speciesRepository;
     private readonly ISpeciesPopulationView _populationView;

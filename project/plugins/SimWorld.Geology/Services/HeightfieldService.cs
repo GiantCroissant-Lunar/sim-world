@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 using SimWorld.Abstractions.Space;
 
 namespace SimWorld.Geology.Services;

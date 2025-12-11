@@ -5,7 +5,7 @@ using SimWorld.Abstractions.EventSourcing;
 using SimWorld.Geology.Ecs.Systems;
 using SimWorld.Geology.Policies;
 using SimWorld.Geology.Services;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 
 namespace SimWorld.Geology.Ecs;
 

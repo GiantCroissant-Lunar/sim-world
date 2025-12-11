@@ -21,7 +21,7 @@ public static class HydrologyEcsServiceCollectionExtensions
     {
         if (services is null) throw new ArgumentNullException(nameof(services));
 
-        services.AddSingleton<IHydrologySystem, HydrologySystem>();
+        services.AddSingleton<SimWorld.Hydrology.Abstractions.IHydrologySystem, HydrologySystem>();
         return services;
     }
 

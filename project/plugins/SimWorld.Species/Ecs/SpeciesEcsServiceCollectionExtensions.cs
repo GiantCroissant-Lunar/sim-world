@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using SimWorld.Abstractions;
+using SimWorld.Species.Abstractions;
 using SimWorld.Species.Ecs.Systems;
 
 namespace SimWorld.Species.Ecs;
