@@ -26,9 +26,11 @@ public sealed class InMemoryRegionRepository : IRegionRepository
     {
         lock (_lock)
         {
+            System.Diagnostics.Debug.WriteLine($"InMemoryRegionRepository.GetByWorldIdAsync: Looking for world {worldId}, total regions in repo: {_regions.Count}");
             var regions = _regions.Values
                 .Where(r => r.WorldId == worldId)
                 .ToList();
+            System.Diagnostics.Debug.WriteLine($"InMemoryRegionRepository.GetByWorldIdAsync: Found {regions.Count} regions for world {worldId}");
             return Task.FromResult(regions);
         }
     }
@@ -60,6 +62,7 @@ public sealed class InMemoryRegionRepository : IRegionRepository
         lock (_lock)
         {
             _regions[region.Id.Value] = region;
+            System.Diagnostics.Debug.WriteLine($"InMemoryRegionRepository: Saved region {region.Id.Value} for world {region.WorldId}, total regions: {_regions.Count}");
             return Task.CompletedTask;
         }
     }
