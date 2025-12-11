@@ -1,6 +1,6 @@
 # RFC-019: Region Polygon Specification
 
-## Status: Draft
+## Status: Implemented (Core invariants)
 
 ## Author: (Planning Document)
 
@@ -9,6 +9,13 @@
 ## Depends On: RFC-004, RFC-008, RFC-014
 
 ---
+
+### Implementation Status
+
+- **Status**: Core polygon invariants are implemented and enforced in code.
+- **Validator**: `SimWorld.Abstractions.Space.RegionPolygonValidator` implements the rules in this RFC (winding, simplicity, min area, sliver detection, extent checks).
+- **Adjacency & Rendering**: `VertexStitcher`, `RegionCompositor`, `RegionRenderConverter`, and `RegionGeoJsonConverter` implement shared-edge consistency and renderer-facing conversions (RFC-014).
+- **Tests**: Spatial integration tests (`SpatialRegionServiceIntegrationTests`) construct regions large enough to satisfy `RegionPolygonValidator.MinAreaClu2` and act as regression tests for these invariants.
 
 ## 1. Overview
 

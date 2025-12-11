@@ -1,6 +1,6 @@
 # RFC-016: Tracery Text Generation Layer
 
-## Status: Draft
+## Status: Implemented (Core layer)
 
 ## Author: (Planning Document)
 
@@ -9,6 +9,13 @@
 ## Depends On: RFC-001, RFC-002, RFC-003, RFC-004, RFC-006, RFC-010
 
 ---
+
+### Implementation Status
+
+- **Contracts**: Implemented in `project/contracts/SimWorld.Text` as interfaces and DTOs (`ITraceryEngine`, `IGrammarRegistry`, `INameComposer`, `INarrativeRenderer`, `ICultureVoice`, `TracerySeed`, `TraceryExpansionResult`, and `TraceryGrammar` generated from `project/schemas/tracery-grammar.schema.json`).
+- **Plugins**: Implemented in `project/plugins/SimWorld.Text.Tracery` (`TraceryEngine`, `GrammarRegistry`, `PrimordialNameComposer`, `EventNarrativeRenderer`, `CultureVoiceRegistry`, and built-in grammars under `Grammars/`).
+- **Integration**: `PrimordialNamingService` and related services in `SimWorld.Core` consume `INameComposer` / `ITraceryEngine`; hosts and materialization plugins use `INarrativeRenderer` to render events into prose.
+- **Tests**: Naming and text-related behavior is covered by unit tests in `SimWorld.Tests.Unit.Language` and `SimWorld.Tests.Unit.Core` (e.g. primordial naming/world naming tests), ensuring deterministic seeding and grammar usage.
 
 ## 1. Overview
 

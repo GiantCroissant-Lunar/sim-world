@@ -66,6 +66,7 @@ This RFC combines two orthogonal axes:
      - `SimWorld.Climate`
      - `SimWorld.Geology`
      - `SimWorld.Species`
+     - `SimWorld.Settlement`
      - `SimWorld.Culture`
    - Under each domain, we partition code into:
      - `Abstractions` (contracts)
@@ -312,13 +313,14 @@ This RFC defines a **three-capability storage architecture** that enables indepe
 
 Sim-World has three orthogonal storage concerns:
 
-| Capability         | Purpose                                    | Core Interface   | Example Backends                   |
-| ------------------ | ------------------------------------------ | ---------------- | ---------------------------------- |
-| **Event Store**    | Immutable append-only log with hash chains | `IEventStore`    | ArangoDB, PostgreSQL, EventStoreDB |
-| **Document Store** | Materialized entity CRUD operations        | `IDocumentStore` | ArangoDB, MongoDB, PostgreSQL      |
-| **Graph Store**    | Relationship traversal and path queries    | `IGraphStore`    | ArangoDB, Neo4j, PostgreSQL (CTEs) |
+| Capability         | Purpose                                    | Core Interface     | Example Backends                   |
+| ------------------ | ------------------------------------------ | ------------------ | ---------------------------------- |
+| **Event Store**    | Immutable append-only log with hash chains | `IEventStore`      | ArangoDB, PostgreSQL, EventStoreDB |
+| **Document Store** | Materialized entity CRUD operations        | `IDocumentStore`   | ArangoDB, MongoDB, PostgreSQL      |
+| **Graph Store**    | Relationship traversal and path queries    | `IGraphStore`      | ArangoDB, Neo4j, PostgreSQL (CTEs) |
+| **Time Series**    | High-volume metric & telemetry storage     | `ITimeSeriesStore` | QuestDB, InfluxDB, TimescaleDB     |
 
-**Key principle:** These capabilities are **independent** - hosts can mix and match backends based on operational requirements (e.g., ArangoDB for events + MongoDB for documents + Neo4j for graphs).
+**Key principle:** These capabilities are **independent** - hosts can mix and match backends based on operational requirements (e.g., ArangoDB for events + QuestDB for metrics).
 
 #### 4.7.2 Storage Abstractions (Contracts)
 
@@ -345,6 +347,13 @@ Storage-agnostic interfaces are defined in `project/contracts/SimWorld.Abstracti
   - `ShortestPathAsync<T>()` - Path finding
   - `CreateEdgeAsync()`, `DeleteEdgeAsync()` - Edge management
   - Used by: Readers for ancestry, etymology, causality queries
+
+- **`ITimeSeriesStore`**
+
+  - `WriteMetricAsync()` - Ingest high-frequency simulation data
+  - `QueryRangeAsync()` - Retrieve metrics over time windows
+  - `DownsampleAsync()` - Aggregate historical data
+  - Used by: Climate models, population tracking, performance monitoring
 
 - **`ISnapshotStore`**
   - `SaveSnapshotAsync()`, `GetNearestSnapshotAsync()` - World state snapshots for replay acceleration
@@ -382,6 +391,10 @@ project/plugins/
   SimWorld.Storage.Graphs.Neo4j/
     - Implements: IGraphStore
     - Dependencies: Neo4j.Driver
+
+  SimWorld.Storage.TimeSeries.QuestDB/
+    - Implements: ITimeSeriesStore
+    - Dependencies: Npgsql (Postgres wire) or InfluxDB.Client
 
   # Unified backend (for databases supporting multiple capabilities)
   SimWorld.Storage.Unified.ArangoDB/
@@ -618,6 +631,89 @@ Climate ECS systems:
 - Emit Climate events (e.g., `ClimateBandShifted`) through the event store.
 - Follow the data flow rules from RFC-001 §3.5 (systems do not write directly to ArangoDB).
 
+### 5.3 Settlement Domain: Current State and Target Slice
+
+The **Settlement** concept is already present in the codebase as a cross-cutting concern that sits between Culture and Political (see RFC-006 and RFC-INDEX). This RFC clarifies how Settlement fits into the domain-sliced structure.
+
+Current implementation (pre-slice):
+
+- **Contracts**
+  - `project/contracts/SimWorld.Abstractions/Settlement/`
+    - `Settlement.cs` (includes `Settlement`, `SettlementType`, `PopulationHistoryEntry`)
+    - `ISettlementRepository.cs`
+- **Plugins**
+  - `project/plugins/SimWorld.Ecs/Systems/Settlement/`
+    - `SettlementLifecycleSystem.cs`
+    - `PopulationDynamicsSystem.cs`
+  - `project/plugins/SimWorld.Storage.Documents.ArangoDB/Repositories/ArangoSettlementRepository.cs`
+  - `project/plugins/SimWorld.Infrastructure.Materialization/Readers/ArangoSettlementReader.cs`
+- **Tests & projectors**
+  - `project/tests/SimWorld.Tests.Unit/Projectors/SettlementProjectorTests.cs` and the corresponding projector/read models
+
+Target layout for the **Settlement** domain slice follows the same pattern as Climate:
+
+```text
+project/
+  contracts/
+    SimWorld.Settlement/
+      Abstractions/
+        Settlement.cs              # domain model + basic value types
+        ISettlementRepository.cs   # storage-agnostic repository contract
+
+      Events/
+        SettlementFounded.cs
+        PopulationGrowth.cs
+        PopulationDecline.cs
+        SettlementDestroyed.cs
+        SettlementRebuilt.cs
+
+      Services/
+        IService.cs       # domain service façade (per §4.5)
+        ProxyService.cs   # source-generated proxy bound in DI
+
+  plugins/
+    SimWorld.Settlement/
+      Ecs/
+        Components/
+        Entities/
+        Systems/
+          SettlementLifecycleSystem.cs
+          PopulationDynamicsSystem.cs
+
+      Services/
+        Service.cs        # implements IService, orchestrates ECS + events
+```
+
+**Rules for the Settlement slice:**
+
+- **Contracts** remain ECS-agnostic and storage-agnostic, as in §4.1 and §4.7.5.
+- **Plugins** host ECS systems and orchestration logic, as in §4.2 and §4.4:
+  - `SettlementLifecycleSystem` and `PopulationDynamicsSystem` live under `plugins/SimWorld.Settlement/Ecs/Systems`.
+  - Domain services in `plugins/SimWorld.Settlement/Services` act as the façade that hosts/APIs call, following the service-first pattern in §4.5.
+- **Storage implementations** continue to live in storage plugins (§4.7):
+  - `ArangoSettlementRepository` (and future alternative backends) implement `ISettlementRepository` for the Settlement domain.
+  - Readers such as `ArangoSettlementReader` remain in the materialization layer, built on `IDocumentStore`.
+
+**Migration notes:**
+
+- Existing `SimWorld.Abstractions.Settlement` types are the seed for `SimWorld.Settlement/Abstractions` (moved or re-exported as appropriate).
+- Existing ECS systems and repositories remain valid during migration; they can be moved into the new projects without breaking the contracts/plugins and storage rules described in this RFC.
+
+### 5.4 Settlement slice rollout status (2025-12-05)
+
+**Completed so far:**
+
+- Introduced neutral `SettlementSummary` DTO in `SimWorld.Abstractions.Settlement` and updated `ISettlementReader` and `IRegionDataAccessor` to depend on it instead of the full domain aggregate.
+- Moved the full `Settlement` aggregate and `ISettlementRepository` into `SimWorld.Settlement/Abstractions` and wired `SimWorld.Ecs` systems (`SettlementLifecycleSystem`, `PopulationDynamicsSystem`) to depend on the new domain contracts.
+- Updated storage implementations (`SimWorld.Storage.ArangoDB` and `SimWorld.Storage.Documents.ArangoDB`) to implement the domain `ISettlementRepository` and to map to/from the domain `Settlement` aggregate, while readers in `SimWorld.Infrastructure.Materialization` continue to expose `SettlementSummary`.
+- Added a `SimWorld.Settlement.Services.Service` façade that orchestrates ECS systems and returns `SettlementSummary` models to callers, following the service-first pattern in §4.5.
+
+**Short-term remaining work:**
+
+- Finish cleaning up global `dotnet build` errors, primarily in `SimWorld.Storage.Documents.ArangoDB` where some repositories still reference non-existent `SimWorld.Storage.ArangoDB.Repositories.Generated.*` DTOs instead of the canonical `SimWorld.Abstractions.Generated.*` DTOs.
+- Re-run `dotnet build` and `dotnet test` from `project/` and confirm that the Settlement slice changes introduce no new regressions beyond any pre-existing oracle/spatial test failures.
+- Use the completed Settlement slice as a concrete template when rolling out the Time and other domain slices described in §6.2.
+
 ---
 
 ## 6. Rollout & Migration Strategy
@@ -638,6 +734,7 @@ Once the Climate pilot is stable, apply the same pattern to other domains:
 - `SimWorld.Geology`
 - `SimWorld.Species`
 - `SimWorld.Culture`
+- `SimWorld.Settlement`
 - Others as defined in RFC-001 and related domain RFCs.
 
 Each domain should:

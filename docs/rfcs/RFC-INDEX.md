@@ -269,7 +269,7 @@ These cross-RFC issues (identified in the review) are now addressed:
 
 ### Project Organization
 
-- RFC-022: Domain-Sliced Project Organization (Contracts, Plugins, ECS)
+- RFC-022: Domain-Sliced Project Organization (Contracts, Plugins, ECS) – see also `022-domain-sliced-project-organization-migration-plan.md` for migration status
 
 ### Time & Space
 

@@ -1,6 +1,6 @@
 # RFC-015: Temporal Terrain Keyframes & External Heightfield Import
 
-## Status: Draft
+## Status: Implemented
 
 ## Author: (Planning Document)
 
@@ -9,6 +9,14 @@
 ## Depends On: RFC-001, RFC-002, RFC-004, RFC-005, RFC-009, RFC-012, RFC-013
 
 ---
+
+### Implementation Status
+
+- **Status**: Core RFC-015 concepts are implemented in code and covered by tests.
+- **Contracts**: `SimWorld.Abstractions.Geology` defines `TerrainConfig`, `TerrainKeyframe`, `TerrainAnchoringConfig`, `TerrainTimeline`, `TerrainSourceKind`, `TerrainKeyframeSourceKind`, and service interfaces `ITerrainKeyframeService` and `IHeightfieldKeyframeStore`.
+- **Plugins**: `SimWorld.Geology` and `SimWorld.Geology.Gpu` implement `TerrainKeyframeService`, `HeightfieldSimulator`, `AnchoringJob`, and heightfield keyframe stores (in-memory and GPU).
+- **Integration**: `GeologySystem` uses `HeightfieldSimulator` to apply tectonics, erosion, and anchoring; spatial services operate over validated regions per RFC-019.
+- **Tests**: Unit tests (HeightfieldSimulator, AnchoringJob, DI wiring) and spatial integration tests validate anchoring behavior and polygon invariants.
 
 ## 1. Overview
 
