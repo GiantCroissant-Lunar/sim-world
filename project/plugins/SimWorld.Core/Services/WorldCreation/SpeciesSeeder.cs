@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Biology;
+using SimWorld.Species.Abstractions;
 using SimWorld.Abstractions.Events;
 using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;

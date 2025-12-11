@@ -64,16 +64,18 @@ public class WorldCreationPipeline : IWorldCreationPipeline
                 async () =>
                 {
                     worldId = await _genesisEmitter.EmitGenesisAsync(config, ct);
+                    System.Diagnostics.Debug.WriteLine($"Genesis emitter returned worldId: {worldId}");
                     return 1; // Genesis emits a single event
                 },
                 true, // Required stage
                 ct);
 
             stageResults.Add(WorldCreationStage.Genesis, genesisStage);
+            System.Diagnostics.Debug.WriteLine($"After Genesis stage: worldId={worldId}, stage.Success={genesisStage.Success}");
 
             if (string.IsNullOrEmpty(worldId))
             {
-                errors.Add("Genesis stage did not produce a valid world id.");
+                errors.Add($"Genesis stage did not produce a valid world id. Stage success: {genesisStage.Success}, Errors: {string.Join("; ", genesisStage.Errors)}");
 
                 return new WorldCreationResult
                 {
@@ -240,6 +242,7 @@ public class WorldCreationPipeline : IWorldCreationPipeline
         {
             var stageName = stage.ToString();
             errors.Add($"Stage '{stageName}' failed: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Stage {stageName} exception: {ex}");
 
             if (isRequired)
             {

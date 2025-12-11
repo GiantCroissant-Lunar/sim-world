@@ -3,11 +3,14 @@ using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Biology;
 using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
 using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
 using SpaceTerrainType = SimWorld.Abstractions.Space.TerrainType;
+using SpeciesEntity = SimWorld.Species.Abstractions.Species;
+using SpeciesCharacteristics = SimWorld.Species.Abstractions.SpeciesCharacteristics;
+using SpeciesBehavior = SimWorld.Species.Abstractions.SpeciesBehavior;
+using SpeciesClassification = SimWorld.Species.Abstractions.SpeciesClassification;
 
 namespace SimWorld.Core.Services;
 
@@ -84,7 +87,7 @@ public sealed class PrimordialWorldNamingService
         };
     }
 
-    public async Task<Species> CreateSpeciesAsync(
+    public async Task<SpeciesEntity> CreateSpeciesAsync(
         string worldId,
         string id,
         SpeciesType type,
@@ -135,7 +138,7 @@ public sealed class PrimordialWorldNamingService
             .ComposeCanonicalPrimordialNameAsync(worldId, field, modifiers, cancellationToken)
             .ConfigureAwait(false);
 
-        return new Species
+        return new SpeciesEntity
         {
             Id = id,
             EmergenceTick = emergenceTick,

@@ -3,13 +3,15 @@ using SimWorld.Time.Primitives;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Biology;
 using SimWorld.Abstractions.Space;
 using SimWorld.Core.Utilities;
 using SimWorld.Abstractions.Primordial;
 using SpaceTerrainType = SimWorld.Abstractions.Space.TerrainType;
 using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
 using PrimordialSpeciesType = SimWorld.Abstractions.Primordial.SpeciesType;
+using SpeciesEntity = SimWorld.Species.Abstractions.Species;
+using SpeciesCharacteristics = SimWorld.Species.Abstractions.SpeciesCharacteristics;
+using SpeciesBehavior = SimWorld.Species.Abstractions.SpeciesBehavior;
 
 namespace SimWorld.Core.Services;
 
@@ -122,7 +124,7 @@ public sealed class WorldGenerationService
         return results;
     }
 
-    public Task<Species> GenerateSpeciesAsync(
+    public Task<SpeciesEntity> GenerateSpeciesAsync(
         string worldId,
         SpeciesGenerationRequest request,
         AbstractionsCanonicalTick emergenceTick,
@@ -152,7 +154,7 @@ public sealed class WorldGenerationService
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Species>> GenerateSpeciesAsync(
+    public async Task<IReadOnlyList<SpeciesEntity>> GenerateSpeciesAsync(
         string worldId,
         IReadOnlyList<SpeciesGenerationRequest> requests,
         AbstractionsCanonicalTick emergenceTick,
@@ -168,7 +170,7 @@ public sealed class WorldGenerationService
             throw new System.ArgumentNullException(nameof(requests));
         }
 
-        var results = new List<Species>(requests.Count);
+        var results = new List<SpeciesEntity>(requests.Count);
 
         foreach (var request in requests)
         {

@@ -14,13 +14,29 @@
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Species\SimWorld.Species.Contracts.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Text\SimWorld.Text.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.WorldCreation\SimWorld.WorldCreation.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Time.Runtime\SimWorld.Time.Runtime.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Text.Tracery\SimWorld.Text.Tracery.csproj" />
     <ProjectReference Include="..\..\..\..\spade-port\dotnet\src\Spade.Advanced\Spade.Advanced.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\contracts\SimWorld.Abstractions\Readers\ILanguageReader.cs"
+             Link="Abstractions\Readers\ILanguageReader.cs" />
+    <Compile Include="..\..\contracts\SimWorld.Abstractions\Readers\ICultureReader.cs"
+             Link="Abstractions\Readers\ICultureReader.cs" />
+    <Compile Include="..\..\contracts\SimWorld.Abstractions\Readers\IWorldStateReader.cs"
+             Link="Abstractions\Readers\IWorldStateReader.cs" />
+    <Compile Include="..\..\contracts\SimWorld.Abstractions\Causality\ICausalityEngine.cs"
+             Link="Abstractions\Causality\ICausalityEngine.cs" />
+    <Compile Include="..\..\contracts\SimWorld.Abstractions\Causality\IConditionEvaluator.cs"
+             Link="Abstractions\Causality\IConditionEvaluator.cs" />
+    <Compile Include="..\..\contracts\SimWorld.Abstractions\Ecs\IMultiWorldCausalityEngine.cs"
+             Link="Abstractions\Ecs\IMultiWorldCausalityEngine.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Ecs\FeatureNamingSystem.cs" />
