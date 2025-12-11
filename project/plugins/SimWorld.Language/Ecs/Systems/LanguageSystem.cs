@@ -2,8 +2,8 @@ using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Language;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using SimWorld.Language.Abstractions;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Language.Ecs.Systems;
 

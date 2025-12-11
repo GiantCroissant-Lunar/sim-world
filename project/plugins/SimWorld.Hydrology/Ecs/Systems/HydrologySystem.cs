@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Hydrology;
+using SimWorld.Hydrology.Abstractions;
 using SimWorld.Abstractions.Space;
 
 namespace SimWorld.Hydrology.Ecs.Systems;
@@ -135,7 +135,7 @@ public class HydrologySystem : IHydrologySystem
             SchemaVersion = 1,
             Tick = world.CurrentTick,
             RecordedAt = DateTimeOffset.UtcNow,
-            EventType = Rfc005EventTypes.Hydrology.RiverCourseChange,
+            EventType = Rfc005EventTypes.HydrologyEvents.RiverCourseChange,
             DomainLayer = "Hydrology",
             EntityType = "River",
             EntityId = riverId,
@@ -170,7 +170,7 @@ public class HydrologySystem : IHydrologySystem
             SchemaVersion = 1,
             Tick = world.CurrentTick,
             RecordedAt = DateTimeOffset.UtcNow,
-            EventType = Rfc005EventTypes.Hydrology.MegaFlood,
+            EventType = Rfc005EventTypes.HydrologyEvents.MegaFlood,
             DomainLayer = "Hydrology",
             EntityType = "Region",
             EntityId = regionId,

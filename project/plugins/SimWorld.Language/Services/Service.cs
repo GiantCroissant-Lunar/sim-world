@@ -1,8 +1,7 @@
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
-using SimWorld.Abstractions.Time;
-using SimWorld.Language.Services;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using SimWorld.Time.Primitives;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Language.Services;
 

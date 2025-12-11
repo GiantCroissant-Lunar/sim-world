@@ -1,6 +1,6 @@
-using SimWorld.Abstractions.Culture;
+using SimWorld.Culture.Abstractions;
 using SimWorld.Culture.Services;
-using CultureModel = SimWorld.Abstractions.Culture.Culture;
+using CultureModel = SimWorld.Culture.Abstractions.Culture;
 
 namespace SimWorld.Culture.Services;
 

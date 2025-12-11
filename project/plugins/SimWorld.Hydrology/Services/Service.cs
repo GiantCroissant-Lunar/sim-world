@@ -1,5 +1,5 @@
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Hydrology;
+using SimWorld.Hydrology.Abstractions;
 using SimWorld.Hydrology.Services;
 
 namespace SimWorld.Hydrology.Services;

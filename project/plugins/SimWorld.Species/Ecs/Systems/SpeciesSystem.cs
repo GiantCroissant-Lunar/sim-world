@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Biology;
+using BiologySpecies = SimWorld.Abstractions.Biology.Species;
 using SimWorld.Abstractions.Ecs;
 using SimWorld.Abstractions.Space;
 
@@ -106,7 +107,7 @@ public class SpeciesSystem : ISpeciesSystem
 
     private async Task EmitSpeciationEvent(
         World world,
-        Abstractions.Biology.Species parentSpecies,
+        BiologySpecies parentSpecies,
         string newSpeciesId,
         string isolatingRegionId)
     {
@@ -140,7 +141,7 @@ public class SpeciesSystem : ISpeciesSystem
         await _eventStore.AppendEvent(speciationEvent);
     }
 
-    private async Task EmitExtinctionEvent(World world, Abstractions.Biology.Species species)
+    private async Task EmitExtinctionEvent(World world, BiologySpecies species)
     {
         var payload = JsonDocument.Parse(JsonSerializer.Serialize(new
         {
@@ -173,7 +174,7 @@ public class SpeciesSystem : ISpeciesSystem
 
     private async Task EmitBottleneckEvent(
         World world,
-        Abstractions.Biology.Species species,
+        BiologySpecies species,
         string regionId,
         double populationReduction)
     {

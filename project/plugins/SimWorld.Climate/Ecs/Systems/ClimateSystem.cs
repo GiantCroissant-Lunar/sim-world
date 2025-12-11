@@ -19,7 +19,7 @@ public class ClimateSystem : IClimateSystem
     private readonly IRegionRepository _regionRepository;
 
     private long _lastClimateUpdateTick;
-    private const long ClimateUpdateInterval = 10; // Update every 10 ticks (per EarthDefaults.Climate)
+    private const long ClimateUpdateInterval = 10; // Update every 10 ticks (per EarthDefaults.ClimateDefaults)
 
     public ClimateSystem(
         IClimateView climateView,
@@ -75,7 +75,7 @@ public class ClimateSystem : IClimateSystem
         var elevation = 0.0;
 
         // Base temperature decreases with latitude (roughly 0.6°C per degree)
-        var baseTemp = EarthDefaults.Climate.GlobalAvgTempC - Math.Abs(latitude) * 0.6;
+        var baseTemp = EarthDefaults.ClimateDefaults.GlobalAvgTempC - Math.Abs(latitude) * 0.6;
 
         // Temperature decreases with elevation (roughly 6.5°C per 1000m = 6.5°C per CLU)
         var elevationEffect = elevation * 6.5;
@@ -88,7 +88,7 @@ public class ClimateSystem : IClimateSystem
         var precipitation = moisture * 2000; // mm/year
 
         // Drought detection
-        var isDrought = precipitation < EarthDefaults.Climate.DesertRainfallThresholdMm;
+        var isDrought = precipitation < EarthDefaults.ClimateDefaults.DesertRainfallThresholdMm;
 
         // Köppen classification (simplified)
         var koppenClass = ClassifyKoppen(temperature, precipitation, isDrought);
@@ -107,7 +107,7 @@ public class ClimateSystem : IClimateSystem
     {
         if (isDrought || precipitation < 250) return "BWh"; // Hot desert
         if (precipitation < 500) return "BSh"; // Hot steppe
-        if (temperature > EarthDefaults.Climate.TropicalTempThresholdC) return "Af"; // Tropical rainforest
+        if (temperature > EarthDefaults.ClimateDefaults.TropicalTempThresholdC) return "Af"; // Tropical rainforest
         if (temperature > 10) return "Cfa"; // Humid subtropical
         if (temperature > 0) return "Dfb"; // Warm-summer humid continental
         return "ET"; // Tundra
@@ -149,7 +149,7 @@ public class ClimateSystem : IClimateSystem
             SchemaVersion = 1,
             Tick = world.CurrentTick,
             RecordedAt = DateTimeOffset.UtcNow,
-            EventType = Rfc005EventTypes.Climate.Desertification,
+            EventType = Rfc005EventTypes.ClimateEvents.Desertification,
             DomainLayer = "Climate",
             EntityType = "Region",
             EntityId = regionId,

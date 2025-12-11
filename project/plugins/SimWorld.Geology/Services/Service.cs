@@ -1,7 +1,7 @@
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Geology;
+using SimWorld.Geology.Abstractions;
 using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Time;
+using SimWorld.Time.Primitives;
 using SimWorld.Geology.Services;
 
 namespace SimWorld.Geology.Services;
