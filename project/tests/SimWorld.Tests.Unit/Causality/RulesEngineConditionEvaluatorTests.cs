@@ -1,16 +1,17 @@
 using System.Text.Json;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Biology;
+using SimWorld.Species.Abstractions;
 using SimWorld.Abstractions.Causality;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Space;
 using SimWorld.Time.Primitives;
 using SimWorld.Core.Causality;
+using ISpeciesReader = SimWorld.Species.Abstractions.Readers.ISpeciesReader;
 using Xunit;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 using CultureModel = SimWorld.Culture.Abstractions.Culture;
 using SettlementModel = SimWorld.Abstractions.Settlement.SettlementSummary;
-using SpeciesModel = SimWorld.Abstractions.Biology.Species;
+using SpeciesModel = SimWorld.Species.Abstractions.Species;
 
 namespace SimWorld.Tests.Unit.Causality;
 

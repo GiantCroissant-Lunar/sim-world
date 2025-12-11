@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Climate;
+using SimWorld.Climate.Abstractions;
 using SimWorld.Time.Primitives;
 using Xunit;
 

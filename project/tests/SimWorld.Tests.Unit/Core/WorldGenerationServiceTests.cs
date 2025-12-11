@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Biology;
+using SimWorld.Species.Abstractions;
 using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
 using SimWorld.Time.Primitives;

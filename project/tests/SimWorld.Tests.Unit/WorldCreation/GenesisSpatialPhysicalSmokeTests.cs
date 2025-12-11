@@ -6,7 +6,7 @@ using Moq;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
 using SimWorld.Geology.Abstractions;
-using SimWorld.Abstractions.Biology;
+using SimWorld.Species.Abstractions;
 using SimWorld.Culture.Abstractions;
 using SimWorld.Language.Abstractions;
 using SimWorld.Abstractions.Primordial;
@@ -18,7 +18,7 @@ using SimWorld.Text;
 using SimWorld.WorldCreation;
 using Xunit;
 
-using SpeciesEntity = SimWorld.Abstractions.Biology.Species;
+using SpeciesEntity = SimWorld.Species.Abstractions.Species;
 using CultureEntity = SimWorld.Culture.Abstractions.Culture;
 using SettlementAggregateEntity = SimWorld.Settlement.Settlement;
 

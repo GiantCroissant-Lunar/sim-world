@@ -8,7 +8,7 @@ using SimWorld.Geology.Abstractions;
 using SimWorld.Abstractions.Primordial;
 using SimWorld.Abstractions.Space;
 using SimWorld.Time.Primitives;
-using SimWorld.Abstractions.Biology;
+using SimWorld.Species.Abstractions;
 using SimWorld.Culture.Abstractions;
 using SimWorld.Language.Abstractions;
 using SimWorld.WorldCreation;

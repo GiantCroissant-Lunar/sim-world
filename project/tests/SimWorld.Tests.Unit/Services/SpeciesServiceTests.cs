@@ -1,7 +1,8 @@
 using NSubstitute;
 using SimWorld.Abstractions.Ecs;
-using SimWorld.Abstractions.Readers;
+using SimWorld.Species.Abstractions;
 using SimWorld.Species.Services;
+using ISpeciesReader = SimWorld.Species.Abstractions.Readers.ISpeciesReader;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Services;
