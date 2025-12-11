@@ -1,6 +1,6 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
-using SimWorld.Abstractions.Language;
+using SimWorld.Language.Abstractions;
 using SimWorld.Storage.ArangoDB.Repositories;
 
 namespace Microsoft.Extensions.DependencyInjection;

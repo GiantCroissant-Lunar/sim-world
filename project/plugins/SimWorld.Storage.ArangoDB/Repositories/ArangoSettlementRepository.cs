@@ -5,13 +5,15 @@ using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
 using SimWorld.Abstractions.Settlement;
+using DomainSettlement = SimWorld.Settlement.Settlement;
+using DomainISettlementRepository = SimWorld.Settlement.ISettlementRepository;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 
 /// <summary>
 /// ArangoDB implementation of <see cref="ISettlementRepository"/>.
 /// </summary>
-public sealed class ArangoSettlementRepository : ISettlementRepository
+public sealed class ArangoSettlementRepository : DomainISettlementRepository
 {
     private readonly ArangoDbContext _context;
 
@@ -22,7 +24,7 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    private static ArangoSettlementDocument ToDocument(Settlement settlement)
+    private static ArangoSettlementDocument ToDocument(DomainSettlement settlement)
     {
         if (settlement is null) throw new ArgumentNullException(nameof(settlement));
 
@@ -56,7 +58,7 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
         };
     }
 
-    private static Settlement ToDomain(ArangoSettlementDocument document)
+    private static DomainSettlement ToDomain(ArangoSettlementDocument document)
     {
         if (document is null) throw new ArgumentNullException(nameof(document));
 
@@ -64,7 +66,7 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
             ? parsedType
             : SettlementType.Village;
 
-        return new Settlement
+        return new DomainSettlement
         {
             Id = document.Id,
             Name = document.Name,
@@ -94,7 +96,7 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task<Settlement?> GetAsync(string id, CancellationToken cancellationToken = default)
+    public Task<DomainSettlement?> GetAsync(string id, CancellationToken cancellationToken = default)
     {
         if (id is null) throw new ArgumentNullException(nameof(id));
 
@@ -109,11 +111,11 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Settlement>> GetByRegionAsync(string regionId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<DomainSettlement>> GetByRegionAsync(string regionId, CancellationToken cancellationToken = default)
     {
         if (regionId is null) throw new ArgumentNullException(nameof(regionId));
 
-        return Task.Run<IReadOnlyList<Settlement>>(() =>
+        return Task.Run<IReadOnlyList<DomainSettlement>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoSettlementDocument>()
@@ -128,11 +130,11 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Settlement>> GetByCultureAsync(string cultureId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<DomainSettlement>> GetByCultureAsync(string cultureId, CancellationToken cancellationToken = default)
     {
         if (cultureId is null) throw new ArgumentNullException(nameof(cultureId));
 
-        return Task.Run<IReadOnlyList<Settlement>>(() =>
+        return Task.Run<IReadOnlyList<DomainSettlement>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoSettlementDocument>()
@@ -147,11 +149,11 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Settlement>> GetByStateAsync(string stateId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<DomainSettlement>> GetByStateAsync(string stateId, CancellationToken cancellationToken = default)
     {
         if (stateId is null) throw new ArgumentNullException(nameof(stateId));
 
-        return Task.Run<IReadOnlyList<Settlement>>(() =>
+        return Task.Run<IReadOnlyList<DomainSettlement>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoSettlementDocument>()
@@ -166,9 +168,9 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Settlement>> GetCapitalsAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<DomainSettlement>> GetCapitalsAsync(CancellationToken cancellationToken = default)
     {
-        return Task.Run<IReadOnlyList<Settlement>>(() =>
+        return Task.Run<IReadOnlyList<DomainSettlement>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoSettlementDocument>()
@@ -183,9 +185,9 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Settlement>> GetByMinPopulationAsync(long minPopulation, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<DomainSettlement>> GetByMinPopulationAsync(long minPopulation, CancellationToken cancellationToken = default)
     {
-        return Task.Run<IReadOnlyList<Settlement>>(() =>
+        return Task.Run<IReadOnlyList<DomainSettlement>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoSettlementDocument>()
@@ -200,7 +202,7 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task<Settlement> CreateAsync(Settlement settlement, CancellationToken cancellationToken = default)
+    public Task<DomainSettlement> CreateAsync(DomainSettlement settlement, CancellationToken cancellationToken = default)
     {
         if (settlement is null) throw new ArgumentNullException(nameof(settlement));
 
@@ -214,7 +216,7 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task UpdateAsync(Settlement settlement, CancellationToken cancellationToken = default)
+    public Task UpdateAsync(DomainSettlement settlement, CancellationToken cancellationToken = default)
     {
         if (settlement is null) throw new ArgumentNullException(nameof(settlement));
 
@@ -227,9 +229,9 @@ public sealed class ArangoSettlementRepository : ISettlementRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Settlement>> GetAllAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<DomainSettlement>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return Task.Run<IReadOnlyList<Settlement>>(() =>
+        return Task.Run<IReadOnlyList<DomainSettlement>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoSettlementDocument>().ToList();

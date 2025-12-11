@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
 using SimWorld.Abstractions;
-using SimWorld.Core.Events.Versioning;
+using SimWorld.Events.Versioning;
 using SimWorld.EventSourcing;
 using SimWorld.Storage;
 

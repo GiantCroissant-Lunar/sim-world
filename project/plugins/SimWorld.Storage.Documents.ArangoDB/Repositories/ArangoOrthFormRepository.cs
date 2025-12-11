@@ -4,9 +4,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
-using Generated = SimWorld.Abstractions.Generated;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using GeneratedLanguage = SimWorld.Abstractions.Generated;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 
@@ -87,7 +87,7 @@ public sealed class ArangoOrthFormRepository : IOrthFormRepository
     {
         if (document is null) throw new ArgumentNullException(nameof(document));
 
-        var dto = new Generated.OrthFormDto
+        var dto = new GeneratedLanguage.OrthFormDto
         {
             Id = document.Id,
             LexemeId = document.LexemeId,

@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Hydrology;
+using SimWorld.Hydrology.Abstractions;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 

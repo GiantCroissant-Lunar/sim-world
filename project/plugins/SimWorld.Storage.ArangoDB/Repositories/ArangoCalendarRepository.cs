@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
 using SimWorld.Time;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 

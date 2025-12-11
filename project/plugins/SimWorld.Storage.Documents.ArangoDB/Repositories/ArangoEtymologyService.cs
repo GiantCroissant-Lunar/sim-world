@@ -4,9 +4,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
-using Generated = SimWorld.Abstractions.Generated;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using GeneratedLanguage = SimWorld.Abstractions.Generated;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 
@@ -131,15 +131,15 @@ public sealed class ArangoEtymologyService : IEtymologyService
         if (document is null) throw new ArgumentNullException(nameof(document));
         if (mapper is null) throw new ArgumentNullException(nameof(mapper));
 
-        var semanticField = Enum.TryParse<Generated.SemanticField>(document.SemanticField, out var sf)
+        var semanticField = Enum.TryParse<GeneratedLanguage.SemanticField>(document.SemanticField, out var sf)
             ? sf
-            : Generated.SemanticField.Abstract;
+            : GeneratedLanguage.SemanticField.Abstract;
 
-        var partOfSpeech = Enum.TryParse<Generated.PartOfSpeech>(document.PartOfSpeech, out var pos)
+        var partOfSpeech = Enum.TryParse<GeneratedLanguage.PartOfSpeech>(document.PartOfSpeech, out var pos)
             ? pos
-            : Generated.PartOfSpeech.Noun;
+            : GeneratedLanguage.PartOfSpeech.Noun;
 
-        var dto = new Generated.LexemeDto
+        var dto = new GeneratedLanguage.LexemeDto
         {
             Id = document.Id,
             LanguageId = document.LanguageId,

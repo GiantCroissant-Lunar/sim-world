@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Geology;
-using SimWorld.Abstractions.Time;
+using SimWorld.Geology.Abstractions;
+using SimWorld.Time.Primitives;
 
 namespace SimWorld.Storage.ArangoDB;
 

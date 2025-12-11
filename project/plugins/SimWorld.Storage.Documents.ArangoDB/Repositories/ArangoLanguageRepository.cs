@@ -4,10 +4,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
-using Generated = SimWorld.Abstractions.Generated;
-using LanguageModel = SimWorld.Abstractions.Language.Models.Language;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using GeneratedLanguage = SimWorld.Abstractions.Generated;
+using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 
@@ -98,7 +98,7 @@ public sealed class ArangoLanguageRepository : ILanguageRepository
                 Vowels = dto.Phonemes?.Vowels ?? Array.Empty<string>(),
                 Diphthongs = dto.Phonemes?.Diphthongs ?? Array.Empty<string>()
             },
-            SyllableTemplates = (dto.SyllableTemplates ?? Array.Empty<Generated.Something>())
+            SyllableTemplates = (dto.SyllableTemplates ?? Array.Empty<GeneratedLanguage.Something>())
                 .Select(s => new ArangoSyllableTemplate
                 {
                     Pattern = s.Pattern,
@@ -115,11 +115,11 @@ public sealed class ArangoLanguageRepository : ILanguageRepository
     {
         if (document is null) throw new ArgumentNullException(nameof(document));
 
-        var status = Enum.TryParse<Generated.Status>(document.Status, out var parsedStatus)
+        var status = Enum.TryParse<GeneratedLanguage.Status>(document.Status, out var parsedStatus)
             ? parsedStatus
-            : Generated.Status.Constructed;
+            : GeneratedLanguage.Status.Constructed;
 
-        var dto = new Generated.LanguageDto
+        var dto = new GeneratedLanguage.LanguageDto
         {
             Id = document.Id,
             Name = document.Name,
@@ -130,14 +130,14 @@ public sealed class ArangoLanguageRepository : ILanguageRepository
             LexemeIds = document.LexemeIds?.ToArray() ?? Array.Empty<string>(),
             ScriptIds = document.ScriptIds?.ToArray() ?? Array.Empty<string>(),
             Status = status,
-            Phonemes = new Generated.Phonemes
+            Phonemes = new GeneratedLanguage.Phonemes
             {
                 Consonants = document.Phonemes.Consonants ?? Array.Empty<string>(),
                 Vowels = document.Phonemes.Vowels ?? Array.Empty<string>(),
                 Diphthongs = document.Phonemes.Diphthongs ?? Array.Empty<string>()
             },
             SyllableTemplates = document.SyllableTemplates
-                .Select(t => new Generated.Something
+                .Select(t => new GeneratedLanguage.Something
                 {
                     Pattern = t.Pattern,
                     Weight = t.Weight

@@ -4,7 +4,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Culture;
+using SimWorld.Culture.Abstractions;
+using CultureModel = SimWorld.Culture.Abstractions.Culture;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 
@@ -22,7 +23,7 @@ public sealed class ArangoCultureRepository : ICultureRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    private static ArangoCultureDocument ToDocument(Culture culture)
+    private static ArangoCultureDocument ToDocument(CultureModel culture)
     {
         if (culture is null) throw new ArgumentNullException(nameof(culture));
 
@@ -54,7 +55,7 @@ public sealed class ArangoCultureRepository : ICultureRepository
         };
     }
 
-    private static Culture ToDomain(ArangoCultureDocument document)
+    private static CultureModel ToDomain(ArangoCultureDocument document)
     {
         if (document is null) throw new ArgumentNullException(nameof(document));
 
@@ -62,7 +63,7 @@ public sealed class ArangoCultureRepository : ICultureRepository
             ? parsedTechLevel
             : TechLevel.StoneAge;
 
-        return new Culture
+        return new CultureModel
         {
             Id = document.Id,
             Name = document.Name,
@@ -90,7 +91,7 @@ public sealed class ArangoCultureRepository : ICultureRepository
     }
 
     /// <inheritdoc />
-    public Task<Culture?> GetAsync(string id, CancellationToken cancellationToken = default)
+    public Task<CultureModel?> GetAsync(string id, CancellationToken cancellationToken = default)
     {
         if (id is null) throw new ArgumentNullException(nameof(id));
 
@@ -105,11 +106,11 @@ public sealed class ArangoCultureRepository : ICultureRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Culture>> GetByRegionAsync(string regionId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<CultureModel>> GetByRegionAsync(string regionId, CancellationToken cancellationToken = default)
     {
         if (regionId is null) throw new ArgumentNullException(nameof(regionId));
 
-        return Task.Run<IReadOnlyList<Culture>>(() =>
+        return Task.Run<IReadOnlyList<CultureModel>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoCultureDocument>()
@@ -124,11 +125,11 @@ public sealed class ArangoCultureRepository : ICultureRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Culture>> GetByLanguageAsync(string languageId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<CultureModel>> GetByLanguageAsync(string languageId, CancellationToken cancellationToken = default)
     {
         if (languageId is null) throw new ArgumentNullException(nameof(languageId));
 
-        return Task.Run<IReadOnlyList<Culture>>(() =>
+        return Task.Run<IReadOnlyList<CultureModel>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoCultureDocument>()
@@ -143,11 +144,11 @@ public sealed class ArangoCultureRepository : ICultureRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Culture>> GetAncestryAsync(string cultureId, int maxDepth = 5, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<CultureModel>> GetAncestryAsync(string cultureId, int maxDepth = 5, CancellationToken cancellationToken = default)
     {
         if (cultureId is null) throw new ArgumentNullException(nameof(cultureId));
 
-        return Task.Run<IReadOnlyList<Culture>>(() =>
+        return Task.Run<IReadOnlyList<CultureModel>>(() =>
         {
             using var db = _context.CreateDatabase();
             var cultures = new List<ArangoCultureDocument>();
@@ -179,7 +180,7 @@ public sealed class ArangoCultureRepository : ICultureRepository
     }
 
     /// <inheritdoc />
-    public Task<Culture> CreateAsync(Culture culture, CancellationToken cancellationToken = default)
+    public Task<CultureModel> CreateAsync(CultureModel culture, CancellationToken cancellationToken = default)
     {
         if (culture is null) throw new ArgumentNullException(nameof(culture));
 
@@ -193,7 +194,7 @@ public sealed class ArangoCultureRepository : ICultureRepository
     }
 
     /// <inheritdoc />
-    public Task UpdateAsync(Culture culture, CancellationToken cancellationToken = default)
+    public Task UpdateAsync(CultureModel culture, CancellationToken cancellationToken = default)
     {
         if (culture is null) throw new ArgumentNullException(nameof(culture));
 
@@ -206,9 +207,9 @@ public sealed class ArangoCultureRepository : ICultureRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Culture>> GetAllAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<CultureModel>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return Task.Run<IReadOnlyList<Culture>>(() =>
+        return Task.Run<IReadOnlyList<CultureModel>>(() =>
         {
             using var db = _context.CreateDatabase();
             var documents = db.Query<ArangoCultureDocument>().ToList();

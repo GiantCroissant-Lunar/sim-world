@@ -4,9 +4,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Language;
-using SimWorld.Abstractions.Language.Models;
-using Generated = SimWorld.Abstractions.Generated;
+using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions.Models;
+using GeneratedLanguage = SimWorld.Abstractions.Generated;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 
@@ -102,11 +102,11 @@ public sealed class ArangoGlyphRepository : IGlyphRepository
             Style = dto.Style.ToString(),
             SimplifiedFrom = dto.SimplifiedFrom,
             CreatedTick = dto.CreatedTick,
-            RadicalPosition = (dto.RadicalPosition ?? Generated.RadicalPosition.Left).ToString(),
+            RadicalPosition = (dto.RadicalPosition ?? GeneratedLanguage.RadicalPosition.Left).ToString(),
             Variants = dto.Variants?.Select(v => new ArangoGlyphVariant
             {
                 GlyphCode = v.GlyphCode ?? string.Empty,
-                VariantType = (v.VariantType ?? Generated.VariantType.Regional).ToString()
+                VariantType = (v.VariantType ?? GeneratedLanguage.VariantType.Regional).ToString()
             }).ToList()
         };
     }
@@ -115,15 +115,15 @@ public sealed class ArangoGlyphRepository : IGlyphRepository
     {
         if (document is null) throw new ArgumentNullException(nameof(document));
 
-        var style = Enum.TryParse<Generated.Style>(document.Style, out var s)
+        var style = Enum.TryParse<GeneratedLanguage.Style>(document.Style, out var s)
             ? s
-            : Generated.Style.Regular;
+            : GeneratedLanguage.Style.Regular;
 
-        var radicalPosition = Enum.TryParse<Generated.RadicalPosition>(document.RadicalPosition, out var rp)
+        var radicalPosition = Enum.TryParse<GeneratedLanguage.RadicalPosition>(document.RadicalPosition, out var rp)
             ? rp
-            : Generated.RadicalPosition.Left;
+            : GeneratedLanguage.RadicalPosition.Left;
 
-        var dto = new Generated.GlyphDto
+        var dto = new GeneratedLanguage.GlyphDto
         {
             Id = document.Id,
             LexemeId = document.LexemeId,
@@ -138,12 +138,12 @@ public sealed class ArangoGlyphRepository : IGlyphRepository
             CreatedTick = document.CreatedTick,
             RadicalPosition = radicalPosition,
             Variants = document.Variants?
-                .Select(v => new Generated.Variant
+                .Select(v => new GeneratedLanguage.Variant
                 {
                     GlyphCode = v.GlyphCode,
-                    VariantType = Enum.TryParse<Generated.VariantType>(v.VariantType, out var vt)
+                    VariantType = Enum.TryParse<GeneratedLanguage.VariantType>(v.VariantType, out var vt)
                         ? vt
-                        : Generated.VariantType.Regional
+                        : GeneratedLanguage.VariantType.Regional
                 })
                 .ToArray()
         };

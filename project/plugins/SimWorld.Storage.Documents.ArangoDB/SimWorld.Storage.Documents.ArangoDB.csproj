@@ -7,13 +7,22 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Settlement\SimWorld.Settlement.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Storage\SimWorld.Storage.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\SimWorld.Storage.ArangoDB.Infrastructure\SimWorld.Storage.ArangoDB.Infrastructure.csproj" />
     <ProjectReference Include="..\SimWorld.Storage.Graphs.ArangoDB\SimWorld.Storage.Graphs.ArangoDB.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ArangoDB.Client" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+  <!-- RFC-023: Source generator for repository code generation -->
+  <ItemGroup>
+    <Analyzer Include="..\..\source-generators\SimWorld.Storage.Generators\bin\Debug\netstandard2.0\SimWorld.Storage.Generators.dll" />
   </ItemGroup>
 </Project>
