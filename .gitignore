@@ -11,6 +11,12 @@ obj/
 *.cache
 .vs/
 
+# Test coverage reports
+**/coverage-report/
+**/TestResults/
+coverage.*.xml
+*.coverage
+
 # Docker volumes (local data)
 *.db
 *.db-shm
