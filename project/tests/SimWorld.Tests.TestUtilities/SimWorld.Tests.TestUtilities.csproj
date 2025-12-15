@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>SimWorld.Tests.TestUtilities</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
+  </ItemGroup>
+
+</Project>

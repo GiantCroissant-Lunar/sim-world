@@ -22,6 +22,10 @@ if (!File.Exists(Path.Combine(simWorldRepoRoot, "Taskfile.yml")) && !File.Exists
 var apiHost = configuration["SimWorld:ApiHost"] ?? "127.0.0.1";
 var apiPort = configuration.GetValue("SimWorld:ApiPort", 5005);
 
+// Read external repository configuration
+var windowRepoPath = configuration["ExternalRepositories:SimWorldWindow:RepositoryPath"];
+var windowProjectPath = configuration["ExternalRepositories:SimWorldWindow:ProjectPath"];
+
 // SimWorld HTTP API (WatsonWebserver-based)
 var api = builder.AddExecutable(
     "simworld-api",
@@ -34,25 +38,44 @@ var api = builder.AddExecutable(
     "--port", apiPort.ToString()
 );
 
-// SimWorld desktop UI host
-var ui = builder.AddExecutable(
-    "simworld-ui",
-    "dotnet",
-    simWorldRepoRoot,
-    "run",
-    "--project", "project/hosts/SimWorld.Host.Avalonia"
-);
+// SimWorld desktop UI host (from external sim-world-window repository)
+if (!string.IsNullOrEmpty(windowRepoPath) && !string.IsNullOrEmpty(windowProjectPath))
+{
+    var windowRepoFullPath = Path.GetFullPath(Path.Combine(simWorldRepoRoot, windowRepoPath));
+    var windowProjectFullPath = Path.Combine(windowProjectPath);
 
-// SimWorld command-line host (uses Avalonia host in CLI mode)
-var cli = builder.AddExecutable(
-    "simworld-cli",
-    "dotnet",
-    simWorldRepoRoot,
-    "run",
-    "--project", "project/hosts/SimWorld.Host.Avalonia",
-    "--",
-    "--cli"
-);
+    if (Directory.Exists(windowRepoFullPath))
+    {
+        var ui = builder.AddExecutable(
+            "simworld-ui",
+            "dotnet",
+            windowRepoFullPath,
+            "run",
+            "--project", windowProjectFullPath
+        );
+
+        // SimWorld command-line host (uses window host in CLI mode)
+        var cli = builder.AddExecutable(
+            "simworld-cli",
+            "dotnet",
+            windowRepoFullPath,
+            "run",
+            "--project", windowProjectFullPath,
+            "--",
+            "--cli"
+        );
+    }
+    else
+    {
+        Console.WriteLine($"Warning: sim-world-window repository not found at '{windowRepoFullPath}'. UI and CLI hosts will not be started.");
+        Console.WriteLine($"  Configure 'ExternalRepositories:SimWorldWindow:RepositoryPath' in appsettings.json to point to the sim-world-window repository.");
+    }
+}
+else
+{
+    Console.WriteLine("Warning: sim-world-window configuration not found. UI and CLI hosts will not be started.");
+    Console.WriteLine("  Add 'ExternalRepositories:SimWorldWindow' configuration to appsettings.json.");
+}
 
 // SimWorld MCP server (JSON-RPC over stdio) that talks to SimWorld.Api via HTTP.
 var mcp = builder.AddExecutable(
@@ -61,9 +84,7 @@ var mcp = builder.AddExecutable(
     simWorldRepoRoot,
     "run",
     "--project", "project/hosts/SimWorld.McpServer"
-);
-
-mcp
+)
     .WaitFor(api)
     .WithEnvironment(env =>
     {
