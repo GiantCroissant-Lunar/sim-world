@@ -1,6 +1,4 @@
 using System;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using SimWorld.Abstractions;
 
@@ -26,25 +24,15 @@ public static class HashComputer
             throw new ArgumentNullException(nameof(evt));
         }
 
-        // Canonicalize payload first
-        using var canonicalPayloadDoc = JsonDocument.Parse(CanonicalJsonSerializer.Serialize(evt.Payload));
-
-        var canonicalObject = new
-        {
-            schemaVersion = evt.SchemaVersion,
-            tick = evt.Tick,
-            eventType = evt.EventType,
-            domainLayer = evt.DomainLayer,
-            entityType = evt.EntityType,
-            entityId = evt.EntityId,
-            payload = canonicalPayloadDoc.RootElement,
-            previousHash = previousHash ?? string.Empty
-        };
-
-        var canonicalJson = CanonicalJsonSerializer.Serialize(canonicalObject);
-        var bytes = Encoding.UTF8.GetBytes(canonicalJson);
-        var hashBytes = SHA256.HashData(bytes);
-        return Convert.ToHexString(hashBytes).ToLowerInvariant();
+        return global::Plate.TimeDete.Traceability.HashChain.CanonicalJsonHashComputer.ComputeHash(
+            schemaVersion: evt.SchemaVersion,
+            tick: evt.Tick,
+            eventType: evt.EventType,
+            domainLayer: evt.DomainLayer,
+            entityType: evt.EntityType,
+            entityId: evt.EntityId,
+            payload: evt.Payload,
+            previousHash: previousHash);
     }
 
     /// <summary>

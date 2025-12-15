@@ -36,6 +36,9 @@ public interface IEventStore
         JsonDocument payload,
         long tick,
         string? causalEventId = null,
+        string? causalChainId = null,
+        string? description = null,
+        int? significanceScore = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -96,6 +99,11 @@ public interface IEventStore
     /// </returns>
     Task<IReadOnlyDictionary<string, string>> GetChainHeadsAsync(
         string worldId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<DomainHead>> GetDomainHeadsAsync(
+        string worldId,
+        long canonicalTick,
         CancellationToken cancellationToken = default);
 
     /// <summary>
