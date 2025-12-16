@@ -3,6 +3,7 @@
 **Date**: 2025-12-16
 **Reviewer**: Claude (Architecture Analysis)
 **Documents**:
+
 - RFC-025: Provider-Agnostic Storage Abstraction
 - Handover: 2025-12-16-embedded-storage-litedb-docstore-handover.md
 
@@ -11,6 +12,7 @@
 ## Executive Summary
 
 Reviewed the LiteDB storage implementation and identified **critical architectural flaws** that make the storage layer:
+
 - ❌ **Hard to use**: String-based queries with no type safety
 - ❌ **Hard to maintain**: 639 lines of complex regex parsing
 - ❌ **Poor performance**: In-memory filtering of entire collections
@@ -19,6 +21,7 @@ Reviewed the LiteDB storage implementation and identified **critical architectur
 **Root Cause**: `IDocumentStore` interface leaks ArangoDB implementation details (AQL), forcing other providers to emulate AQL syntax.
 
 **Proposed Solution**: RFC-025 redesigns storage abstractions using:
+
 1. **Type-safe LINQ expressions** (compile-time validation)
 2. **Specification pattern** (composable, testable queries)
 3. **Provider-specific optimizations** (native query engines)
@@ -44,6 +47,7 @@ IAsyncEnumerable<T> QueryAsync<T>(
 **`LiteDbFilterCompiler.cs`**: 639 lines of regex-based string parsing
 
 **Issues**:
+
 - 7 different regex patterns
 - Duplicated logic for `object` vs `BsonDocument`
 - No caching (recompiles on every query)
@@ -51,6 +55,7 @@ IAsyncEnumerable<T> QueryAsync<T>(
 - Brittle and hard to extend
 
 **Example patterns it tries to parse**:
+
 ```
 doc.Status == 'Active' OR doc.Status == 'Rebuilding'
 'value' IN doc.SomeList
@@ -61,6 +66,7 @@ doc.Population >= 1000
 ### 3. Performance Anti-Patterns 🐌
 
 **Global locking**:
+
 ```csharp
 private readonly object _lock = new();
 
@@ -74,6 +80,7 @@ public Task<T?> GetAsync<T>(...)
 ```
 
 **In-memory filtering**:
+
 ```csharp
 // Load ENTIRE collection into memory
 docs = GetCollection(collection).FindAll().ToList();
@@ -90,6 +97,7 @@ foreach (var doc in docs)
 ```
 
 **Impact**:
+
 - 15-40x slower than native queries (projected)
 - 16x more memory usage
 - No pagination support
@@ -212,21 +220,23 @@ s => s.Statis == SettlementStatus.Active  // Won't compile!
 
 ### ✅ Performance
 
-| Operation                | Current (LiteDB) | Proposed (LiteDB) | Improvement |
-| ------------------------ | ---------------- | ----------------- | ----------- |
-| Query 1000 settlements   | 45ms             | 3ms               | **15x**     |
-| Filter by region         | 50ms             | 2ms               | **25x**     |
-| Count with filter        | 40ms             | 1ms               | **40x**     |
-| Memory usage (10K docs)  | 80MB             | 5MB               | **16x**     |
+| Operation               | Current (LiteDB) | Proposed (LiteDB) | Improvement |
+| ----------------------- | ---------------- | ----------------- | ----------- |
+| Query 1000 settlements  | 45ms             | 3ms               | **15x**     |
+| Filter by region        | 50ms             | 2ms               | **25x**     |
+| Count with filter       | 40ms             | 1ms               | **40x**     |
+| Memory usage (10K docs) | 80MB             | 5MB               | **16x**     |
 
 ### ✅ Maintainability
 
 **Code reduction**:
+
 - Remove `LiteDbFilterCompiler.cs`: 639 lines
 - Add `LiteDbExpressionVisitor.cs`: ~100 lines (expression tree walking)
 - **Net reduction**: ~525 lines of complex code eliminated!
 
 **Extensibility**:
+
 - Add new query patterns = add expression visitors (type-safe)
 - No more regex updates
 - Provider-specific optimizations encapsulated
@@ -280,6 +290,7 @@ s => s.Statis == SettlementStatus.Active  // Won't compile!
 4. ⏳ **Start with Phase 1** (add new interfaces, non-breaking)
 
 **Estimated Effort**:
+
 - Phase 1 (New interfaces): 2-3 days
 - Phase 2 (Implementations): 5-7 days
 - Phase 3 (Update readers): 3-4 days
@@ -287,6 +298,7 @@ s => s.Statis == SettlementStatus.Active  // Won't compile!
 - **Total**: ~2-3 weeks
 
 **Benefits**:
+
 - Eliminates 639 lines of complex code
 - 15-40x performance improvement
 - Enables scalability to larger datasets
