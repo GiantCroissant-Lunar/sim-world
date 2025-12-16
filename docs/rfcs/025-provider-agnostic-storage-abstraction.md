@@ -15,6 +15,7 @@
 This RFC addresses critical architectural flaws in the current `IDocumentStore` abstraction that leak ArangoDB implementation details and force non-ArangoDB providers to implement complex, inefficient AQL parsers.
 
 **Problem**: The current `IDocumentStore` interface specifies "AQL filter expression" in its contract, forcing implementations like LiteDB to:
+
 - Parse AQL-like string filters using complex regex (639 lines)
 - Load entire collections into memory for filtering
 - Abandon native query capabilities
@@ -22,6 +23,7 @@ This RFC addresses critical architectural flaws in the current `IDocumentStore` 
 - Suffer poor performance and maintainability
 
 **Solution**: Redesign storage abstractions to:
+
 - Remove database-specific concepts from interfaces
 - Allow providers to use native query capabilities
 - Support both simple predicates and complex specifications
@@ -49,6 +51,7 @@ IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, Canc
 ```
 
 **Issues:**
+
 1. **Leaks ArangoDB concepts**: "AQL filter expression" is provider-specific
 2. **String-based queries**: No type safety or compile-time validation
 3. **Forces emulation**: Non-ArangoDB providers must parse AQL
@@ -57,6 +60,7 @@ IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, Canc
 ### 2.2 Complex Filter Compiler
 
 **LiteDbFilterCompiler.cs complexity:**
+
 - **639 lines** of regex-based parsing
 - **7 different regex patterns** for various filter types
 - **Duplicated logic**: `Compile<T>()` and `CompileBson()` do the same work
@@ -65,6 +69,7 @@ IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, Canc
 - **Limited extensibility**: New filter patterns require regex updates
 
 **Example patterns it attempts to parse:**
+
 ```
 doc.Prop == 'value'
 doc.Prop != 'value'
@@ -77,6 +82,7 @@ doc.Status == 'Active' OR doc.Status == 'Rebuilding'
 ### 2.3 Performance Anti-Patterns
 
 **Global locking in LiteDbDocumentStore:**
+
 ```csharp
 private readonly object _lock = new();
 
@@ -90,6 +96,7 @@ public Task<T?> GetAsync<T>(...)
 ```
 
 **In-memory filtering:**
+
 ```csharp
 public async IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter, ...)
 {
@@ -110,6 +117,7 @@ public async IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter
 ```
 
 **Problems:**
+
 - Loads entire collections into memory
 - No database indexing utilized
 - Memory usage grows linearly with data
@@ -119,6 +127,7 @@ public async IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter
 ### 2.4 Real-World Impact
 
 **From `ArangoSettlementReader.cs` usage:**
+
 ```csharp
 public async IAsyncEnumerable<SettlementModel> GetActiveAsync(...)
 {
@@ -131,6 +140,7 @@ public async IAsyncEnumerable<SettlementModel> GetActiveAsync(...)
 ```
 
 **With LiteDB implementation:**
+
 1. Load all settlements into memory (could be thousands)
 2. Parse filter string with regex
 3. Evaluate predicate for each settlement
@@ -1334,16 +1344,19 @@ var predicate = (Settlement s) => s.Statis == SettlementStatus.Active;  // Compi
 ### 7.2 Performance
 
 **ArangoDB:**
+
 - Leverages LINQ-to-AQL translation
 - Uses database indexes
 - No string parsing overhead
 
 **LiteDB:**
+
 - Uses native `BsonExpression` queries
 - Can leverage LiteDB indexes
 - Expression tree visitor is much faster than regex
 
 **InMemory:**
+
 - Direct predicate execution
 - No query translation needed
 - Optimal for testing
@@ -1351,12 +1364,14 @@ var predicate = (Settlement s) => s.Statis == SettlementStatus.Active;  // Compi
 ### 7.3 Maintainability
 
 **Before:**
+
 - 639 lines of regex-based parsing
 - Duplicated logic for T vs BsonDocument
 - Hard to extend
 - Brittle string parsing
 
 **After:**
+
 - Type-safe expression trees
 - Single code path per provider
 - Easy to extend with new specifications
@@ -1447,12 +1462,15 @@ public class InMemoryDocumentStoreTests : DocumentStoreContractTests
 ## 9. Open Questions
 
 1. **Expression translation limits**: Not all LINQ expressions can be translated to all query languages. How do we handle unsupported expressions?
+
    - **Proposed**: Fallback to in-memory filtering with performance warning logged
 
 2. **Aggregations**: How do we handle SUM, AVG, COUNT, etc.?
+
    - **Proposed**: Add `IAggregationSupport` interface with provider-specific implementations
 
 3. **Joins**: How do we handle cross-collection queries?
+
    - **Proposed**: Keep `IGraphStore` for relationship queries, use specifications for simple filters
 
 4. **Transactions**: How do we support multi-document transactions?
@@ -1511,15 +1529,15 @@ Performance:                 Good (native query optimization)
 
 ## Appendix B: Performance Benchmarks (Projected)
 
-| Operation                | Current (LiteDB) | Proposed (LiteDB) | Improvement |
-| ------------------------ | ---------------- | ----------------- | ----------- |
-| Query 1000 settlements   | 45ms             | 3ms               | 15x faster  |
-| Filter by region         | 50ms             | 2ms               | 25x faster  |
-| Count with filter        | 40ms             | 1ms               | 40x faster  |
-| Complex OR conditions    | 60ms             | 5ms               | 12x faster  |
-| Memory usage (10K docs)  | 80MB             | 5MB               | 16x smaller |
+| Operation               | Current (LiteDB) | Proposed (LiteDB) | Improvement |
+| ----------------------- | ---------------- | ----------------- | ----------- |
+| Query 1000 settlements  | 45ms             | 3ms               | 15x faster  |
+| Filter by region        | 50ms             | 2ms               | 25x faster  |
+| Count with filter       | 40ms             | 1ms               | 40x faster  |
+| Complex OR conditions   | 60ms             | 5ms               | 12x faster  |
+| Memory usage (10K docs) | 80MB             | 5MB               | 16x smaller |
 
-*Note: Benchmarks are projections based on eliminating full collection scans*
+_Note: Benchmarks are projections based on eliminating full collection scans_
 
 ---
 
