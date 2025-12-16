@@ -1,0 +1,21 @@
+{
+  "$schema": "./build.config.schema.json",
+  "solution": "project/SimWorld.sln",
+  "versionEnv": "Version",
+  "artifactsVersion": "simworld",
+
+  "projectGroups": {
+    "executables": {
+      "sourceDir": "project/hosts",
+      "action": "publish",
+      "include": [],
+      "exclude": []
+    },
+    "plugins": {
+      "sourceDir": "project/plugins",
+      "action": "publish",
+      "include": [],
+      "exclude": []
+    }
+  }
+}
