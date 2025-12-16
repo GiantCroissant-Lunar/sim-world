@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Geology\SimWorld.Geology.csproj" />
+    <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Events\SimWorld.Events.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+  </ItemGroup>
+</Project>
