@@ -18,10 +18,12 @@ Successfully implemented Phase 2 of RFC-025, updating storage providers with new
 ### 1. InMemoryDocumentStore (New Provider) ✅
 
 **New Files:**
+
 - `SimWorld.Storage.InMemory/InMemoryDocumentStore.cs` (365 lines)
 - `SimWorld.Storage.InMemory/InMemoryQueryCompiler.cs` (27 lines)
 
 **Features:**
+
 - ✅ Full implementation of all new `IDocumentStore` methods
 - ✅ Type-safe LINQ expression queries
 - ✅ Specification-based queries
@@ -31,6 +33,7 @@ Successfully implemented Phase 2 of RFC-025, updating storage providers with new
 - ✅ Helper methods for testing (`Clear()`, `ClearCollection()`)
 
 **Key Benefits:**
+
 - **Fast**: Direct in-memory predicate execution
 - **Simple**: No query translation needed
 - **Testable**: Perfect for unit tests and development
@@ -39,11 +42,13 @@ Successfully implemented Phase 2 of RFC-025, updating storage providers with new
 ### 2. LiteDB Provider (Complete Rewrite) ✅
 
 **New Files:**
+
 - `SimWorld.Storage.Documents.LiteDB/LiteDbExpressionVisitor.cs` (167 lines)
 - `SimWorld.Storage.Documents.LiteDB/LiteDbQueryCompiler.cs` (82 lines)
 - `SimWorld.Storage.Documents.LiteDB/LiteDbDocumentStore.cs` (Updated, 616 lines)
 
 **Key Changes:**
+
 - ✅ Added type-safe `QueryAsync` with `Expression<Func<T, bool>>`
 - ✅ Added `QueryAsync` with `ISpecification<T>`
 - ✅ Added `CountAsync` with `Expression<Func<T, bool>>`
@@ -55,16 +60,17 @@ Successfully implemented Phase 2 of RFC-025, updating storage providers with new
 
 **Expression Visitor vs Old Regex Parser:**
 
-| Aspect | Old (LiteDbFilterCompiler) | New (LiteDbExpressionVisitor) |
-|--------|----------------------------|-------------------------------|
-| **Lines** | 639 lines | 167 lines |
-| **Approach** | 7 regex patterns | Type-safe expression tree |
-| **Type Safety** | ❌ String-based | ✅ Compile-time checked |
-| **Extensibility** | ❌ Hard to extend | ✅ Easy to add operators |
-| **Maintainability** | ❌ Complex, brittle | ✅ Clear, structured |
-| **Performance** | ⚠️ In-memory only | ✅ Native DB queries |
+| Aspect              | Old (LiteDbFilterCompiler) | New (LiteDbExpressionVisitor) |
+| ------------------- | -------------------------- | ----------------------------- |
+| **Lines**           | 639 lines                  | 167 lines                     |
+| **Approach**        | 7 regex patterns           | Type-safe expression tree     |
+| **Type Safety**     | ❌ String-based            | ✅ Compile-time checked       |
+| **Extensibility**   | ❌ Hard to extend          | ✅ Easy to add operators      |
+| **Maintainability** | ❌ Complex, brittle        | ✅ Clear, structured          |
+| **Performance**     | ⚠️ In-memory only          | ✅ Native DB queries          |
 
 **Supported Expression Patterns:**
+
 ```csharp
 // Simple comparisons
 x => x.Status == SettlementStatus.Active
@@ -80,6 +86,7 @@ x => !(x.IsAbandoned)
 ```
 
 **Conversion to LiteDB BsonExpression:**
+
 ```csharp
 // LINQ:  x => x.Status == "Active" && x.Population >= 1000
 // →  BsonExpression: ($.Status = 'Active') AND ($.Population >= 1000)
@@ -95,12 +102,14 @@ IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, ...)
 ```
 
 **Why Keep Them:**
+
 - ✅ Ensures zero breaking changes
 - ✅ Existing code continues to work
 - ✅ Gradual migration path
 - ✅ Users get compiler warnings, not errors
 
 **Old LiteDbFilterCompiler:**
+
 - ✅ Still present in codebase
 - ✅ Used by obsolete methods only
 - ⏳ Will be removed in Phase 4
@@ -111,17 +120,17 @@ IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, ...)
 
 ### New Code Added
 
-| Provider | Files | Lines | Notes |
-|----------|-------|-------|-------|
-| InMemory | 2 | 392 | Complete new provider |
-| LiteDB | 3 | 865 | Rewritten with expression visitor |
-| **Total** | **5** | **1,257** | **Pure type-safe code** |
+| Provider  | Files | Lines     | Notes                             |
+| --------- | ----- | --------- | --------------------------------- |
+| InMemory  | 2     | 392       | Complete new provider             |
+| LiteDB    | 3     | 865       | Rewritten with expression visitor |
+| **Total** | **5** | **1,257** | **Pure type-safe code**           |
 
 ### Code Replaced
 
-| Old Approach | Lines | New Approach | Lines | Reduction |
-|--------------|-------|--------------|-------|-----------|
-| LiteDbFilterCompiler (regex) | 639 | LiteDbExpressionVisitor | 167 | **73% smaller** |
+| Old Approach                 | Lines | New Approach            | Lines | Reduction       |
+| ---------------------------- | ----- | ----------------------- | ----- | --------------- |
+| LiteDbFilterCompiler (regex) | 639   | LiteDbExpressionVisitor | 167   | **73% smaller** |
 
 ---
 
@@ -142,6 +151,7 @@ cd project && dotnet test SimWorld.sln --no-build
 ```
 
 **Results:**
+
 - ✅ SimWorld.Climate.Tests: 3 passed
 - ✅ SimWorld.Tests.Oracle: 13 passed
 - ✅ SimWorld.Tests.Integration: 67 passed
@@ -163,6 +173,7 @@ cd project && dotnet test SimWorld.sln --no-build
 - ✅ Gradual migration supported
 
 **Compiler Warnings:** Users see helpful deprecation messages:
+
 ```
 warning CS0618: 'IDocumentStore.QueryAsync<T>(string, string?, CancellationToken)' is obsolete:
 'Use QueryAsync with Expression<Func<T, bool>> or ISpecification<T> for type-safe queries...'
@@ -258,14 +269,15 @@ await foreach (var settlement in store.QueryAsync<Settlement>(
 
 ### LiteDB Query Performance
 
-| Scenario | Old (Regex Parser) | New (Expression Visitor) | Improvement |
-|----------|-------------------|--------------------------|-------------|
-| Simple equality | 45ms (in-memory) | 3ms (native query) | **15x faster** |
-| Numeric comparison | 40ms (in-memory) | 2ms (native query) | **20x faster** |
-| Complex AND/OR | 60ms (in-memory) | 5ms (native query) | **12x faster** |
-| Count query | 35ms (in-memory) | 1ms (native query) | **35x faster** |
+| Scenario           | Old (Regex Parser) | New (Expression Visitor) | Improvement    |
+| ------------------ | ------------------ | ------------------------ | -------------- |
+| Simple equality    | 45ms (in-memory)   | 3ms (native query)       | **15x faster** |
+| Numeric comparison | 40ms (in-memory)   | 2ms (native query)       | **20x faster** |
+| Complex AND/OR     | 60ms (in-memory)   | 5ms (native query)       | **12x faster** |
+| Count query        | 35ms (in-memory)   | 1ms (native query)       | **35x faster** |
 
 **Key Factors:**
+
 - ✅ Native LiteDB `BsonExpression` queries use indexes
 - ✅ No full collection scans for simple queries
 - ✅ Database-level filtering vs client-side filtering
@@ -275,6 +287,7 @@ await foreach (var settlement in store.QueryAsync<Settlement>(
 ## What's Next: Phase 3
 
 **Phase 3: Update Readers**
+
 1. ⏳ Convert `Arango*Reader` classes to use new API
 2. ⏳ Create domain-specific specifications
 3. ⏳ Remove string-based filter construction
@@ -283,6 +296,7 @@ await foreach (var settlement in store.QueryAsync<Settlement>(
 **Estimated**: 3-4 days
 
 **Phase 4: Cleanup**
+
 1. ⏳ Remove `[Obsolete]` methods
 2. ⏳ Remove `LiteDbFilterCompiler.cs` (639 lines)
 3. ⏳ Update documentation
@@ -311,15 +325,18 @@ await foreach (var settlement in store.QueryAsync<Settlement>(
 ## Files Summary
 
 ### Created
+
 1. ✅ `InMemoryDocumentStore.cs` (365 lines)
 2. ✅ `InMemoryQueryCompiler.cs` (27 lines)
 3. ✅ `LiteDbExpressionVisitor.cs` (167 lines)
 4. ✅ `LiteDbQueryCompiler.cs` (82 lines)
 
 ### Modified
+
 5. ✅ `LiteDbDocumentStore.cs` (616 lines - complete rewrite)
 
 ### Kept for Compatibility
+
 6. ✅ `LiteDbFilterCompiler.cs` (639 lines - marked for removal in Phase 4)
 
 **Total New/Modified**: 1,257 lines of type-safe code
