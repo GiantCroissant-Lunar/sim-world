@@ -39,8 +39,14 @@
 
     "syncLocalNugetFeed": { "type": "boolean", "default": false },
     "localNugetFeedRoot": { "type": ["string", "null"] },
-    "localNugetFeedFlatSubdir": { "type": ["string", "null"], "default": "flat" },
-    "localNugetFeedHierarchicalSubdir": { "type": ["string", "null"], "default": "hierarchical" },
+    "localNugetFeedFlatSubdir": {
+      "type": ["string", "null"],
+      "default": "flat"
+    },
+    "localNugetFeedHierarchicalSubdir": {
+      "type": ["string", "null"],
+      "default": "hierarchical"
+    },
     "localNugetFeedBaseUrl": { "type": ["string", "null"] }
   },
   "$defs": {
