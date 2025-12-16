@@ -18,6 +18,7 @@ Successfully implemented Phase 1 of RFC-025, adding new type-safe storage abstra
 ### 1. New Core Types ✅
 
 **File: `QueryOptions.cs`**
+
 - `QueryOptions` - Pagination, sorting, and query modifiers
 - `SortExpression` - Sort specifications
 - `SortDirection` - Ascending/Descending enum
@@ -25,9 +26,11 @@ Successfully implemented Phase 1 of RFC-025, adding new type-safe storage abstra
 ### 2. Specification Pattern ✅
 
 **File: `ISpecification.cs`**
+
 - `ISpecification<T>` - Core specification interface
 
 **File: `Specification.cs`**
+
 - `Specification<T>` - Base class with AND/OR/NOT operators
 - `ExpressionSpecification<T>` - Wraps LINQ expressions
 - `AndSpecification<T>` - Combines specs with AND
@@ -37,6 +40,7 @@ Successfully implemented Phase 1 of RFC-025, adding new type-safe storage abstra
 ### 3. Query Compilation ✅
 
 **File: `IQueryCompiler.cs`**
+
 - `IQueryCompiler` - Provider-specific query compiler interface
 - `CompileExpression<T>()` - Compile LINQ expressions
 - `CompileSpecification<T>()` - Compile specifications
@@ -44,6 +48,7 @@ Successfully implemented Phase 1 of RFC-025, adding new type-safe storage abstra
 ### 4. Provider-Specific Queries ✅
 
 **File: `IProviderQuerySupport.cs`**
+
 - `IProviderQuerySupport` - Escape hatch interface
 - `QueryWithProviderAsync()` - Execute provider-specific queries
 
@@ -52,6 +57,7 @@ Successfully implemented Phase 1 of RFC-025, adding new type-safe storage abstra
 **File: `IDocumentStore.cs` (Updated)**
 
 **New Methods Added:**
+
 ```csharp
 // Type-safe predicate queries
 IAsyncEnumerable<T> QueryAsync<T>(
@@ -81,6 +87,7 @@ Task<int> CountAsync<T>(
 ```
 
 **Old Methods Marked Obsolete:**
+
 ```csharp
 [Obsolete("Use QueryAsync with Expression<Func<T, bool>> or ISpecification<T>...")]
 IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, ...);
@@ -127,6 +134,7 @@ cd project && dotnet test SimWorld.sln --no-build
 ```
 
 **Results:**
+
 - ✅ SimWorld.Climate.Tests: 3 passed
 - ✅ SimWorld.Tests.Oracle: 13 passed
 - ✅ SimWorld.Tests.Integration: 67 passed
@@ -147,6 +155,7 @@ cd project && dotnet test SimWorld.sln --no-build
 - No breaking changes to any interfaces
 
 **Compiler Warnings**: Users will see obsolete warnings when using old methods:
+
 ```
 warning CS0618: 'IDocumentStore.QueryAsync<T>(string, string?, CancellationToken)' is obsolete:
 'Use QueryAsync with Expression<Func<T, bool>> or ISpecification<T> for type-safe queries.
@@ -160,6 +169,7 @@ This method will be removed in a future version.'
 ### 1. Type-Safe Queries
 
 Before:
+
 ```csharp
 var filter = "doc.Status == 'Active'";  // Runtime errors, no type safety
 await foreach (var s in store.QueryAsync<Settlement>(coll, filter))
@@ -169,6 +179,7 @@ await foreach (var s in store.QueryAsync<Settlement>(coll, filter))
 ```
 
 After:
+
 ```csharp
 await foreach (var s in store.QueryAsync<Settlement>(
     collection,
@@ -196,6 +207,7 @@ await foreach (var s in store.QueryAsync(collection, combined))
 ### 3. Provider Flexibility
 
 Each provider can now:
+
 - Use native query engines (no AQL emulation needed)
 - Optimize based on capabilities
 - Fall back to in-memory filtering when needed
@@ -207,6 +219,7 @@ Each provider can now:
 Phase 1 is complete. Ready to proceed with:
 
 **Phase 2: Update Implementations**
+
 1. ⏳ Implement new methods in `InMemoryDocumentStore`
 2. ⏳ Implement new methods in ArangoDB provider
 3. ⏳ Rewrite LiteDB provider with expression visitors

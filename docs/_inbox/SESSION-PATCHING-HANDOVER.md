@@ -108,7 +108,7 @@ Mung-Bean exports a sidecar file:
 Sim-World should treat it as authoritative input for apply. The applier assumes:
 
 - Anchor heads represent the state vector at session start canonical tick.
-- `DomainPatches` contains only events *after* the anchor heads.
+- `DomainPatches` contains only events _after_ the anchor heads.
 - Per-domain streams are contiguous via `PreviousHash`.
 
 ## Next session: Sim-World adjustments (recommended plan)
@@ -165,7 +165,7 @@ Recommended tests to add in Sim-World:
 
 ### 4) Hardening / invariants to consider
 
-- Decide whether the applier should require that the target store contains *exactly* the same set of domains in the anchor (currently: it requires patch anchor domains to exist in store; extra store domains are tolerated).
+- Decide whether the applier should require that the target store contains _exactly_ the same set of domains in the anchor (currently: it requires patch anchor domains to exist in store; extra store domains are tolerated).
 - Decide whether `EndDomainHeads` should require exact match of all domains or only those present.
 - Consider large patch payloads:
   - streaming JSON parsing
