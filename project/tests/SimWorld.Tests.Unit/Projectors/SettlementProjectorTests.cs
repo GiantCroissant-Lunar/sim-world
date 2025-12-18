@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Settlement;
+using SimWorld.Settlement;
 using SimWorld.Events.Materialization;
 using SimWorld.Projectors;
 using SimWorld.Time;

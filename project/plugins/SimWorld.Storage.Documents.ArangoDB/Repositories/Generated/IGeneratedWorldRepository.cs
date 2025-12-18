@@ -12,7 +12,7 @@ namespace SimWorld.Storage.ArangoDB.Repositories.Generated;
 
 /// <summary>
 /// Pilot interface for testing RFC-023 repository source generation.
-/// This interface uses [ArangoRepository] attribute to generate standard CRUD operations.
+/// This interface uses [Repository] attribute to generate standard CRUD operations.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -27,7 +27,7 @@ namespace SimWorld.Storage.ArangoDB.Repositories.Generated;
 /// </list>
 /// </para>
 /// </remarks>
-[ArangoRepository(
+[Repository(
     Collection = "worlds",
     DocumentType = typeof(ArangoWorldDocument),
     DomainType = typeof(World),

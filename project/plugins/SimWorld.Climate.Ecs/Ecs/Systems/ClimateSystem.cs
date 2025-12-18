@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions.Ecs;
 using SimWorld.Abstractions.Events;
 using SimWorld.Climate.Abstractions;
+using SimWorld.Storage;
 using SimWorld.Spatial.Abstractions;
 using World = SimWorld.Abstractions.World;
 
@@ -143,25 +144,17 @@ public class ClimateSystem : IClimateSystem
             rainfallReduction = 50.0 // percentage
         }));
 
-        var desertEvent = new WorldEvent
-        {
-            Id = Guid.NewGuid().ToString("N"),
-            WorldId = world.Id,
-            SchemaVersion = 1,
-            Tick = world.CurrentTick,
-            RecordedAt = DateTimeOffset.UtcNow,
-            EventType = Rfc005EventTypes.ClimateEvents.Desertification,
-            DomainLayer = "Climate",
-            EntityType = "Region",
-            EntityId = regionId,
-            Payload = payload,
-            PreviousHash = null, // Will be set by EventStore
-            Hash = string.Empty, // Will be computed by EventStore
-            Description = $"Region {regionId} has undergone desertification",
-            SignificanceScore = 6
-        };
-
-        await _eventStore.AppendEvent(desertEvent);
+        await _eventStore.AppendAsync(
+                worldId: world.Id,
+                eventType: Rfc005EventTypes.ClimateEvents.Desertification,
+                domainLayer: "Climate",
+                entityType: "Region",
+                entityId: regionId,
+                payload: payload,
+                tick: world.CurrentTick,
+                description: $"Region {regionId} has undergone desertification",
+                significanceScore: 6)
+            .ConfigureAwait(false);
     }
 
     private async Task CheckIceAgeConditions(World world)
