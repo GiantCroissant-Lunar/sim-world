@@ -15,17 +15,37 @@ public sealed class LmdbGraphStore : IGraphStore, IDisposable
 {
     private readonly IKeyValueStore _store;
     private readonly GraphIdMapper _idMapper;
+    private readonly IDocumentStore? _documentStore;
     private readonly Func<string, Type, object?>? _vertexResolver;
     private readonly ILogger<LmdbGraphStore>? _logger;
     private bool _disposed;
 
     /// <summary>
-    /// Creates a new LMDB-backed graph store.
+    /// Creates a new LMDB-backed graph store with IDocumentStore for vertex resolution.
+    /// </summary>
+    /// <param name="store">Underlying key-value store.</param>
+    /// <param name="documentStore">Document store for resolving vertex data.</param>
+    /// <param name="logger">Optional logger.</param>
+    public LmdbGraphStore(
+        IKeyValueStore store,
+        IDocumentStore documentStore,
+        ILogger<LmdbGraphStore>? logger = null)
+    {
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+        _documentStore = documentStore ?? throw new ArgumentNullException(nameof(documentStore));
+        _idMapper = new GraphIdMapper(store);
+        _vertexResolver = null;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Creates a new LMDB-backed graph store with custom vertex resolver.
     /// </summary>
     /// <param name="store">Underlying key-value store.</param>
     /// <param name="vertexResolver">
     /// Optional callback to resolve vertex data from handle and type.
-    /// If null, traversals will return default(T) for vertices.
+    /// If null and no document store provided, traversals will skip vertices
+    /// that cannot be resolved.
     /// </param>
     /// <param name="logger">Optional logger.</param>
     public LmdbGraphStore(
@@ -35,6 +55,7 @@ public sealed class LmdbGraphStore : IGraphStore, IDisposable
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _idMapper = new GraphIdMapper(store);
+        _documentStore = null;
         _vertexResolver = vertexResolver;
         _logger = logger;
     }
@@ -88,7 +109,7 @@ public sealed class LmdbGraphStore : IGraphStore, IDisposable
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<T>> ShortestPathAsync<T>(
+    public async Task<IReadOnlyList<T>> ShortestPathAsync<T>(
         string fromVertex,
         string toVertex,
         string edgeCollection,
@@ -115,13 +136,13 @@ public sealed class LmdbGraphStore : IGraphStore, IDisposable
                 var result = new List<T>();
                 foreach (var handle in path)
                 {
-                    var vertex = ResolveVertex<T>(handle);
+                    var vertex = await ResolveVertexAsync<T>(handle, ct).ConfigureAwait(false);
                     if (vertex != null)
                     {
                         result.Add(vertex);
                     }
                 }
-                return Task.FromResult<IReadOnlyList<T>>(result);
+                return result;
             }
 
             foreach (var neighbor in GetNeighborHandles(current, edgeCollection, direction))
@@ -135,7 +156,7 @@ public sealed class LmdbGraphStore : IGraphStore, IDisposable
             }
         }
 
-        return Task.FromResult<IReadOnlyList<T>>(Array.Empty<T>());
+        return Array.Empty<T>();
     }
 
     /// <inheritdoc />
@@ -150,12 +171,11 @@ public sealed class LmdbGraphStore : IGraphStore, IDisposable
         foreach (var neighborHandle in GetNeighborHandles(vertex, edgeCollection, direction))
         {
             ct.ThrowIfCancellationRequested();
-            var neighbor = ResolveVertex<T>(neighborHandle);
+            var neighbor = await ResolveVertexAsync<T>(neighborHandle, ct).ConfigureAwait(false);
             if (neighbor != null)
             {
                 yield return neighbor;
             }
-            await Task.Yield();
         }
     }
 
@@ -257,7 +277,7 @@ public sealed class LmdbGraphStore : IGraphStore, IDisposable
             // Yield if within depth range
             if (depth >= minDepth && depth <= maxDepth)
             {
-                var vertex = ResolveVertex<T>(current);
+                var vertex = await ResolveVertexAsync<T>(current, ct).ConfigureAwait(false);
                 if (vertex != null)
                 {
                     yield return vertex;
@@ -281,12 +301,39 @@ public sealed class LmdbGraphStore : IGraphStore, IDisposable
         }
     }
 
+    private async Task<T?> ResolveVertexAsync<T>(string vertexHandle, CancellationToken ct) where T : class
+    {
+        // Try custom resolver first
+        if (_vertexResolver != null)
+        {
+            return _vertexResolver(vertexHandle, typeof(T)) as T;
+        }
+
+        // Fall back to document store if available
+        if (_documentStore != null)
+        {
+            // Parse "collection/id" format
+            var slashIndex = vertexHandle.IndexOf('/');
+            if (slashIndex > 0 && slashIndex < vertexHandle.Length - 1)
+            {
+                var collection = vertexHandle[..slashIndex];
+                var id = vertexHandle[(slashIndex + 1)..];
+                return await _documentStore.GetAsync<T>(collection, id, ct).ConfigureAwait(false);
+            }
+        }
+
+        return null;
+    }
+
+    // Keep sync version for backward compatibility in non-async paths
     private T? ResolveVertex<T>(string vertexHandle) where T : class
     {
         if (_vertexResolver != null)
         {
             return _vertexResolver(vertexHandle, typeof(T)) as T;
         }
+
+        // Document store resolution requires async - caller should use ResolveVertexAsync
         return null;
     }
 

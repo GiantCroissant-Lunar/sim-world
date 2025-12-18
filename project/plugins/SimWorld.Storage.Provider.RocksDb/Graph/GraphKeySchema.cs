@@ -8,11 +8,13 @@ namespace SimWorld.Storage.Provider.RocksDb.Graph;
 /// Implements RFC-026 §9.6 deterministic key schema.
 ///
 /// Key format (per-world database):
-/// - V:{vertexHandle}                      -> nodeId (8 bytes LE)
+/// - V:{vertexHandle}                      -> nodeId (8 bytes BE for ordering)
 /// - R:{nodeId}                            -> vertexHandle (UTF-8)
-/// - C:nextNodeId                          -> counter (8 bytes LE)
+/// - C:nextNodeId                          -> counter (8 bytes BE)
 /// - O:{fromNodeId}:{edgeTypeId}:{toNodeId} -> edgePayload (optional)
 /// - I:{toNodeId}:{edgeTypeId}:{fromNodeId} -> edgePayload (optional)
+///
+/// Note: All numeric values use big-endian encoding for lexicographic key ordering.
 /// </summary>
 public static class GraphKeySchema
 {

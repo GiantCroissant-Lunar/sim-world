@@ -76,13 +76,15 @@ public static class ServiceCollectionExtensions
 
 /// <summary>
 /// Factory for creating world-specific embedded stores.
+/// Caches store instances per world to ensure singleton semantics within a world.
 /// </summary>
 public sealed class EmbeddedStoreFactory : IDisposable
 {
     private readonly EmbeddedStorageOptions _options;
     private readonly ILoggerFactory? _loggerFactory;
-    private readonly Dictionary<string, IKeyValueStore> _graphStores = new();
-    private readonly Dictionary<string, IKeyValueStore> _eventStores = new();
+    private readonly Dictionary<string, IKeyValueStore> _kvStores = new();
+    private readonly Dictionary<string, LmdbGraphStore> _graphStores = new();
+    private readonly Dictionary<string, LmdbEventStore> _eventStores = new();
     private readonly object _lock = new();
     private bool _disposed;
 
@@ -99,37 +101,95 @@ public sealed class EmbeddedStoreFactory : IDisposable
 
     /// <summary>
     /// Creates or gets a graph store for the specified world.
+    /// Returns the same instance for the same worldId to ensure lock/counter consistency.
     /// </summary>
     public IGraphStore CreateGraphStore(string worldId, Func<string, Type, object?>? vertexResolver = null)
     {
-        var kvStore = GetOrCreateKvStore(_graphStores, worldId, _options.GetGraphsPath(worldId));
-        var logger = _loggerFactory?.CreateLogger<LmdbGraphStore>();
-        return new LmdbGraphStore(kvStore, vertexResolver, logger);
-    }
-
-    /// <summary>
-    /// Creates or gets an event store for the specified world.
-    /// </summary>
-    public IEventStore CreateEventStore(string worldId)
-    {
-        var kvStore = GetOrCreateKvStore(_eventStores, worldId, _options.GetEventsPath(worldId));
-        var logger = _loggerFactory?.CreateLogger<LmdbEventStore>();
-        return new LmdbEventStore(kvStore, worldId, logger);
-    }
-
-    private IKeyValueStore GetOrCreateKvStore(Dictionary<string, IKeyValueStore> cache, string worldId, string path)
-    {
         lock (_lock)
         {
-            if (cache.TryGetValue(worldId, out var existing))
+            ThrowIfDisposed();
+
+            var cacheKey = $"graph:{worldId}";
+            if (_graphStores.TryGetValue(cacheKey, out var existing))
             {
                 return existing;
             }
 
-            var logger = _loggerFactory?.CreateLogger<InMemoryKeyValueStore>();
-            var store = new InMemoryKeyValueStore(path, _options.MaxDatabaseSize, logger);
-            cache[worldId] = store;
+            var kvStore = GetOrCreateKvStore($"graph-kv:{worldId}", _options.GetGraphsPath(worldId));
+            var logger = _loggerFactory?.CreateLogger<LmdbGraphStore>();
+            var store = new LmdbGraphStore(kvStore, vertexResolver, logger);
+            _graphStores[cacheKey] = store;
             return store;
+        }
+    }
+
+    /// <summary>
+    /// Creates or gets a graph store for the specified world with document store resolution.
+    /// Returns the same instance for the same worldId to ensure lock/counter consistency.
+    /// </summary>
+    public IGraphStore CreateGraphStore(string worldId, IDocumentStore documentStore)
+    {
+        lock (_lock)
+        {
+            ThrowIfDisposed();
+
+            var cacheKey = $"graph:{worldId}";
+            if (_graphStores.TryGetValue(cacheKey, out var existing))
+            {
+                return existing;
+            }
+
+            var kvStore = GetOrCreateKvStore($"graph-kv:{worldId}", _options.GetGraphsPath(worldId));
+            var logger = _loggerFactory?.CreateLogger<LmdbGraphStore>();
+            var store = new LmdbGraphStore(kvStore, documentStore, logger);
+            _graphStores[cacheKey] = store;
+            return store;
+        }
+    }
+
+    /// <summary>
+    /// Creates or gets an event store for the specified world.
+    /// Returns the same instance for the same worldId to ensure lock/counter consistency.
+    /// </summary>
+    public IEventStore CreateEventStore(string worldId)
+    {
+        lock (_lock)
+        {
+            ThrowIfDisposed();
+
+            var cacheKey = $"event:{worldId}";
+            if (_eventStores.TryGetValue(cacheKey, out var existing))
+            {
+                return existing;
+            }
+
+            var kvStore = GetOrCreateKvStore($"event-kv:{worldId}", _options.GetEventsPath(worldId));
+            var logger = _loggerFactory?.CreateLogger<LmdbEventStore>();
+            var store = new LmdbEventStore(kvStore, worldId, logger);
+            _eventStores[cacheKey] = store;
+            return store;
+        }
+    }
+
+    private IKeyValueStore GetOrCreateKvStore(string cacheKey, string path)
+    {
+        // Called under _lock
+        if (_kvStores.TryGetValue(cacheKey, out var existing))
+        {
+            return existing;
+        }
+
+        var logger = _loggerFactory?.CreateLogger<InMemoryKeyValueStore>();
+        var store = new InMemoryKeyValueStore(path, _options.MaxDatabaseSize, logger);
+        _kvStores[cacheKey] = store;
+        return store;
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed)
+        {
+            throw new ObjectDisposedException(nameof(EmbeddedStoreFactory));
         }
     }
 
@@ -152,6 +212,12 @@ public sealed class EmbeddedStoreFactory : IDisposable
                 store.Dispose();
             }
             _eventStores.Clear();
+
+            foreach (var store in _kvStores.Values)
+            {
+                store.Dispose();
+            }
+            _kvStores.Clear();
         }
     }
 }
