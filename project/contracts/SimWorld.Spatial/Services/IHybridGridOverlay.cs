@@ -77,6 +77,7 @@ public readonly record struct GridCoord(int X, int Y)
     /// <summary>
     /// Gets the 4-connected neighbors (north, south, east, west).
     /// </summary>
+#pragma warning disable CA1024
     public IEnumerable<GridCoord> GetNeighborsD4()
     {
         yield return new GridCoord(X, Y - 1);
@@ -84,6 +85,7 @@ public readonly record struct GridCoord(int X, int Y)
         yield return new GridCoord(X - 1, Y);
         yield return new GridCoord(X + 1, Y);
     }
+#pragma warning restore CA1024
 
     /// <summary>
     /// Gets the 8-connected neighbors (including diagonals).
@@ -100,10 +102,12 @@ public readonly record struct GridCoord(int X, int Y)
             }
         }
     }
+#pragma warning restore CA1024
 
     /// <summary>
     /// Gets the 6-connected neighbors for hex grid (axial coordinates).
     /// </summary>
+#pragma warning disable CA1024
     public IEnumerable<GridCoord> GetNeighborsD6()
     {
         // Axial coordinate hex neighbors
@@ -114,6 +118,7 @@ public readonly record struct GridCoord(int X, int Y)
         yield return new GridCoord(X + 1, Y - 1);
         yield return new GridCoord(X - 1, Y + 1);
     }
+#pragma warning restore CA1024
 
     /// <inheritdoc />
     public override string ToString() => $"({X}, {Y})";

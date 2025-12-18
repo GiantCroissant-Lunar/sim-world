@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Storage\SimWorld.Storage.csproj" />
     <ProjectReference Include="..\SimWorld.Storage.ArangoDB.Infrastructure\SimWorld.Storage.ArangoDB.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>

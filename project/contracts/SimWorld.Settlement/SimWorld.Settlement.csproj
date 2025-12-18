@@ -13,7 +13,13 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\plugin-archi\src\PluginArchi.Contracts\PluginArchi.Contracts.csproj" />
+    <ProjectReference Include="..\SimWorld.Storage\SimWorld.Storage.csproj" />
     <ProjectReference Include="..\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SimWorld.Abstractions\Settlement\Settlement.cs" Link="Settlement\SettlementSummary.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Readers\ISettlementReader.cs" Link="Readers\ISettlementReader.cs" />
   </ItemGroup>
 </Project>

@@ -7,6 +7,7 @@ namespace SimWorld.Abstractions.Storage;
 /// Provides operators for composing specifications with AND/OR/NOT.
 /// </summary>
 /// <typeparam name="T">The entity type.</typeparam>
+#pragma warning disable CA1000
 public abstract class Specification<T> : ISpecification<T>
 {
     /// <inheritdoc />
@@ -55,6 +56,7 @@ public abstract class Specification<T> : ISpecification<T>
     public static ISpecification<T> LogicalNot(Specification<T> spec)
         => new NotSpecification<T>(spec);
 }
+#pragma warning restore CA1000
 
 /// <summary>
 /// Specification that wraps a LINQ expression.

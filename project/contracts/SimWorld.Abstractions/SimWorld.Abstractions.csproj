@@ -22,6 +22,8 @@
     <Compile Remove="Readers\ILanguageReader.cs" />
     <Compile Remove="Readers\ICultureReader.cs" />
     <Compile Remove="Readers\IWorldStateReader.cs" />
+    <Compile Remove="Readers\ISettlementReader.cs" />
+    <Compile Remove="Specifications\RegionSpecifications.cs" />
     <Compile Remove="Causality\ICausalityEngine.cs" />
     <Compile Remove="Causality\IConditionEvaluator.cs" />
     <Compile Remove="Ecs\IClimateView.cs" />
@@ -38,6 +40,8 @@
     <Compile Remove="Ecs\ITickMapper.cs" />
     <Compile Remove="Ecs\IWorldRegistry.cs" />
     <Compile Remove="Ecs\IMultiWorldCausalityEngine.cs" />
+    <Compile Remove="Settlement\**\*.cs" />
+    <Compile Remove="Storage\**\*.cs" />
   </ItemGroup>
 
 </Project>

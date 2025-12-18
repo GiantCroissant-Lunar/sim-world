@@ -6,7 +6,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\SimWorld.Core\SimWorld.Core.csproj" />
+    <ProjectReference Include="..\..\SimWorld.Storage.InMemory\SimWorld.Storage.InMemory.csproj" />
     <ProjectReference Include="..\..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\contracts\SimWorld.Language\SimWorld.Language.csproj" />
     <ProjectReference Include="..\..\..\contracts\SimWorld.WorldCreation\SimWorld.WorldCreation.csproj" />
   </ItemGroup>
 

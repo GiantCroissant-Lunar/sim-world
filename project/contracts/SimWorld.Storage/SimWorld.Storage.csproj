@@ -6,4 +6,25 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Storage contracts and attributes for repository source generation (RFC-023)</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\SimWorld.Spatial\SimWorld.Spatial.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SimWorld.Abstractions\Storage\DomainHead.cs" Link="Storage\DomainHead.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\IDocumentStore.cs" Link="Storage\IDocumentStore.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\IEventStore.cs" Link="Storage\IEventStore.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\IGraphStore.cs" Link="Storage\IGraphStore.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\IProviderQuerySupport.cs" Link="Storage\IProviderQuerySupport.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\IQueryCompiler.cs" Link="Storage\IQueryCompiler.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\ISnapshotStore.cs" Link="Storage\ISnapshotStore.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\ISpecification.cs" Link="Storage\ISpecification.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\ITimeSeriesStore.cs" Link="Storage\ITimeSeriesStore.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\QueryOptions.cs" Link="Storage\QueryOptions.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\Specification.cs" Link="Storage\Specification.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Storage\WorldSnapshot.cs" Link="Storage\WorldSnapshot.cs" />
+    <Compile Include="..\SimWorld.Abstractions\Specifications\RegionSpecifications.cs" Link="Specifications\RegionSpecifications.cs" />
+  </ItemGroup>
 </Project>
