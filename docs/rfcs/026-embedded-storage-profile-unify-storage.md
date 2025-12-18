@@ -1,6 +1,6 @@
 # RFC-026: Embedded Storage Profile via UnifyStorage (RocksDB Graphs + Events)
 
-## Status: In Progress (Phases 0-4 Complete)
+## Status: In Progress (Phases 0-5 Complete)
 
 ## Author: (Architecture Review)
 
@@ -889,13 +889,20 @@ This RFC is compatible with LMDB as long as the provider implements the same con
 - Hash chain verification
 - Comprehensive parity tests: `LmdbEventStoreTests`
 
-### In Progress
+#### Phase 5: Storage Profile Configuration ✅
 
-#### Phase 5: Embedded Profile as Default (Next)
-
-- Configuration-driven provider selection
-- Default storage profile for local dev
-- Host wiring for `Embedded` profile
+- `StorageProfileOptions` configuration class with profile defaults
+- `StorageProfiles` constants: Embedded, LegacyArango, Hybrid, InMemory
+- `StorageProviders` constants: LiteDB, RocksDb, ArangoDB, InMemory
+- Extension methods:
+  - `AddSimWorldStorage(IConfiguration)` - config-driven registration
+  - `AddEmbeddedStorageProfile()` - convenience for local dev
+  - `AddInMemoryStorageProfile()` - convenience for testing
+- Factory interfaces for per-world store creation:
+  - `IDocumentStoreFactory`
+  - `IGraphStoreFactory`
+  - `IEventStoreFactory`
+- `StorageProfileTests` verifying profile selection and factory registration
 
 ### Pending
 
