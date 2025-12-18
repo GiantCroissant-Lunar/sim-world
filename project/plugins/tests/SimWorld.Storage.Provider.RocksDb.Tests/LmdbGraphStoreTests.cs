@@ -1,4 +1,5 @@
 using SimWorld.Abstractions.Storage;
+using SimWorld.Storage.Provider.RocksDb.Contracts;
 using SimWorld.Storage.Provider.RocksDb.Graph;
 using SimWorld.Storage.Provider.RocksDb.Infrastructure;
 using Xunit;
@@ -187,18 +188,5 @@ public class LmdbGraphStoreTests
             }
             return null;
         };
-    }
-}
-
-internal static class AsyncEnumerableExtensions
-{
-    public static async Task<List<T>> ToListAsync<T>(this IAsyncEnumerable<T> source)
-    {
-        var list = new List<T>();
-        await foreach (var item in source)
-        {
-            list.Add(item);
-        }
-        return list;
     }
 }
