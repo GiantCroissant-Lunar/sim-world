@@ -1,6 +1,6 @@
 # RFC-026: Embedded Storage Profile via UnifyStorage (RocksDB Graphs + Events)
 
-## Status: Draft
+## Status: In Progress (Phases 0-4 Complete)
 
 ## Author: (Architecture Review)
 
@@ -847,3 +847,59 @@ This RFC is compatible with LMDB as long as the provider implements the same con
 2. Graph provider uses **edge-only model** by default (vertex materialization via document store).
 3. Persisted identifiers must be deterministic; no `.NET GetHashCode()` in key material.
 4. Implement incrementally behind configuration, with provider contract tests.
+
+---
+
+## 21. Implementation Progress (Updated 2025-12-18)
+
+### Completed Phases
+
+#### Phase 0: Determinism Fixes ✅
+
+- `StableHash` utility with FNV-1a 32-bit for edge type IDs
+- Big-endian encoding for numeric key components
+- No `.NET GetHashCode()` in persisted key material
+
+#### Phase 1: IKeyValueStore Backend ✅
+
+- `IKeyValueStore` interface with iterator, batch write support
+- `InMemoryKeyValueStore` for testing (semantically correct LMDB stand-in)
+- `LmdbKeyValueStore` (future real LMDB binding)
+
+#### Phase 2: LMDB Graph Provider ✅
+
+- `LmdbGraphStore` implementing `IGraphStore`
+- `GraphIdMapper` for vertex handle ⇄ node ID mapping
+- `GraphKeySchema` for outbound/inbound edge key encoding
+- Contract tests: `GraphStoreContractTests`, `LmdbGraphStoreContractTests`
+
+#### Phase 3: First Graph Consumer Migration ✅
+
+- `GraphBackedEtymologyService` using `IGraphStore` + `IDocumentStore`
+- Provider-agnostic implementation for etymology chains and cognates
+- `EtymologyServiceContractTests` for behavioral parity testing
+- DI extension: `AddGraphBackedEtymologyService()`
+
+#### Phase 4: LMDB Event Store ✅
+
+- `LmdbEventStore` implementing `IEventStore`
+- Merkle-tree world hash computation (parity with InMemory/ArangoDB)
+- Genesis uniqueness enforcement with atomic batch writes
+- Tick monotonicity per domain layer
+- Hash chain verification
+- Comprehensive parity tests: `LmdbEventStoreTests`
+
+### In Progress
+
+#### Phase 5: Embedded Profile as Default (Next)
+
+- Configuration-driven provider selection
+- Default storage profile for local dev
+- Host wiring for `Embedded` profile
+
+### Pending
+
+#### Phase 6: Optional ArangoDB Removal
+
+- Once embedded parity is proven
+- Keep ArangoDB for production scenarios initially
