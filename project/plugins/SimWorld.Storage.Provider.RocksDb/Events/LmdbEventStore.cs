@@ -69,6 +69,17 @@ public sealed class LmdbEventStore : IEventStore, IDisposable
             var previousHash = head?.Hash;
             var nextSeq = (head?.Seq ?? 0) + 1;
 
+            // Enforce tick monotonicity - new events must have tick >= current head tick
+            // This maintains parity with InMemory/ArangoDB where GetLatestEventAsync
+            // semantics assume ticks always move forward
+            if (head != null && tick < head.Tick)
+            {
+                throw new InvalidOperationException(
+                    $"Tick monotonicity violation: cannot append event at tick {tick} " +
+                    $"when domain layer '{domainLayer}' head is at tick {head.Tick}. " +
+                    $"Events must be appended in non-decreasing tick order.");
+            }
+
             var eventId = Guid.NewGuid().ToString("N");
             var recordedAt = DateTimeOffset.UtcNow;
 
@@ -106,7 +117,7 @@ public sealed class LmdbEventStore : IEventStore, IDisposable
             var eventBytes = JsonSerializer.SerializeToUtf8Bytes(eventRecord, SerializerOptions);
             batch.Put(eventKey, eventBytes);
 
-            // Update chain head
+            // Update chain head - track max tick for GetLatestEventAsync semantics
             var headKey = EventKeySchema.ChainHeadKey(domainLayer);
             var newHead = new ChainHead(tick, nextSeq, eventId, hash);
             var headBytes = JsonSerializer.SerializeToUtf8Bytes(newHead, SerializerOptions);
@@ -322,16 +333,49 @@ public sealed class LmdbEventStore : IEventStore, IDisposable
         var heads = await GetChainHeadsAsync(worldId, cancellationToken);
         if (heads.Count == 0)
         {
-            return "";
+            return string.Empty;
         }
 
-        // Sort by domain layer name and combine hashes
-        var sortedHashes = heads.OrderBy(kv => kv.Key, StringComparer.Ordinal)
-            .Select(kv => $"{kv.Key}:{kv.Value}");
+        // Use Merkle-tree style hashing for parity with InMemory/ArangoDB
+        var leafHashes = new List<byte[]>(heads.Count);
+        foreach (var kvp in heads.OrderBy(k => k.Key, StringComparer.Ordinal))
+        {
+            try
+            {
+                leafHashes.Add(Convert.FromHexString(kvp.Value));
+            }
+            catch (FormatException)
+            {
+                // Skip invalid hashes
+            }
+        }
 
-        var combined = string.Join("|", sortedHashes);
-        var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(combined));
-        return Convert.ToHexStringLower(hashBytes);
+        if (leafHashes.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        // Build Merkle tree root
+        while (leafHashes.Count > 1)
+        {
+            var nextLevel = new List<byte[]>((leafHashes.Count + 1) / 2);
+
+            for (var i = 0; i < leafHashes.Count; i += 2)
+            {
+                var left = leafHashes[i];
+                var right = i + 1 < leafHashes.Count ? leafHashes[i + 1] : left;
+
+                var combined = new byte[left.Length + right.Length];
+                Buffer.BlockCopy(left, 0, combined, 0, left.Length);
+                Buffer.BlockCopy(right, 0, combined, left.Length, right.Length);
+
+                nextLevel.Add(SHA256.HashData(combined));
+            }
+
+            leafHashes = nextLevel;
+        }
+
+        return Convert.ToHexString(leafHashes[0]).ToLowerInvariant();
     }
 
     /// <inheritdoc />
@@ -344,35 +388,84 @@ public sealed class LmdbEventStore : IEventStore, IDisposable
         ThrowIfDisposed();
         ValidateWorldId(worldId);
 
-        // Check if genesis already exists
-        var genesisKey = EventKeySchema.GetGenesisKey();
-        if (_store.TryGet(genesisKey, out _))
+        await _appendLock.WaitAsync(cancellationToken);
+        try
         {
-            throw new InvalidOperationException($"Genesis event already exists for world {worldId}");
+            // Check if genesis already exists (under lock for atomicity)
+            var genesisKey = EventKeySchema.GetGenesisKey();
+            if (_store.TryGet(genesisKey, out _))
+            {
+                throw new InvalidOperationException($"Genesis event already exists for world {worldId}");
+            }
+
+            // Get previous hash for World domain layer
+            const string domainLayer = "World";
+            var head = GetChainHead(domainLayer);
+            var previousHash = head?.Hash;
+            var nextSeq = (head?.Seq ?? 0) + 1;
+
+            var eventId = Guid.NewGuid().ToString("N");
+            var recordedAt = DateTimeOffset.UtcNow;
+
+            // Create genesis payload
+            var genesisPayload = JsonDocument.Parse(JsonSerializer.Serialize(new
+            {
+                seed = seed,
+                parameters = parameters
+            }));
+
+            // Create event with temporary hash
+            var evt = new WorldEvent
+            {
+                Id = eventId,
+                WorldId = worldId,
+                SchemaVersion = 1,
+                Tick = 0,
+                RecordedAt = recordedAt,
+                EventType = "Genesis",
+                DomainLayer = domainLayer,
+                EntityType = "World",
+                EntityId = worldId,
+                Payload = genesisPayload,
+                PreviousHash = previousHash,
+                Hash = "", // Will be computed
+                CausalEventId = null,
+                CausalChainId = null,
+                Description = null,
+                SignificanceScore = null
+            };
+
+            // Compute hash
+            var hash = ComputeEventHash(evt, previousHash);
+            evt = evt with { Hash = hash };
+
+            // Persist EVERYTHING atomically in single batch
+            using var batch = _store.CreateWriteBatch();
+
+            // Store event record
+            var eventKey = EventKeySchema.EventRecordKey(domainLayer, 0, nextSeq);
+            var eventRecord = new StoredEventRecord(evt, nextSeq);
+            var eventBytes = JsonSerializer.SerializeToUtf8Bytes(eventRecord, SerializerOptions);
+            batch.Put(eventKey, eventBytes);
+
+            // Update chain head
+            var headKey = EventKeySchema.ChainHeadKey(domainLayer);
+            var newHead = new ChainHead(0, nextSeq, eventId, hash);
+            var headBytes = JsonSerializer.SerializeToUtf8Bytes(newHead, SerializerOptions);
+            batch.Put(headKey, headBytes);
+
+            // Mark genesis (in same batch for atomicity)
+            batch.Put(genesisKey, Encoding.UTF8.GetBytes(eventId));
+
+            _store.Write(batch);
+
+            _logger?.LogInformation("Created genesis event {EventId} for world {WorldId}", eventId, worldId);
+            return evt;
         }
-
-        // Create genesis payload
-        var genesisPayload = JsonDocument.Parse(JsonSerializer.Serialize(new
+        finally
         {
-            seed = seed,
-            parameters = parameters
-        }));
-
-        var genesisEvent = await AppendAsync(
-            worldId,
-            eventType: "Genesis",
-            domainLayer: "World",
-            entityType: "World",
-            entityId: worldId,
-            payload: genesisPayload,
-            tick: 0,
-            cancellationToken: cancellationToken);
-
-        // Mark genesis
-        _store.Put(genesisKey, Encoding.UTF8.GetBytes(genesisEvent.Id));
-
-        _logger?.LogInformation("Created genesis event {EventId} for world {WorldId}", genesisEvent.Id, worldId);
-        return genesisEvent;
+            _appendLock.Release();
+        }
     }
 
     /// <inheritdoc />
