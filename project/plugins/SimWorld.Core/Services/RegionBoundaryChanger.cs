@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 
 namespace SimWorld.Core.Services;
@@ -12,7 +12,7 @@ namespace SimWorld.Core.Services;
 public class RegionBoundaryChanger : IRegionBoundaryChanger
 {
     /// <inheritdoc />
-    public BoundaryChangeResult ChangeBoundary(string boundaryId, List<Point2> newEdgeVertices, string cause)
+    public BoundaryChangeResult ChangeBoundary(string boundaryId, IReadOnlyList<Point2> newEdgeVertices, string cause)
     {
         // Create updated boundary
         var updatedBoundary = new RegionBoundary
@@ -79,7 +79,7 @@ public class RegionBoundaryChanger : IRegionBoundaryChanger
     /// <summary>
     /// Calculates edge length.
     /// </summary>
-    private double CalculateEdgeLength(List<Point2> vertices)
+    private double CalculateEdgeLength(IReadOnlyList<Point2> vertices)
     {
         if (vertices.Count < 2) return 0;
 
@@ -97,7 +97,7 @@ public class RegionBoundaryChanger : IRegionBoundaryChanger
     /// <summary>
     /// Calculates area transferred (simplified).
     /// </summary>
-    private double CalculateAreaTransferred(List<Point2> newEdgeVertices)
+    private double CalculateAreaTransferred(IReadOnlyList<Point2> newEdgeVertices)
     {
         // This is a simplified calculation
         // In a real implementation, this would calculate the actual area difference

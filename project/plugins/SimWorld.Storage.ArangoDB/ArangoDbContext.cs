@@ -69,6 +69,7 @@ public sealed class ArangoDbContext : IDisposable, IAsyncDisposable
         {
             s.Database = _options.Database;
             s.Url = _options.Url;
+            s.Serialization.SerializeEnumAsInteger = false;
 
             if (!string.IsNullOrEmpty(_options.Username))
             {

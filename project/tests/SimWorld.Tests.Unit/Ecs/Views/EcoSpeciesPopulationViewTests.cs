@@ -12,7 +12,7 @@ public sealed class EcoSpeciesPopulationViewTests
     [Fact]
     public async Task GetPopulationsForRegionAsync_ReturnsMatchingPopulations()
     {
-        var ecoWorld = new EcoWorld("test_world");
+        using var ecoWorld = new EcoWorld("test_world");
 
         ecoWorld.EcsWorld.Create(
             new RegionRef("region-1"),
@@ -41,7 +41,7 @@ public sealed class EcoSpeciesPopulationViewTests
     [Fact]
     public async Task GetPopulationAsync_FiltersByRegionAndSpecies()
     {
-        var ecoWorld = new EcoWorld("test_world");
+        using var ecoWorld = new EcoWorld("test_world");
 
         ecoWorld.EcsWorld.Create(
             new RegionRef("region-1"),
@@ -67,7 +67,7 @@ public sealed class EcoSpeciesPopulationViewTests
     [Fact]
     public async Task GetPopulationsForSpeciesAsync_ReturnsAcrossRegions()
     {
-        var ecoWorld = new EcoWorld("test_world");
+        using var ecoWorld = new EcoWorld("test_world");
 
         ecoWorld.EcsWorld.Create(
             new RegionRef("region-1"),

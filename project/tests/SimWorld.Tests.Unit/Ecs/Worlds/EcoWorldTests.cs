@@ -71,7 +71,7 @@ public class EcoWorldTests
     }
 
     [Fact]
-    public void Reset_SetsTickToZero()
+    public async Task Reset_SetsTickToZero()
     {
         // Arrange
         using var world = new EcoWorld("test-world");
@@ -79,7 +79,7 @@ public class EcoWorldTests
         // Step a few times then reset
         for (int i = 0; i < 5; i++)
         {
-            world.StepAsync().Wait();
+            await world.StepAsync();
         }
 
         // Act

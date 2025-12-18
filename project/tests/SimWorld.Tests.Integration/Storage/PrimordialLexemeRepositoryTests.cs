@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using SimWorld.Storage.ArangoDB;
 using SimWorld.Storage.ArangoDB.Repositories;
 using Xunit;

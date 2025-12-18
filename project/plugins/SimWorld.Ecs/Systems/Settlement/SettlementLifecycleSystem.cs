@@ -5,10 +5,11 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Settlement;
 using SimWorld.Settlement;
 using SimWorld.Time;
 using SettlementModel = SimWorld.Settlement.Settlement;
+using SettlementType = SimWorld.Settlement.SettlementType;
+using PopulationHistoryEntry = SimWorld.Settlement.PopulationHistoryEntry;
 
 namespace SimWorld.Ecs.Systems.Settlement;
 
@@ -186,7 +187,7 @@ public sealed class SettlementLifecycleSystem : BaseSystem
         string newSettlementName,
         string rebuildingCause,
         string rebuildingCultureId,
-        string rebuildingStateId = null,
+        string? rebuildingStateId = null,
         long? initialPopulation = null,
         CancellationToken cancellationToken = default)
     {
@@ -390,7 +391,7 @@ public sealed class SettlementLifecycleSystem : BaseSystem
     private async Task EmitSettlementDestroyedEventAsync(
         SettlementModel settlement,
         string destructionCause,
-        string destroyingStateId,
+        string? destroyingStateId,
         CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;

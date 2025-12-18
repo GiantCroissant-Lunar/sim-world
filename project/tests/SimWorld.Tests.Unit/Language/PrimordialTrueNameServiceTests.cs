@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using SimWorld.Time.Primitives;
 using SimWorld.Core.Services;
 using Xunit;

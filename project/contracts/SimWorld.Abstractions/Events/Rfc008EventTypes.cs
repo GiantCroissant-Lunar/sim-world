@@ -4,12 +4,13 @@ namespace SimWorld.Abstractions.Events;
 /// Standard event type constants for RFC-008 Spatial Model and Region Topology events.
 /// These define region mutation operations and spatial changes.
 /// </summary>
+#pragma warning disable CA1034 // Nested types should not be visible
 public static class Rfc008EventTypes
 {
     /// <summary>
     /// Spatial domain event types for region mutations.
     /// </summary>
-    public static class Spatial
+    public static class SpatialDomain
     {
         /// <summary>
         /// A new region is formed (genesis or subdivision).

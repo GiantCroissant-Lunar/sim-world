@@ -20,6 +20,7 @@ public interface ISignificancePolicy
 /// <summary>
 /// Represents the context of the world state needed for significance evaluation.
 /// </summary>
+#pragma warning disable CA1040 // Avoid empty interfaces
 public interface IWorldStateContext
 {
     // Marker interface for now, can be expanded as needed.

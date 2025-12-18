@@ -37,6 +37,7 @@ namespace SimWorld.Storage.Attributes;
 /// Task&lt;long&gt; CountByMinimumPopulationAsync(int minPop);
 /// </code>
 /// </example>
+[Obsolete("Use QueryAttribute instead for provider-agnostic storage. AqlQueryAttribute will be removed in v2.0.")]
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
 public sealed class AqlQueryAttribute : Attribute
 {

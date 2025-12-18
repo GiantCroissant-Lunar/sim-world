@@ -1,7 +1,7 @@
 ﻿using SimWorld.Abstractions;
 using SimWorld.Geology.Abstractions;
 using GeologyPlate = SimWorld.Geology.Abstractions.Plate;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using Plate.TimeDete.Time.Primitives;
 using SimWorld.Geology.Services;
 

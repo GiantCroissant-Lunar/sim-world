@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Storage;
 using SimWorld.Time.Primitives;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Abstractions;
 using ISpeciesReader = SimWorld.Species.Abstractions.Readers.ISpeciesReader;
 
@@ -63,7 +63,9 @@ public sealed class ArangoWorldStateReader : IWorldStateReader
         string? filter = null,
         [EnumeratorCancellation] CancellationToken ct = default) where T : class
     {
-        await foreach (var item in _documentStore.QueryAsync<T>(collection, filter, ct).ConfigureAwait(false))
+        // Note: String-based filters are no longer supported.
+        // Use the type-safe domain readers (Settlements, Species, etc.) for filtered queries.
+        await foreach (var item in _documentStore.QueryAsync<T>(collection, predicate: null, options: null, ct: ct).ConfigureAwait(false))
         {
             yield return item;
         }

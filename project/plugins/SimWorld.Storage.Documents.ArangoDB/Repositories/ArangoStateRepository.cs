@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,6 +23,13 @@ public sealed class ArangoStateRepository : IStateRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
+    private static Collection<string> ToCollection(IEnumerable<string>? values)
+    {
+        return values is null
+            ? new Collection<string>()
+            : new Collection<string>(values.ToList());
+    }
+
     private static ArangoStateDocument ToDocument(State state)
     {
         if (state is null) throw new ArgumentNullException(nameof(state));
@@ -36,10 +44,10 @@ public sealed class ArangoStateRepository : IStateRepository
             MilitaryDoctrine = state.MilitaryDoctrine.ToString(),
             DominantCultureId = state.DominantCultureId,
             CapitalId = state.CapitalId,
-            ControlledRegionIds = state.ControlledRegionIds?.ToList() ?? new List<string>(),
-            AlliedStateIds = state.AlliedStateIds?.ToList() ?? new List<string>(),
-            AtWarWithStateIds = state.AtWarWithStateIds?.ToList() ?? new List<string>(),
-            VassalStateIds = state.VassalStateIds?.ToList() ?? new List<string>(),
+            ControlledRegionIds = ToCollection(state.ControlledRegionIds),
+            AlliedStateIds = ToCollection(state.AlliedStateIds),
+            AtWarWithStateIds = ToCollection(state.AtWarWithStateIds),
+            VassalStateIds = ToCollection(state.VassalStateIds),
             SuzerainStateId = state.SuzerainStateId,
             Stability = state.Stability,
             Legitimacy = state.Legitimacy,

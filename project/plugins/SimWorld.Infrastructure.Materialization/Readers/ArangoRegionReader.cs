@@ -1,7 +1,10 @@
+using System;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Abstractions.Storage;
+using SimWorld.Abstractions.Specifications;
 
 namespace SimWorld.Infrastructure.Materialization.Readers;
 
@@ -40,8 +43,9 @@ public sealed class ArangoRegionReader : IRegionReader
     /// <inheritdoc />
     public async IAsyncEnumerable<Region> GetAllAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Active'";
-        await foreach (var region in _documentStore.QueryAsync<Region>(CollectionName, filter, ct).ConfigureAwait(false))
+        // Type-safe: Use specification
+        var spec = new ActiveRegionsSpec();
+        await foreach (var region in _documentStore.QueryAsync(CollectionName, spec, ct: ct).ConfigureAwait(false))
         {
             yield return region;
         }
@@ -50,8 +54,9 @@ public sealed class ArangoRegionReader : IRegionReader
     /// <inheritdoc />
     public async IAsyncEnumerable<Region> GetByTypeAsync(RegionType type, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.Type == '{type}'";
-        await foreach (var region in _documentStore.QueryAsync<Region>(CollectionName, filter, ct).ConfigureAwait(false))
+        // Type-safe: Use specification
+        var spec = new RegionByTypeSpec(type);
+        await foreach (var region in _documentStore.QueryAsync(CollectionName, spec, ct: ct).ConfigureAwait(false))
         {
             yield return region;
         }
@@ -107,8 +112,9 @@ public sealed class ArangoRegionReader : IRegionReader
     /// <inheritdoc />
     public async IAsyncEnumerable<Region> GetByBiomeAsync(string biome, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.Biome == '{biome}'";
-        await foreach (var region in _documentStore.QueryAsync<Region>(CollectionName, filter, ct).ConfigureAwait(false))
+        // Type-safe: Use specification
+        var spec = new RegionByBiomeSpec(biome);
+        await foreach (var region in _documentStore.QueryAsync(CollectionName, spec, ct: ct).ConfigureAwait(false))
         {
             yield return region;
         }
@@ -117,7 +123,14 @@ public sealed class ArangoRegionReader : IRegionReader
     /// <inheritdoc />
     public async Task<int> CountAsync(RegionType? type = null, CancellationToken ct = default)
     {
-        string? filter = type.HasValue ? $"doc.Type == '{type}'" : null;
-        return await _documentStore.CountAsync(CollectionName, filter, ct).ConfigureAwait(false);
+        // Type-safe: Use specification or expression
+        if (type.HasValue)
+        {
+            var spec = new RegionByTypeSpec(type.Value);
+            return await _documentStore.CountAsync(CollectionName, spec, ct).ConfigureAwait(false);
+        }
+
+        // Count all regions
+        return await _documentStore.CountAsync<Region>(CollectionName, (Expression<Func<Region, bool>>?)null, ct).ConfigureAwait(false);
     }
 }

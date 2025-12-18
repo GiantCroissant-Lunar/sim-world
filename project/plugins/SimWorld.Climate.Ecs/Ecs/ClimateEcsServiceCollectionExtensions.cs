@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
-using SimWorld.Abstractions;
 using SimWorld.Abstractions.Ecs;
+using SimWorld.Climate.Abstractions;
 using SimWorld.Climate.Ecs.Systems;
 using SimWorld.Climate.Ecs.Views;
 using SimWorld.Climate.Projectors;

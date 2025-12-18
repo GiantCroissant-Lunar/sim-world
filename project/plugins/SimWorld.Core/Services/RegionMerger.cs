@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 
 namespace SimWorld.Core.Services;
@@ -12,7 +12,7 @@ namespace SimWorld.Core.Services;
 public class RegionMerger : IRegionMerger
 {
     /// <inheritdoc />
-    public MergeResult Merge(List<Region> sourceRegions, RegionId resultRegionId, string cause)
+    public MergeResult Merge(IReadOnlyList<Region> sourceRegions, RegionId resultRegionId, string cause)
     {
         if (sourceRegions == null || sourceRegions.Count == 0)
         {
@@ -49,7 +49,7 @@ public class RegionMerger : IRegionMerger
     /// <summary>
     /// Creates the merged region from source regions.
     /// </summary>
-    private Region CreateMergedRegion(List<Region> sourceRegions, RegionId resultRegionId)
+    private Region CreateMergedRegion(IReadOnlyList<Region> sourceRegions, RegionId resultRegionId)
     {
         // Find the bounding box of all source regions
         var minX = sourceRegions.Min(r => r.Vertices.Min(v => v.X));
@@ -108,7 +108,7 @@ public class RegionMerger : IRegionMerger
     /// <summary>
     /// Calculates the merged site (centroid) from source regions.
     /// </summary>
-    private Point2 CalculateMergedSite(List<Region> sourceRegions)
+    private Point2 CalculateMergedSite(IReadOnlyList<Region> sourceRegions)
     {
         double sumX = 0, sumY = 0;
         double totalArea = 0;
@@ -127,7 +127,7 @@ public class RegionMerger : IRegionMerger
     /// <summary>
     /// Determines the merged region type.
     /// </summary>
-    private RegionType DetermineMergedRegionType(List<Region> sourceRegions)
+    private RegionType DetermineMergedRegionType(IReadOnlyList<Region> sourceRegions)
     {
         // Use the most "specific" type (highest in hierarchy)
         // Order: District < Province < Realm < TectonicPlate
@@ -151,7 +151,7 @@ public class RegionMerger : IRegionMerger
     /// <summary>
     /// Gets merged neighbors from source regions.
     /// </summary>
-    private List<RegionId> GetMergedNeighbors(List<Region> sourceRegions)
+    private List<RegionId> GetMergedNeighbors(IReadOnlyList<Region> sourceRegions)
     {
         // Collect all unique neighbors from source regions
         var neighbors = new HashSet<RegionId>();
@@ -174,7 +174,7 @@ public class RegionMerger : IRegionMerger
     /// <summary>
     /// Creates updated boundaries after merge.
     /// </summary>
-    private List<RegionBoundary> CreateUpdatedBoundaries(List<Region> sourceRegions, Region mergedRegion)
+    private List<RegionBoundary> CreateUpdatedBoundaries(IReadOnlyList<Region> sourceRegions, Region mergedRegion)
     {
         var updatedBoundaries = new List<RegionBoundary>();
 

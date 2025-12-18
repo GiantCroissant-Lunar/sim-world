@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Language.Abstractions;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
+using World = SimWorld.Abstractions.World;
 
 namespace SimWorld.Language.Ecs.Systems;
 
@@ -11,7 +12,7 @@ namespace SimWorld.Language.Ecs.Systems;
 /// ECS system responsible for language simulation including sound changes,
 /// lexical evolution, and language split events.
 /// </summary>
-public class LanguageSystem : SimWorld.Abstractions.ILanguageSystem
+public class LanguageSystem : ILanguageSystem
 {
     private readonly ILanguageRepository _languageRepository;
     private readonly IEventStore _eventStore;

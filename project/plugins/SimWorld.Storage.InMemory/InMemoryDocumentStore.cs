@@ -129,38 +129,6 @@ public sealed class InMemoryDocumentStore : IDocumentStore
         }
     }
 
-    [Obsolete("Use QueryAsync with Expression<Func<T, bool>> or ISpecification<T> for type-safe queries. This method will be removed in a future version.")]
-    public async IAsyncEnumerable<T> QueryAsync<T>(
-        string collection,
-        string? filter = null,
-        [EnumeratorCancellation] CancellationToken ct = default)
-        where T : class
-    {
-        if (collection is null) throw new ArgumentNullException(nameof(collection));
-
-        ct.ThrowIfCancellationRequested();
-
-        var col = GetOrCreateCollection(collection);
-
-        // For in-memory, we can't parse filter strings, so just return all
-        // (This matches the old behavior where filters weren't implemented)
-        if (string.IsNullOrWhiteSpace(filter))
-        {
-            foreach (var doc in col.Values.OfType<T>())
-            {
-                ct.ThrowIfCancellationRequested();
-                yield return doc;
-                await Task.Yield();
-            }
-        }
-        else
-        {
-            throw new NotSupportedException(
-                "String-based filters are not supported in InMemoryDocumentStore. " +
-                "Use QueryAsync with Expression<Func<T, bool>> or ISpecification<T> instead.");
-        }
-    }
-
     public Task UpsertAsync<T>(string collection, string id, T document, CancellationToken ct = default)
         where T : class
     {
@@ -224,25 +192,6 @@ public sealed class InMemoryDocumentStore : IDocumentStore
         var count = col.Values.OfType<T>().Count(specification.IsSatisfiedBy);
 
         return Task.FromResult(count);
-    }
-
-    [Obsolete("Use CountAsync with Expression<Func<T, bool>> or ISpecification<T> for type-safe queries. This method will be removed in a future version.")]
-    public Task<int> CountAsync(string collection, string? filter = null, CancellationToken ct = default)
-    {
-        if (collection is null) throw new ArgumentNullException(nameof(collection));
-
-        ct.ThrowIfCancellationRequested();
-
-        var col = GetOrCreateCollection(collection);
-
-        if (string.IsNullOrWhiteSpace(filter))
-        {
-            return Task.FromResult(col.Count);
-        }
-
-        throw new NotSupportedException(
-            "String-based filters are not supported in InMemoryDocumentStore. " +
-            "Use CountAsync with Expression<Func<T, bool>> or ISpecification<T> instead.");
     }
 
     public Task<bool> ExistsAsync(string collection, string id, CancellationToken ct = default)

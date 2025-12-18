@@ -37,6 +37,8 @@ public record EcsWorldSnapshot(
     string DomainName,
     long Tick,
     long GlobalTick,
+#pragma warning disable CA1819 // Properties should not return arrays
     byte[] SerializedData,
+#pragma warning restore CA1819 // Properties should not return arrays
     int EntityCount,
     string Hash);

@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Storage;
+using CultureModel = SimWorld.Culture.Abstractions.Culture;
 using SimWorld.Language.Abstractions.Models;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
@@ -17,6 +21,7 @@ public sealed class ArangoLanguageReader : ILanguageReader
 
     private const string LanguageCollection = "languages";
     private const string LexemeCollection = "lexemes";
+    private const string CultureCollection = "cultures";
     private const string DerivedFromEdge = "derived_from";
     private const string EvolvesFromEdge = "evolves_from";
 
@@ -42,8 +47,10 @@ public sealed class ArangoLanguageReader : ILanguageReader
     /// <inheritdoc />
     public async IAsyncEnumerable<LanguageModel> GetLivingLanguagesAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Living' OR doc.Status == 'Endangered'";
-        await foreach (var language in _documentStore.QueryAsync<LanguageModel>(LanguageCollection, filter, ct).ConfigureAwait(false))
+        await foreach (var language in _documentStore.QueryAsync<LanguageModel>(
+            LanguageCollection,
+            predicate: l => l.Status == LanguageStatus.Living || l.Status == LanguageStatus.Endangered,
+            ct: ct).ConfigureAwait(false))
         {
             yield return language;
         }
@@ -52,8 +59,10 @@ public sealed class ArangoLanguageReader : ILanguageReader
     /// <inheritdoc />
     public async IAsyncEnumerable<LanguageModel> GetExtinctLanguagesAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Extinct'";
-        await foreach (var language in _documentStore.QueryAsync<LanguageModel>(LanguageCollection, filter, ct).ConfigureAwait(false))
+        await foreach (var language in _documentStore.QueryAsync<LanguageModel>(
+            LanguageCollection,
+            predicate: l => l.Status == LanguageStatus.Extinct,
+            ct: ct).ConfigureAwait(false))
         {
             yield return language;
         }
@@ -96,8 +105,10 @@ public sealed class ArangoLanguageReader : ILanguageReader
     /// <inheritdoc />
     public async IAsyncEnumerable<LanguageModel> GetByFamilyAsync(string familyId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.Family == '{familyId}'";
-        await foreach (var language in _documentStore.QueryAsync<LanguageModel>(LanguageCollection, filter, ct).ConfigureAwait(false))
+        await foreach (var language in _documentStore.QueryAsync<LanguageModel>(
+            LanguageCollection,
+            predicate: l => l.Family == familyId,
+            ct: ct).ConfigureAwait(false))
         {
             yield return language;
         }
@@ -106,20 +117,39 @@ public sealed class ArangoLanguageReader : ILanguageReader
     /// <inheritdoc />
     public async IAsyncEnumerable<LanguageModel> GetByRegionAsync(string regionId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        // Languages are linked to regions via cultures, so this may require a join
-        // For now, filter on a RegionIds field if present
-        var filter = $"'{regionId}' IN doc.RegionIds";
-        await foreach (var language in _documentStore.QueryAsync<LanguageModel>(LanguageCollection, filter, ct).ConfigureAwait(false))
+        if (regionId is null)
         {
-            yield return language;
+            throw new ArgumentNullException(nameof(regionId));
+        }
+
+        var languageIds = new HashSet<string>(StringComparer.Ordinal);
+        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(
+            CultureCollection,
+            predicate: c => c.PrimaryRegionId == regionId,
+            ct: ct).ConfigureAwait(false))
+        {
+            languageIds.Add(culture.LanguageId);
+        }
+
+        foreach (var languageId in languageIds)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            var language = await _documentStore.GetAsync<LanguageModel>(LanguageCollection, languageId, ct).ConfigureAwait(false);
+            if (language is not null)
+            {
+                yield return language;
+            }
         }
     }
 
     /// <inheritdoc />
     public async IAsyncEnumerable<Lexeme> GetLexemesAsync(string languageId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.LanguageId == '{languageId}'";
-        await foreach (var lexeme in _documentStore.QueryAsync<Lexeme>(LexemeCollection, filter, ct).ConfigureAwait(false))
+        await foreach (var lexeme in _documentStore.QueryAsync<Lexeme>(
+            LexemeCollection,
+            predicate: l => l.LanguageId == languageId,
+            ct: ct).ConfigureAwait(false))
         {
             yield return lexeme;
         }
@@ -145,16 +175,21 @@ public sealed class ArangoLanguageReader : ILanguageReader
     /// <inheritdoc />
     public async Task<int> CountAsync(bool? livingOnly = null, CancellationToken ct = default)
     {
-        string? filter = null;
         if (livingOnly == true)
         {
-            filter = "doc.Status == 'Living' OR doc.Status == 'Endangered'";
+            return await _documentStore.CountAsync<LanguageModel>(
+                LanguageCollection,
+                l => l.Status == LanguageStatus.Living || l.Status == LanguageStatus.Endangered,
+                ct).ConfigureAwait(false);
         }
         else if (livingOnly == false)
         {
-            filter = "doc.Status == 'Extinct'";
+            return await _documentStore.CountAsync<LanguageModel>(
+                LanguageCollection,
+                l => l.Status == LanguageStatus.Extinct,
+                ct).ConfigureAwait(false);
         }
 
-        return await _documentStore.CountAsync(LanguageCollection, filter, ct).ConfigureAwait(false);
+        return await _documentStore.CountAsync<LanguageModel>(LanguageCollection, (Expression<Func<LanguageModel, bool>>?)null, ct).ConfigureAwait(false);
     }
 }

@@ -92,7 +92,7 @@ public class EventHasherTests
         var hash = EventHasher.ComputeHash(evt, null);
 
         Assert.Equal(64, hash.Length);
-        Assert.True(Regex.IsMatch(hash, "^[a-f0-9]{64}$"));
+        Assert.Matches("^[a-f0-9]{64}$", hash);
     }
 
     [Fact]

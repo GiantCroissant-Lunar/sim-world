@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using SimWorld.Abstractions.Primordial;
+using System.Collections.ObjectModel;
+using SimWorld.Language.Primordial;
 
 namespace SimWorld.Storage.ArangoDB;
 
@@ -37,12 +38,12 @@ public class ArangoPrimordialLexemeDocument
     /// <summary>
     /// The semantic fields this lexeme belongs to.
     /// </summary>
-    public List<string> SemanticFields { get; set; } = new List<string>();
+    public Collection<string> SemanticFields { get; set; } = new();
 
     /// <summary>
     /// Component IDs for compound lexemes.
     /// </summary>
-    public List<string>? ComponentIds { get; set; }
+    public Collection<string>? ComponentIds { get; set; }
 
     /// <summary>
     /// The canonical tick when this lexeme was created.

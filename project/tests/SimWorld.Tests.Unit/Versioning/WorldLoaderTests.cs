@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SimWorld.Events.Versioning;
 using SimWorld.EventSourcing.Migration;
 using Xunit;
@@ -24,7 +25,7 @@ public sealed class WorldLoaderTests
             CreatedWithVersion = "1.0.0",
             EventSchemaVersions = new() { ["EventA"] = 1, ["EventB"] = 1 },
             EntitySchemaVersions = new(),
-            MigrationHistory = new()
+            MigrationHistory = Array.Empty<MigrationRecord>()
         };
 
         var result = await loader.CheckCompatibilityAsync(metadata);
@@ -48,7 +49,7 @@ public sealed class WorldLoaderTests
             CreatedWithVersion = "1.0.0",
             EventSchemaVersions = new() { ["EventA"] = 1 },
             EntitySchemaVersions = new(),
-            MigrationHistory = new()
+            MigrationHistory = Array.Empty<MigrationRecord>()
         };
 
         var result = await loader.CheckCompatibilityAsync(metadata);
@@ -72,7 +73,7 @@ public sealed class WorldLoaderTests
             CreatedWithVersion = "1.0.0",
             EventSchemaVersions = new() { ["EventA"] = 1 },
             EntitySchemaVersions = new(),
-            MigrationHistory = new()
+            MigrationHistory = Array.Empty<MigrationRecord>()
         };
 
         var result = await loader.CheckCompatibilityAsync(metadata);
@@ -96,7 +97,7 @@ public sealed class WorldLoaderTests
             CreatedWithVersion = "1.0.0",
             EventSchemaVersions = new() { ["EventA"] = 1 },
             EntitySchemaVersions = new(),
-            MigrationHistory = new()
+            MigrationHistory = Array.Empty<MigrationRecord>()
         };
 
         // Simulate latest version being 2, but no schema registered for v2
@@ -125,7 +126,7 @@ public sealed class WorldLoaderTests
             CreatedWithVersion = "1.0.0",
             EventSchemaVersions = new() { ["EventA"] = 1 },
             EntitySchemaVersions = new() { ["species"] = 1 }, // Outdated
-            MigrationHistory = new()
+            MigrationHistory = Array.Empty<MigrationRecord>()
         };
 
         var result = await loader.CheckCompatibilityAsync(metadata);

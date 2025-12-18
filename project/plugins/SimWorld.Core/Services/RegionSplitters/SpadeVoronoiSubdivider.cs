@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using Spade;
 using Spade.Advanced.Voronoi;
 using Spade.Primitives;

@@ -43,6 +43,7 @@ public abstract class EventSourcedAggregate
     /// </summary>
     /// <param name="evt">The event to raise.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="evt"/> is <c>null</c>.</exception>
+#pragma warning disable CA1030 // Consider making 'RaiseEvent' an event
     protected void RaiseEvent(WorldEvent evt)
     {
         if (evt is null)

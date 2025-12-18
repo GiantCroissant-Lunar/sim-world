@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Settlement;
 using DomainSettlement = SimWorld.Settlement.Settlement;
 using DomainISettlementRepository = SimWorld.Settlement.ISettlementRepository;
 
@@ -22,6 +22,13 @@ public sealed class ArangoSettlementRepository : DomainISettlementRepository
     public ArangoSettlementRepository(ArangoDbContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
+    }
+
+    private static Collection<T> ToCollection<T>(IEnumerable<T>? values)
+    {
+        return values is null
+            ? new Collection<T>()
+            : new Collection<T>(values.ToList());
     }
 
     private static ArangoSettlementDocument ToDocument(DomainSettlement settlement)
@@ -44,16 +51,16 @@ public sealed class ArangoSettlementRepository : DomainISettlementRepository
             FoundedTick = settlement.FoundedTick,
             EndTick = settlement.EndTick,
             IsCapital = settlement.IsCapital,
-            PopulationHistory = settlement.PopulationHistory?.Select(h => new ArangoPopulationHistoryEntry
+            PopulationHistory = ToCollection(settlement.PopulationHistory?.Select(h => new ArangoPopulationHistoryEntry
             {
                 Tick = h.Tick,
                 Population = h.Population,
                 Reason = h.Reason
-            }).ToList() ?? new List<ArangoPopulationHistoryEntry>(),
+            })),
             CarryingCapacity = settlement.CarryingCapacity,
             GrowthRate = settlement.GrowthRate,
             Prosperity = settlement.Prosperity,
-            TradeRouteIds = settlement.TradeRouteIds?.ToList() ?? new List<string>(),
+            TradeRouteIds = ToCollection(settlement.TradeRouteIds),
             Notes = settlement.Notes
         };
     }
@@ -62,9 +69,9 @@ public sealed class ArangoSettlementRepository : DomainISettlementRepository
     {
         if (document is null) throw new ArgumentNullException(nameof(document));
 
-        var type = Enum.TryParse<SettlementType>(document.Type, out var parsedType)
+        var type = Enum.TryParse<global::SimWorld.Settlement.SettlementType>(document.Type, out var parsedType)
             ? parsedType
-            : SettlementType.Village;
+            : global::SimWorld.Settlement.SettlementType.Village;
 
         return new DomainSettlement
         {
@@ -81,12 +88,12 @@ public sealed class ArangoSettlementRepository : DomainISettlementRepository
             FoundedTick = document.FoundedTick,
             EndTick = document.EndTick,
             IsCapital = document.IsCapital,
-            PopulationHistory = document.PopulationHistory?.Select(h => new PopulationHistoryEntry
+            PopulationHistory = document.PopulationHistory?.Select(h => new global::SimWorld.Settlement.PopulationHistoryEntry
             {
                 Tick = h.Tick,
                 Population = h.Population,
                 Reason = h.Reason
-            }).ToArray() ?? Array.Empty<PopulationHistoryEntry>(),
+            }).ToList() ?? new List<global::SimWorld.Settlement.PopulationHistoryEntry>(),
             CarryingCapacity = document.CarryingCapacity,
             GrowthRate = document.GrowthRate,
             Prosperity = document.Prosperity,

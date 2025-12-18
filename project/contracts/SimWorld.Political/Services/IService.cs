@@ -1,5 +1,6 @@
 namespace SimWorld.Political.Services;
 
+[global::Plate.SCG.Resilience.Decorator.Attributes.Resilient("simworld.political.service")]
 public interface IService
 {
     Task<State?> GetAsync(string stateId, CancellationToken ct = default);

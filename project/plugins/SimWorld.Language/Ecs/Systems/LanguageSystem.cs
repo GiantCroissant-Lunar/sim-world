@@ -11,7 +11,7 @@ namespace SimWorld.Language.Ecs.Systems;
 /// ECS system responsible for language simulation including sound changes,
 /// lexical evolution, and language split events.
 /// </summary>
-public class LanguageSystem : ILanguageSystem
+public class LanguageSystem : SimWorld.Language.Abstractions.ILanguageSystem
 {
     private readonly ILanguageRepository _languageRepository;
     private readonly IEventStore _eventStore;

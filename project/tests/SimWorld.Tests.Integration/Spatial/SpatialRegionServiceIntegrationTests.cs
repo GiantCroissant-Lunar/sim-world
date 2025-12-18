@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using SimWorld.Core.Services.RegionSplitters;
 using Xunit;
@@ -15,7 +14,7 @@ namespace SimWorld.Tests.Integration.Spatial;
 public class SpatialRegionServiceIntegrationTests
 {
     [Fact]
-    public async Task VoronoiSubdivision_CreatesValidChildRegions()
+    public void VoronoiSubdivision_CreatesValidChildRegions()
     {
         // Arrange
         var subdivider = new SpadeVoronoiSubdivider();
@@ -84,7 +83,7 @@ public class SpatialRegionServiceIntegrationTests
     }
 
     [Fact]
-    public async Task VoronoiSubdivision_WithLloydRelaxation_ImprovesCellDistribution()
+    public void VoronoiSubdivision_WithLloydRelaxation_ImprovesCellDistribution()
     {
         // Arrange
         var subdivider = new SpadeVoronoiSubdivider();
@@ -161,7 +160,7 @@ public class SpatialRegionServiceIntegrationTests
     }
 
     [Fact]
-    public async Task VoronoiSubdivision_RespectsMinimumAreaConstraint()
+    public void VoronoiSubdivision_RespectsMinimumAreaConstraint()
     {
         // Arrange
         var subdivider = new SpadeVoronoiSubdivider();
@@ -220,7 +219,7 @@ public class SpatialRegionServiceIntegrationTests
     }
 
     [Fact]
-    public async Task VoronoiSubdivision_CreatesProperRegionHierarchy()
+    public void VoronoiSubdivision_CreatesProperRegionHierarchy()
     {
         // Arrange
         var subdivider = new SpadeVoronoiSubdivider();

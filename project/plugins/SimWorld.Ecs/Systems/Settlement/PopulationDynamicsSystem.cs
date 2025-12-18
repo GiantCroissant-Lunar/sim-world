@@ -5,10 +5,11 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Settlement;
 using SimWorld.Settlement;
 using SimWorld.Time;
 using SettlementModel = SimWorld.Settlement.Settlement;
+using PopulationHistoryEntry = SimWorld.Settlement.PopulationHistoryEntry;
+using SettlementType = SimWorld.Settlement.SettlementType;
 
 namespace SimWorld.Ecs.Systems.Settlement;
 

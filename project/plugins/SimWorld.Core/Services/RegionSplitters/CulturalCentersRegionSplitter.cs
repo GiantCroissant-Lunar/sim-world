@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 
 namespace SimWorld.Core.Services.RegionSplitters;
 

@@ -7,16 +7,22 @@ using SimWorld.Abstractions.Events;
 using SimWorld.Abstractions;
 using SimWorld.EventSourcing;
 using SimWorld.Storage;
+using IEventStore = SimWorld.Storage.IEventStore;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Storage;
 
 public sealed class DomainHeadsTests
 {
-    private sealed class InMemoryEventStore : IEventStore
+    private sealed class InMemoryEventStore : IEventStore, IDisposable
     {
         private readonly System.Collections.Generic.List<WorldEvent> _events = new();
         private readonly SemaphoreSlim _appendSemaphore = new(1, 1);
+
+        public void Dispose()
+        {
+            _appendSemaphore.Dispose();
+        }
 
         public async Task<WorldEvent> AppendAsync(
             string worldId,
@@ -310,14 +316,14 @@ public sealed class DomainHeadsTests
     [Fact]
     public async Task GetDomainHeadsAsync_ReturnsPerDomainHeadAtOrBeforeCanonicalTick()
     {
-        var store = new InMemoryEventStore();
+        using var store = new InMemoryEventStore();
         var worldId = $"world_heads_{Guid.NewGuid():N}";
 
         using var payload = JsonDocument.Parse("{}");
 
         // Establish two domain chains with events at different ticks.
         var world0 = await store.AppendAsync(worldId, Rfc020EventTypes.WorldEvents.Genesis, "World", "World", worldId, payload, 0);
-        var language0 = await store.AppendAsync(worldId, Rfc020EventTypes.WorldEvents.DomainInitialized, "Language", "World", worldId, payload, 0);
+        var language0 = await store.AppendAsync(worldId, "DomainInitialized", "Language", "World", worldId, payload, 0);
 
         var world5 = await store.AppendAsync(worldId, "WorldTick5", "World", "World", worldId, payload, 5);
         var language2 = await store.AppendAsync(worldId, "LanguageTick2", "Language", "World", worldId, payload, 2);

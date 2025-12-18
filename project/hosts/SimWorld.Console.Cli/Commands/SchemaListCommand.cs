@@ -6,27 +6,27 @@ using Spectre.Console.Cli;
 
 namespace SimWorld.Console.Command.Commands;
 
+public sealed class SchemaListCommandSettings : CommandSettings
+{
+    [CommandOption("-d|--directory <PATH>")]
+    [Description("Directory containing schema files (default: ./schemas)")]
+    public string SchemasDirectory { get; set; } = "schemas";
+
+    [CommandOption("-t|--type <TYPE>")]
+    [Description("Filter by schema type (events, entities, or all)")]
+    public string? SchemaType { get; set; }
+
+    [CommandOption("-e|--event <EVENT>")]
+    [Description("Filter by specific event type name")]
+    public string? EventType { get; set; }
+}
+
 /// <summary>
 /// Lists all registered schema versions.
 /// </summary>
-public sealed class SchemaListCommand : Command<SchemaListCommand.Settings>
+public sealed class SchemaListCommand : Command<SchemaListCommandSettings>
 {
-    public sealed class Settings : CommandSettings
-    {
-        [CommandOption("-d|--directory <PATH>")]
-        [Description("Directory containing schema files (default: ./schemas)")]
-        public string SchemasDirectory { get; set; } = "schemas";
-
-        [CommandOption("-t|--type <TYPE>")]
-        [Description("Filter by schema type (events, entities, or all)")]
-        public string? SchemaType { get; set; }
-
-        [CommandOption("-e|--event <EVENT>")]
-        [Description("Filter by specific event type name")]
-        public string? EventType { get; set; }
-    }
-
-    public override int Execute(CommandContext context, Settings settings)
+    public override int Execute(CommandContext context, SchemaListCommandSettings settings)
     {
         using var cliContext = new CliContext();
 

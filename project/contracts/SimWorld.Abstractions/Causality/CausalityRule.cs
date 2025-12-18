@@ -55,7 +55,7 @@ public sealed record CausalityRule
     /// <summary>
     /// Optional condition expression for when the rule should fire.
     /// Uses Microsoft.RulesEngine expression syntax.
-    /// Example: "payload.rainfallChange < -300 AND affectedRegion.population > 1000"
+    /// Example: "payload.rainfallChange &lt; -300 AND affectedRegion.population &gt; 1000"
     /// </summary>
     public string? TriggerCondition { get; init; }
 

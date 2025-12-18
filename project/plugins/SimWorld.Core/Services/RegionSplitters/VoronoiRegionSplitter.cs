@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 
 namespace SimWorld.Core.Services.RegionSplitters;
 
@@ -55,7 +55,7 @@ public class VoronoiRegionSplitter : IRegionSplitter
     /// <summary>
     /// Creates boundaries between parent and child regions.
     /// </summary>
-    private List<RegionBoundary> CreateBoundaries(Region parent, List<Region> childRegions)
+    private List<RegionBoundary> CreateBoundaries(Region parent, IReadOnlyList<Region> childRegions)
     {
         var boundaries = new List<RegionBoundary>();
 
@@ -122,7 +122,7 @@ public class VoronoiRegionSplitter : IRegionSplitter
     /// <summary>
     /// Calculates edge length.
     /// </summary>
-    private double CalculateEdgeLength(List<Point2> vertices)
+    private double CalculateEdgeLength(IReadOnlyList<Point2> vertices)
     {
         if (vertices.Count < 2) return 0;
 

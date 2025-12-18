@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using SimWorld.Time.Primitives;
 
 namespace SimWorld.Core.Primordial;
@@ -409,7 +409,7 @@ public static class PrimordialVocabularyGenerator
 public record VocabularyValidation
 {
     public bool IsValid { get; init; }
-    public List<string> Issues { get; init; } = new();
+    public IReadOnlyList<string> Issues { get; init; } = Array.Empty<string>();
     public Dictionary<SemanticField, int> FieldCounts { get; init; } = new();
     public int TotalLexemes { get; init; }
     public int CompoundCount { get; init; }

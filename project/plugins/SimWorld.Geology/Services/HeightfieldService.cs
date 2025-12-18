@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Geology.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 
 namespace SimWorld.Geology.Services;
 

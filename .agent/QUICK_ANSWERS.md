@@ -35,6 +35,17 @@ A: See [rules/graph-modeling.md](rules/graph-modeling.md) - edge collections sec
 **Q: How do I optimize graph queries?**
 A: Use indexes, limit traversal depth, see performance section in [rules/graph-modeling.md](rules/graph-modeling.md)
 
+## Storage
+
+**Q: How do I register in-memory storage providers for tests?**
+A: Use `AddInMemoryDocumentStore()`, `AddInMemoryGraphStore()`, and/or `AddInMemoryEventStore()` from the `SimWorld.Storage.InMemory` plugin.
+
+**Q: How do I register ArangoDB storage providers?**
+A: Use `AddArangoDbEventStore(options)` (events) and `AddArangoDbGraphStore(options)` (graphs). Materialized document storage is currently provided by the LiteDB or InMemory document stores.
+
+**Q: How do I register the embedded LiteDB document store?**
+A: Use `AddLiteDbDocumentStore(configure)` from `SimWorld.Storage.Documents.LiteDB`.
+
 ## Domain Layers
 
 **Q: What are the domain layers?**

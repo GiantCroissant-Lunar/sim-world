@@ -13,6 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="..\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
     <ProjectReference Include="..\SimWorld.Time\SimWorld.Time.csproj" />
-    <ProjectReference Include="..\..\..\plugin-archi\src\PluginArchi.Contracts\PluginArchi.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\plugin-archi\src\PluginArchi.Contracts\PluginArchi.Contracts.csproj" />
   </ItemGroup>
 </Project>

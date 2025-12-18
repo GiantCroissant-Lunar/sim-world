@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Species.Abstractions;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Primordial;
-using SimWorld.Abstractions.Space;
+using SimWorld.Language.Primordial;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using SimWorld.WorldCreation;
 using System.Text.Json;
 
-using PrimordialSpeciesType = SimWorld.Abstractions.Primordial.SpeciesType;
+using PrimordialSpeciesType = SimWorld.Language.Primordial.SpeciesType;
 
 namespace SimWorld.Core.Services.WorldCreation;
 

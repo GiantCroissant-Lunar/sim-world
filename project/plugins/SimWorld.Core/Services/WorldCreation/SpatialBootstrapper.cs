@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.WorldCreation;
 using SimWorld.Time.Primitives;
 using System.Text.Json;
@@ -168,7 +168,7 @@ public class SpatialBootstrapper
                 SchemaVersion = 1,
                 Tick = formedTick.Value,
                 RecordedAt = DateTimeOffset.UtcNow,
-                EventType = Rfc008EventTypes.Spatial.RegionFormed,
+                EventType = Rfc008EventTypes.SpatialDomain.RegionFormed,
                 DomainLayer = "Spatial",
                 EntityType = "Region",
                 EntityId = region.Id.Value,

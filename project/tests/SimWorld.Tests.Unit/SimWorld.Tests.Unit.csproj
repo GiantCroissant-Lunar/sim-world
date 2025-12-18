@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Text\SimWorld.Text.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
@@ -14,10 +14,11 @@
     <ProjectReference Include="..\..\plugins\SimWorld.Projectors\SimWorld.Projectors.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Core\SimWorld.Core.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
+    <ProjectReference Include="..\..\plugins\SimWorld.Storage.InMemory\SimWorld.Storage.InMemory.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Infrastructure.Materialization\SimWorld.Infrastructure.Materialization.csproj" />
     <ProjectReference Include="..\..\hosts\SimWorld.Console.Cli\SimWorld.Console.Cli.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Climate\SimWorld.Climate.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Geology\SimWorld.Geology.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Geology\SimWorld.Geology.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Geology\SimWorld.Geology.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Hydrology\SimWorld.Hydrology.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Species\SimWorld.Species.csproj" />

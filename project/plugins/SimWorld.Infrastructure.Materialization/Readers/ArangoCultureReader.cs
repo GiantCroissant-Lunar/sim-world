@@ -1,3 +1,6 @@
+using System;
+using System.Linq;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Storage;
@@ -39,8 +42,10 @@ public sealed class ArangoCultureReader : ICultureReader
     /// <inheritdoc />
     public async IAsyncEnumerable<CultureModel> GetActiveAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Active' OR doc.Status == 'Declining'";
-        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(
+            CollectionName,
+            predicate: c => c.EndTick == null,
+            ct: ct).ConfigureAwait(false))
         {
             yield return culture;
         }
@@ -49,8 +54,10 @@ public sealed class ArangoCultureReader : ICultureReader
     /// <inheritdoc />
     public async IAsyncEnumerable<CultureModel> GetExtinctAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Extinct' OR doc.Status == 'Absorbed'";
-        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(
+            CollectionName,
+            predicate: c => c.EndTick != null,
+            ct: ct).ConfigureAwait(false))
         {
             yield return culture;
         }
@@ -93,8 +100,10 @@ public sealed class ArangoCultureReader : ICultureReader
     /// <inheritdoc />
     public async IAsyncEnumerable<CultureModel> GetByRegionAsync(string regionId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"'{regionId}' IN doc.RegionIds";
-        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(
+            CollectionName,
+            predicate: c => c.PrimaryRegionId == regionId || c.PresentRegionIds.Contains(regionId),
+            ct: ct).ConfigureAwait(false))
         {
             yield return culture;
         }
@@ -103,8 +112,10 @@ public sealed class ArangoCultureReader : ICultureReader
     /// <inheritdoc />
     public async IAsyncEnumerable<CultureModel> GetByTraitAsync(string trait, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"'{trait}' IN doc.Traits";
-        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(
+            CollectionName,
+            predicate: c => c.Traits.Any(t => t.Name == trait),
+            ct: ct).ConfigureAwait(false))
         {
             yield return culture;
         }
@@ -113,8 +124,10 @@ public sealed class ArangoCultureReader : ICultureReader
     /// <inheritdoc />
     public async IAsyncEnumerable<CultureModel> GetByLanguageAsync(string languageId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.PrimaryLanguageId == '{languageId}'";
-        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var culture in _documentStore.QueryAsync<CultureModel>(
+            CollectionName,
+            predicate: c => c.LanguageId == languageId,
+            ct: ct).ConfigureAwait(false))
         {
             yield return culture;
         }
@@ -123,16 +136,16 @@ public sealed class ArangoCultureReader : ICultureReader
     /// <inheritdoc />
     public async Task<int> CountAsync(bool? activeOnly = null, CancellationToken ct = default)
     {
-        string? filter = null;
         if (activeOnly == true)
         {
-            filter = "doc.Status == 'Active' OR doc.Status == 'Declining'";
+            return await _documentStore.CountAsync<CultureModel>(CollectionName, c => c.EndTick == null, ct).ConfigureAwait(false);
         }
         else if (activeOnly == false)
         {
-            filter = "doc.Status == 'Extinct' OR doc.Status == 'Absorbed'";
+            return await _documentStore.CountAsync<CultureModel>(CollectionName, c => c.EndTick != null, ct).ConfigureAwait(false);
         }
 
-        return await _documentStore.CountAsync(CollectionName, filter, ct).ConfigureAwait(false);
+        // Count all cultures
+        return await _documentStore.CountAsync<CultureModel>(CollectionName, (Expression<Func<CultureModel, bool>>?)null, ct).ConfigureAwait(false);
     }
 }

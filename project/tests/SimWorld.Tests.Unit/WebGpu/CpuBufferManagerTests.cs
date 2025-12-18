@@ -8,13 +8,19 @@ namespace SimWorld.Tests.Unit.WebGpu;
 /// <summary>
 /// Tests for the CPU fallback buffer manager (RFC-013).
 /// </summary>
-public class CpuBufferManagerTests
+public sealed class CpuBufferManagerTests : IDisposable
 {
     private readonly CpuBufferManager _bufferManager;
 
     public CpuBufferManagerTests()
     {
         _bufferManager = new CpuBufferManager(NullLogger<CpuBufferManager>.Instance);
+    }
+
+    public void Dispose()
+    {
+        _bufferManager.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     [Fact]

@@ -9,7 +9,7 @@ namespace SimWorld.Tests.Unit.WebGpu;
 /// <summary>
 /// Tests for the CPU fallback GPU job scheduler (RFC-013).
 /// </summary>
-public class CpuJobSchedulerTests
+public sealed class CpuJobSchedulerTests : IDisposable
 {
     private readonly CpuBufferManager _bufferManager;
     private readonly CpuJobScheduler _scheduler;
@@ -18,6 +18,12 @@ public class CpuJobSchedulerTests
     {
         _bufferManager = new CpuBufferManager(NullLogger<CpuBufferManager>.Instance);
         _scheduler = new CpuJobScheduler(_bufferManager, NullLogger<CpuJobScheduler>.Instance);
+    }
+
+    public void Dispose()
+    {
+        _bufferManager.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     [Fact]

@@ -69,7 +69,7 @@ public sealed class SchemaLoadingHostedServiceTests : IDisposable
         var loader = new SchemaRegistryLoader(registry);
         var config = new TestSchemaDirectoryConfiguration
         {
-            EventsSchemaDirectory = null,
+            EventsSchemaDirectory = string.Empty,
             EntitiesSchemaDirectory = _entitiesDir
         };
 
@@ -142,7 +142,7 @@ public sealed class SchemaLoadingHostedServiceTests : IDisposable
         var loader = new SchemaRegistryLoader(registry);
         var config = new TestSchemaDirectoryConfiguration
         {
-            EventsSchemaDirectory = null,
+            EventsSchemaDirectory = string.Empty,
             EntitiesSchemaDirectory = null
         };
 
@@ -168,7 +168,7 @@ public sealed class SchemaLoadingHostedServiceTests : IDisposable
         };
 
         var service = new SchemaLoadingHostedService(registry, loader, config);
-        var cts = new CancellationTokenSource();
+        using var cts = new CancellationTokenSource();
         cts.Cancel();
 
         // Act & Assert - may throw or return early, but should not hang

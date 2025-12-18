@@ -1,5 +1,5 @@
 using ArangoDB.Client;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 
 namespace SimWorld.Storage.ArangoDB;
 

@@ -4,7 +4,9 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Ecs;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Space;
+using SimWorld.Climate.Abstractions;
+using SimWorld.Spatial.Abstractions;
+using World = SimWorld.Abstractions.World;
 
 namespace SimWorld.Climate.Ecs.Systems;
 

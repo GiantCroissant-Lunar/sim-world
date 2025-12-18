@@ -49,7 +49,15 @@ public class HydrologySignificancePolicy : ISignificancePolicy
             }
             return true;
         }
-        catch
+        catch (JsonException)
+        {
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return true;
+        }
+        catch (NotSupportedException)
         {
             return true;
         }

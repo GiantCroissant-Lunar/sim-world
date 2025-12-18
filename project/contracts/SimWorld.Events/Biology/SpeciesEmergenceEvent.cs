@@ -1,7 +1,6 @@
 using SimWorld.Abstractions;
 using SimWorld.Species.Abstractions;
-using SimWorld.Abstractions.Primordial;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time;
 
 namespace SimWorld.Events.Biology;
@@ -15,7 +14,7 @@ public record SpeciesEmergenceEvent
     /// <summary>
     /// Type of species that emerged.
     /// </summary>
-    public required SpeciesType Type { get; init; }
+    public required string Type { get; init; }
 
     /// <summary>
     /// Primordial "true name" for this species.

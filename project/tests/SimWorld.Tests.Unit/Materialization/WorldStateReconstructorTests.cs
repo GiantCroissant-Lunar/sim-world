@@ -281,6 +281,9 @@ public sealed class WorldStateReconstructorTests
             JsonDocument payload,
             long tick,
             string? causalEventId = null,
+            string? causalChainId = null,
+            string? description = null,
+            int? significanceScore = null,
             CancellationToken cancellationToken = default)
         {
             throw new NotImplementedException();
@@ -359,6 +362,11 @@ public sealed class WorldStateReconstructorTests
         }
 
         public Task<IReadOnlyDictionary<string, string>> GetChainHeadsAsync(string worldId, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IReadOnlyList<SimWorld.Storage.DomainHead>> GetDomainHeadsAsync(string worldId, long canonicalTick, CancellationToken cancellationToken = default)
         {
             throw new NotImplementedException();
         }

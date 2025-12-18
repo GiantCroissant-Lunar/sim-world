@@ -3,7 +3,7 @@ using System.Text.Json;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.EventSourcing;
 using SimWorld.Abstractions.Events;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.EventSourcing;
 using AbstractionsWorldEvent = SimWorld.Abstractions.WorldEvent;
 using WorldEvent = SimWorld.Abstractions.WorldEvent;

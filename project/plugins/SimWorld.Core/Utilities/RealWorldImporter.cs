@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 
 namespace SimWorld.Core.Utilities;
 

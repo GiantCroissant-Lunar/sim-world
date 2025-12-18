@@ -1,5 +1,6 @@
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Climate.Abstractions;
+using SimWorld.Spatial.Abstractions;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Space;

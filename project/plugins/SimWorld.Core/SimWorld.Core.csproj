@@ -12,9 +12,11 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.Contracts.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Species\SimWorld.Species.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language.Primordial\SimWorld.Language.Primordial.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Spatial\SimWorld.Spatial.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Species\SimWorld.Species.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Text\SimWorld.Text.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.WorldCreation\SimWorld.WorldCreation.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />

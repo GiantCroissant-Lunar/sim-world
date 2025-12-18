@@ -7,31 +7,31 @@ using Spectre.Console.Cli;
 
 namespace SimWorld.Console.Command.Commands;
 
+public sealed class SchemaShowCommandSettings : CommandSettings
+{
+    [CommandArgument(0, "<EVENT_TYPE>")]
+    [Description("The event type to show (e.g., Speciation, Genesis)")]
+    public string EventType { get; set; } = string.Empty;
+
+    [CommandOption("-v|--version <VERSION>")]
+    [Description("Specific version to show (default: latest)")]
+    public int? Version { get; set; }
+
+    [CommandOption("-d|--directory <PATH>")]
+    [Description("Directory containing schema files (default: ./schemas)")]
+    public string SchemasDirectory { get; set; } = "schemas";
+
+    [CommandOption("--json")]
+    [Description("Output raw JSON schema")]
+    public bool OutputJson { get; set; }
+}
+
 /// <summary>
 /// Shows details of a specific schema.
 /// </summary>
-public sealed class SchemaShowCommand : Command<SchemaShowCommand.Settings>
+public sealed class SchemaShowCommand : Command<SchemaShowCommandSettings>
 {
-    public sealed class Settings : CommandSettings
-    {
-        [CommandArgument(0, "<EVENT_TYPE>")]
-        [Description("The event type to show (e.g., Speciation, Genesis)")]
-        public string EventType { get; set; } = string.Empty;
-
-        [CommandOption("-v|--version <VERSION>")]
-        [Description("Specific version to show (default: latest)")]
-        public int? Version { get; set; }
-
-        [CommandOption("-d|--directory <PATH>")]
-        [Description("Directory containing schema files (default: ./schemas)")]
-        public string SchemasDirectory { get; set; } = "schemas";
-
-        [CommandOption("--json")]
-        [Description("Output raw JSON schema")]
-        public bool OutputJson { get; set; }
-    }
-
-    public override int Execute(CommandContext context, Settings settings)
+    public override int Execute(CommandContext context, SchemaShowCommandSettings settings)
     {
         using var cliContext = new CliContext();
 
@@ -127,7 +127,7 @@ public sealed class SchemaShowCommand : Command<SchemaShowCommand.Settings>
         _ => severity.ToString()
     };
 
-    private static void OutputJsonSchema(Settings settings, string eventType, int version)
+    private static void OutputJsonSchema(SchemaShowCommandSettings settings, string eventType, int version)
     {
         // Try to read the actual schema file
         var eventsDir = Path.Combine(settings.SchemasDirectory, "events");

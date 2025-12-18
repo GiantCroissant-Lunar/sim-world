@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using SimWorld.Text;
 
 namespace SimWorld.Core.Services;

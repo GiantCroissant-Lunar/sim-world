@@ -7,4 +7,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <PlateSharedRoot>$(MSBuildThisFileDirectory)..\..\plate-shared\</PlateSharedRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(PlateSharedRoot)dotnet\source-generators\Resilience.Decorator.Set\Resilience.Decorator\Resilience.Decorator.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+
+    <ProjectReference Include="$(PlateSharedRoot)dotnet\source-generators\Resilience.Decorator.Set\Resilience.Decorator.Attributes\Resilience.Decorator.Attributes.csproj" />
+
+    <ProjectReference Include="$(PlateSharedRoot)dotnet\src\Plate.Resilience.Abstractions\Plate.Resilience.Abstractions.csproj"
+                      Condition="'$(TargetFramework)' != 'netstandard2.0'" />
+  </ItemGroup>
 </Project>

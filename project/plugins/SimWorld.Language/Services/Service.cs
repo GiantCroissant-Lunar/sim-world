@@ -245,7 +245,7 @@ public sealed class Service : IService
         foreach (var lexeme in lexemes)
         {
             ct.ThrowIfCancellationRequested();
-            var newPhonology = _soundChangeEngine.Apply(lexeme.AbstractPhonology, rule);
+            var newPhonology = _soundChangeEngine.ApplyRule(lexeme.AbstractPhonology, rule);
             if (newPhonology != lexeme.AbstractPhonology)
             {
                 var updated = lexeme with

@@ -1,12 +1,15 @@
 using SimWorld.Geology.Abstractions;
 
+using GeologyPlate = SimWorld.Geology.Abstractions.Plate;
+
 namespace SimWorld.Geology.Services;
 
+[global::Plate.SCG.Resilience.Decorator.Attributes.Resilient("simworld.geology.service")]
 public interface IService
 {
-    Task<Plate?> GetPlateByIdAsync(string plateId, CancellationToken ct = default);
+    Task<GeologyPlate?> GetPlateByIdAsync(string plateId, CancellationToken ct = default);
 
-    IAsyncEnumerable<Plate> GetPlatesByWorldAsync(string worldId, CancellationToken ct = default);
+    IAsyncEnumerable<GeologyPlate> GetPlatesByWorldAsync(string worldId, CancellationToken ct = default);
 
     Task<GeologyRegionData?> GetRegionDataAsync(string regionId, CancellationToken ct = default);
 
@@ -31,7 +34,7 @@ public interface IService
         double maxElevation,
         CancellationToken ct = default);
 
-    Task<Plate> CreatePlateAsync(
+    Task<GeologyPlate> CreatePlateAsync(
         string worldId,
         double centerLat,
         double centerLon,

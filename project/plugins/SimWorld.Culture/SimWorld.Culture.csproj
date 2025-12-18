@@ -8,7 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.csproj" />
     <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Events\SimWorld.Events.csproj" />
   </ItemGroup>

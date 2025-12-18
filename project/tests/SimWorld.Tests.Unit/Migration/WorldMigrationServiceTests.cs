@@ -235,6 +235,9 @@ public class WorldMigrationServiceTests
             JsonDocument payload,
             long tick,
             string? causalEventId = null,
+            string? causalChainId = null,
+            string? description = null,
+            int? significanceScore = null,
             CancellationToken cancellationToken = default)
         {
             var evt = new WorldEvent
@@ -251,7 +254,10 @@ public class WorldMigrationServiceTests
                 PreviousHash = _events.LastOrDefault()?.Hash ?? "",
                 Hash = Guid.NewGuid().ToString("N"),
                 Payload = payload,
-                CausalEventId = causalEventId
+                CausalEventId = causalEventId,
+                CausalChainId = causalChainId,
+                Description = description,
+                SignificanceScore = significanceScore
             };
             _events.Add(evt);
             return Task.FromResult(evt);
@@ -296,6 +302,20 @@ public class WorldMigrationServiceTests
             return Task.FromResult<IReadOnlyDictionary<string, string>>(heads);
         }
 
+        public Task<IReadOnlyList<SimWorld.Storage.DomainHead>> GetDomainHeadsAsync(string worldId, long canonicalTick, CancellationToken cancellationToken = default)
+        {
+            var heads = _events
+                .Where(e => e.WorldId == worldId && e.Tick <= canonicalTick)
+                .GroupBy(e => e.DomainLayer)
+                .Select(g => g.OrderByDescending(e => e.Tick).First())
+                .Where(e => !string.IsNullOrWhiteSpace(e.Hash))
+                .Select(e => new SimWorld.Storage.DomainHead { DomainLayer = e.DomainLayer, HeadHash = e.Hash, HeadTick = e.Tick })
+                .OrderBy(h => h.DomainLayer, StringComparer.Ordinal)
+                .ToList();
+
+            return Task.FromResult<IReadOnlyList<SimWorld.Storage.DomainHead>>(heads);
+        }
+
         public Task<string> ComputeWorldHashAsync(string worldId, CancellationToken cancellationToken = default)
         {
             return Task.FromResult("test_world_hash");
@@ -303,7 +323,7 @@ public class WorldMigrationServiceTests
 
         public Task<WorldEvent> CreateGenesisAsync(string worldId, ulong seed, JsonDocument parameters, CancellationToken cancellationToken = default)
         {
-            return AppendAsync(worldId, "Genesis", "World", "World", worldId, parameters, 0, null, cancellationToken);
+            return AppendAsync(worldId, "Genesis", "World", "World", worldId, parameters, 0, null, null, null, null, cancellationToken);
         }
     }
 }

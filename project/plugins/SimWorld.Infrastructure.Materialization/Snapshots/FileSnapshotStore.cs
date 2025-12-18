@@ -1,6 +1,7 @@
 using System;
 using SimWorld.Time.Primitives;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -173,7 +174,7 @@ public sealed class FileSnapshotStore : ISnapshotStore
         => Path.Combine(_rootDirectory, worldId);
 
     private static string GetSnapshotDirectory(string worldId, CanonicalTick tick)
-        => Path.Combine(worldId, tick.Value.ToString("D20"));
+        => Path.Combine(worldId, tick.Value.ToString("D20", CultureInfo.InvariantCulture));
 
     private static string BuildSnapshotId(string worldId, CanonicalTick tick)
         => $"snapshot_{worldId}_{tick.Value}";

@@ -179,7 +179,7 @@ public sealed class WorldCompatibilityCheckerTests
 
         var report = checker.GetDetailedReport(metadata);
 
-        var eventInfo = report.EventTypes.First();
+        var eventInfo = report.EventTypes[0];
         // Should be the highest severity across all versions between 1 and 4
         Assert.Equal(SchemaChangeSeverity.MigrationRequired, eventInfo.Severity);
     }

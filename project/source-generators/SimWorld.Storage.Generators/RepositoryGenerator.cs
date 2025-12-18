@@ -31,7 +31,9 @@ namespace SimWorld.Storage.Generators;
 public sealed class RepositoryGenerator : IIncrementalGenerator
 {
     private const string ArangoRepositoryAttributeName = "SimWorld.Storage.Attributes.ArangoRepositoryAttribute";
+    private const string RepositoryAttributeName = "SimWorld.Storage.Attributes.RepositoryAttribute";
     private const string AqlQueryAttributeName = "SimWorld.Storage.Attributes.AqlQueryAttribute";
+    private const string QueryAttributeName = "SimWorld.Storage.Attributes.QueryAttribute";
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -120,12 +122,16 @@ namespace SimWorld.Storage.Generators
         if (typeSymbol is null)
             return null;
 
-        // Find [ArangoRepository] attribute
-        var arangoRepoAttr = typeSymbol.GetAttributes()
-            .FirstOrDefault(a => a.AttributeClass?.ToDisplayString() == ArangoRepositoryAttributeName);
+        // Find [ArangoRepository] or [Repository] attribute
+        var repoAttr = typeSymbol.GetAttributes()
+            .FirstOrDefault(a =>
+                a.AttributeClass?.ToDisplayString() == ArangoRepositoryAttributeName ||
+                a.AttributeClass?.ToDisplayString() == RepositoryAttributeName);
 
-        if (arangoRepoAttr is null)
+        if (repoAttr is null)
             return null;
+
+        var isNewAttribute = repoAttr.AttributeClass?.ToDisplayString() == RepositoryAttributeName;
 
         // Extract attribute arguments
         string? collection = null;
@@ -136,7 +142,7 @@ namespace SimWorld.Storage.Generators
         string keyProperty = "Key";
         string worldIdProperty = "WorldId";
 
-        foreach (var namedArg in arangoRepoAttr.NamedArguments)
+        foreach (var namedArg in repoAttr.NamedArguments)
         {
             switch (namedArg.Key)
             {
@@ -170,12 +176,17 @@ namespace SimWorld.Storage.Generators
         // Default mapper name if not specified
         mapperType ??= $"{domainType.Name}Mapper";
 
-        // Extract custom query methods
+        // Extract custom query methods (support both [AqlQuery] and [Query] attributes)
         var customQueries = new List<CustomQueryModel>();
         foreach (var member in typeSymbol.GetMembers().OfType<IMethodSymbol>())
         {
+            // Check for [AqlQuery] attribute (legacy)
             var aqlAttr = member.GetAttributes()
                 .FirstOrDefault(a => a.AttributeClass?.ToDisplayString() == AqlQueryAttributeName);
+
+            // Check for [Query] attribute (new provider-agnostic)
+            var queryAttr = member.GetAttributes()
+                .FirstOrDefault(a => a.AttributeClass?.ToDisplayString() == QueryAttributeName);
 
             if (aqlAttr is not null)
             {
@@ -187,6 +198,50 @@ namespace SimWorld.Storage.Generators
                     if (namedArg.Key == "MapResults")
                         mapResults = namedArg.Value.Value is bool b && b;
                 }
+
+                if (query is not null)
+                {
+                    customQueries.Add(new CustomQueryModel
+                    {
+                        MethodName = member.Name,
+                        Query = query,
+                        MapResults = mapResults,
+                        ReturnType = member.ReturnType.ToDisplayString(),
+                        Parameters = member.Parameters.Select(p => new ParameterModel
+                        {
+                            Name = p.Name,
+                            Type = p.Type.ToDisplayString(),
+                            HasDefaultValue = p.HasExplicitDefaultValue,
+                            DefaultValue = p.HasExplicitDefaultValue ? FormatDefaultValue(p) : null
+                        }).ToList()
+                    });
+                }
+            }
+            else if (queryAttr is not null)
+            {
+                // New [Query] attribute - extract Filter or AqlQuery
+                string? filter = null;
+                string? aqlQuery = null;
+                var mapResults = true;
+
+                foreach (var namedArg in queryAttr.NamedArguments)
+                {
+                    switch (namedArg.Key)
+                    {
+                        case "Filter":
+                            filter = namedArg.Value.Value as string;
+                            break;
+                        case "AqlQuery":
+                            aqlQuery = namedArg.Value.Value as string;
+                            break;
+                        case "MapResults":
+                            mapResults = namedArg.Value.Value is bool b && b;
+                            break;
+                    }
+                }
+
+                // Use AqlQuery if provided, otherwise convert Filter to AQL
+                var query = aqlQuery ?? ConvertFilterToAql(filter, collection);
 
                 if (query is not null)
                 {
@@ -245,6 +300,19 @@ namespace SimWorld.Storage.Generators
         if (value is bool b)
             return b ? "true" : "false";
         return value.ToString();
+    }
+
+    /// <summary>
+    /// Converts a provider-agnostic filter expression to AQL.
+    /// Filter format: "doc.PropertyName == @parameterName"
+    /// </summary>
+    private static string? ConvertFilterToAql(string? filter, string? collection)
+    {
+        if (string.IsNullOrWhiteSpace(filter) || string.IsNullOrWhiteSpace(collection))
+            return null;
+
+        // Convert "doc.Status == @status" to AQL: "FOR doc IN collection FILTER doc.Status == @status RETURN doc"
+        return $"FOR doc IN {collection} FILTER {filter} RETURN doc";
     }
 
     private static void Execute(

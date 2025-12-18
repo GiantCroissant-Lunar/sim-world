@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using SimWorld.Time;
 using SimWorld.Ecs;

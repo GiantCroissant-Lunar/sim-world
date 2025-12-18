@@ -51,13 +51,13 @@ public sealed class PhysicalWorld : SimWorldBase, IPhysicalWorld
     public int EpochsPerCycle { get; set; } = 10;
 
     /// <inheritdoc />
-    public override async Task<IReadOnlyList<WorldEvent>> StepAsync(CancellationToken ct = default)
+    public override Task<IReadOnlyList<WorldEvent>> StepAsync(CancellationToken ct = default)
     {
         ThrowIfDisposed();
 
         if (!IsEnabled)
         {
-            return Array.Empty<WorldEvent>();
+            return Task.FromResult<IReadOnlyList<WorldEvent>>(Array.Empty<WorldEvent>());
         }
 
         var events = new List<WorldEvent>();
@@ -70,11 +70,11 @@ public sealed class PhysicalWorld : SimWorldBase, IPhysicalWorld
 
         _logger?.LogDebug("Physical world stepped to tick {Tick}", CurrentTick);
 
-        return events;
+        return Task.FromResult<IReadOnlyList<WorldEvent>>(events);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<WorldEvent>> InitializeHeightfieldAsync(CancellationToken ct = default)
+    public Task<IReadOnlyList<WorldEvent>> InitializeHeightfieldAsync(CancellationToken ct = default)
     {
         ThrowIfDisposed();
 
@@ -83,7 +83,7 @@ public sealed class PhysicalWorld : SimWorldBase, IPhysicalWorld
         if (_terrainConfig == null)
         {
             _logger?.LogDebug("No terrain config provided, skipping heightfield initialization");
-            return events;
+            return Task.FromResult<IReadOnlyList<WorldEvent>>(events);
         }
 
         // Emit initialization event based on terrain source
@@ -118,6 +118,6 @@ public sealed class PhysicalWorld : SimWorldBase, IPhysicalWorld
 
         _logger?.LogInformation("Initialized heightfield from {TerrainSource}", _terrainConfig.TerrainSource);
 
-        return events;
+        return Task.FromResult<IReadOnlyList<WorldEvent>>(events);
     }
 }

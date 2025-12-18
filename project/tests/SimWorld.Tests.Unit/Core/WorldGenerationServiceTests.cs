@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Species.Abstractions;
-using SimWorld.Abstractions.Primordial;
-using SimWorld.Abstractions.Space;
+using SimWorld.Language.Primordial;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using SimWorld.Core.Services;
 using SimWorld.Core.Utilities;
 using SimWorld.Text;
-using SpaceTerrainType = SimWorld.Abstractions.Space.TerrainType;
+using SpaceTerrainType = SimWorld.Spatial.Abstractions.TerrainType;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Core;
@@ -134,7 +134,7 @@ public sealed class WorldGenerationServiceTests
         var worldId = "world_species";
         var request = new SpeciesGenerationRequest(
             Id: "species_1",
-            Type: SimWorld.Abstractions.Primordial.SpeciesType.Bird,
+            Type: SpeciesType.Bird,
             Characteristics: new SpeciesCharacteristics(),
             Behavior: new SpeciesBehavior(),
             PreferredHabitats: new[] { "forest" },
@@ -170,7 +170,7 @@ public sealed class WorldGenerationServiceTests
         {
             new(
                 Id: "s1",
-                Type: SimWorld.Abstractions.Primordial.SpeciesType.Mammal,
+                Type: SpeciesType.Mammal,
                 Characteristics: new SpeciesCharacteristics(),
                 Behavior: new SpeciesBehavior(),
                 PreferredHabitats: new[] { "plains" },
@@ -179,7 +179,7 @@ public sealed class WorldGenerationServiceTests
                 IsAquatic: false),
             new(
                 Id: "s2",
-                Type: SimWorld.Abstractions.Primordial.SpeciesType.Fish,
+                Type: SpeciesType.Fish,
                 Characteristics: new SpeciesCharacteristics(),
                 Behavior: new SpeciesBehavior(),
                 PreferredHabitats: new[] { "ocean" },

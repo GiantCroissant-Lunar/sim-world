@@ -278,7 +278,7 @@ public sealed class MultiWorldOrchestratorTests
     {
         // Arrange
         var orchestrator = CreateOrchestrator();
-        var cts = new CancellationTokenSource();
+        using var cts = new CancellationTokenSource();
         cts.Cancel();
 
         // Act

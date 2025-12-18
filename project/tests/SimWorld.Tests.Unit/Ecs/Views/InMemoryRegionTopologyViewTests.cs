@@ -182,7 +182,7 @@ public sealed class InMemoryRegionTopologyViewTests
     }
 
     [Fact]
-    public void AddNeighborRelationship_CreatessBidirectionalRelationship()
+    public async Task AddNeighborRelationship_CreatessBidirectionalRelationship()
     {
         // Arrange
         var view = new InMemoryRegionTopologyView();
@@ -193,8 +193,8 @@ public sealed class InMemoryRegionTopologyViewTests
         view.AddNeighborRelationship("r1", "r2");
 
         // Assert - Both directions work
-        var r1Neighbors = view.GetNeighborsAsync("r1").Result;
-        var r2Neighbors = view.GetNeighborsAsync("r2").Result;
+        var r1Neighbors = await view.GetNeighborsAsync("r1");
+        var r2Neighbors = await view.GetNeighborsAsync("r2");
 
         Assert.Single(r1Neighbors);
         Assert.Single(r2Neighbors);

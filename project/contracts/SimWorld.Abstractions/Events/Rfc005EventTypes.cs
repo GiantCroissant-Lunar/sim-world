@@ -4,6 +4,7 @@ namespace SimWorld.Abstractions.Events;
 /// Standard event type constants for RFC-005 Geology, Climate, and Hydrology events.
 /// These complement the existing event types defined in the WorldEvent schema.
 /// </summary>
+#pragma warning disable CA1034 // Nested types should not be visible
 public static class Rfc005EventTypes
 {
     /// <summary>

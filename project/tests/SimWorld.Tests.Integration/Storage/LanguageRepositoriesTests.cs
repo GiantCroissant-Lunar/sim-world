@@ -42,6 +42,10 @@ public sealed class LanguageRepositoriesTests
 
     private static void EnsureLanguageCollections(ArangoDbContext context)
     {
+        _ = LexemeDerivesFromEdgeTypeAnchor;
+        _ = OrthFormOfEdgeTypeAnchor;
+        _ = GlyphEvolvesFromEdgeTypeAnchor;
+
         using var db = context.CreateDatabase();
 
         EnsureCollectionExists(db, "languages");
@@ -203,6 +207,10 @@ public sealed class LanguageRepositoriesTests
         [DocumentProperty(Identifier = IdentifierType.EdgeTo)]
         public string To { get; set; } = string.Empty;
     }
+
+    private static readonly LexemeDerivesFromEdge LexemeDerivesFromEdgeTypeAnchor = new();
+    private static readonly OrthFormOfEdge OrthFormOfEdgeTypeAnchor = new();
+    private static readonly GlyphEvolvesFromEdge GlyphEvolvesFromEdgeTypeAnchor = new();
 
     [Fact]
     public async Task LanguageRepository_Create_and_Get_round_trip_when_enabled()

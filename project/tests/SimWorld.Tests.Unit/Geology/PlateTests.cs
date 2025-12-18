@@ -1,7 +1,8 @@
 using SimWorld.Geology.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using Xunit;
+using GeologyPlate = SimWorld.Geology.Abstractions.Plate;
 
 namespace SimWorld.Tests.Unit.Geology;
 
@@ -14,7 +15,7 @@ public class PlateTests
     public void Plate_ModelConstruction_WithValidData_Succeeds()
     {
         // Arrange & Act
-        var plate = new Plate
+        var plate = new GeologyPlate
         {
             Id = "plate_001",
             WorldId = "world_test",
@@ -50,7 +51,7 @@ public class PlateTests
         );
 
         // Act
-        var plate = new Plate
+        var plate = new GeologyPlate
         {
             Id = "plate_oceanic_001",
             WorldId = "world_earth_like",
@@ -72,7 +73,7 @@ public class PlateTests
     public void Plate_WithEmptyBoundaryList_IsValid()
     {
         // Arrange & Act
-        var plate = new Plate
+        var plate = new GeologyPlate
         {
             Id = "plate_new",
             WorldId = "world_001",
@@ -92,7 +93,7 @@ public class PlateTests
     public void Plate_RecordEquality_WorksCorrectly()
     {
         // Arrange
-        var plate1 = new Plate
+        var plate1 = new GeologyPlate
         {
             Id = "plate_001",
             WorldId = "world_001",
@@ -104,7 +105,7 @@ public class PlateTests
             BoundaryIds = new List<string> { "boundary_a" }
         };
 
-        var plate2 = new Plate
+        var plate2 = new GeologyPlate
         {
             Id = "plate_001",
             WorldId = "world_001",

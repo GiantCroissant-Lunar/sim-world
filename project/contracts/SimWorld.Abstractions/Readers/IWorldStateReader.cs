@@ -1,5 +1,5 @@
 using SimWorld.Time.Primitives;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Abstractions;
 using ISpeciesReader = SimWorld.Species.Abstractions.Readers.ISpeciesReader;
 

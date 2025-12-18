@@ -1,4 +1,6 @@
+using System;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Causality;
@@ -9,6 +11,8 @@ using SimWorld.Ecs.StateBuilder;
 using SimWorld.Ecs.Views;
 using SimWorld.Ecs.Worlds;
 using SimWorld.Time;
+using Plate.Resilience;
+using Plate.Resilience.Polly;
 
 namespace SimWorld.Ecs;
 
@@ -29,6 +33,59 @@ public static class MultiWorldServiceCollectionExtensions
         string worldId,
         MultiWorldSimulationConfig? config = null)
     {
+        services.TryAddSingleton<IResilienceService, PollyResilienceService>();
+        services.TryAddSingleton(sp =>
+        {
+            var policyRegistry = new ResiliencePolicyRegistry();
+            policyRegistry.SetPolicy("simworld.climate.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 2,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(50)
+            });
+            policyRegistry.SetPolicy("simworld.culture.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(50)
+            });
+            policyRegistry.SetPolicy("simworld.geology.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.hydrology.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.language.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(50)
+            });
+            policyRegistry.SetPolicy("simworld.political.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.settlement.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.species.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.time.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 0,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(0)
+            });
+            return policyRegistry;
+        });
+        services.TryAddSingleton<IResiliencePolicyProvider>(sp => sp.GetRequiredService<ResiliencePolicyRegistry>());
+
         // Register tick mapper
         services.AddSingleton<ITickMapper, TickMapper>();
 
@@ -134,6 +191,59 @@ public static class MultiWorldServiceCollectionExtensions
         string worldId,
         MultiWorldSimulationConfig? config)
     {
+        services.TryAddSingleton<IResilienceService, PollyResilienceService>();
+        services.TryAddSingleton(sp =>
+        {
+            var policyRegistry = new ResiliencePolicyRegistry();
+            policyRegistry.SetPolicy("simworld.climate.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 2,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(50)
+            });
+            policyRegistry.SetPolicy("simworld.culture.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(50)
+            });
+            policyRegistry.SetPolicy("simworld.geology.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.hydrology.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.language.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(50)
+            });
+            policyRegistry.SetPolicy("simworld.political.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.settlement.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.species.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 1,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(100)
+            });
+            policyRegistry.SetPolicy("simworld.time.service", new ResiliencePolicyOptions
+            {
+                RetryCount = 0,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(0)
+            });
+            return policyRegistry;
+        });
+        services.TryAddSingleton<IResiliencePolicyProvider>(sp => sp.GetRequiredService<ResiliencePolicyRegistry>());
+
         // Register worlds
         services.AddSingleton<IPhysicalWorld>(sp =>
         {

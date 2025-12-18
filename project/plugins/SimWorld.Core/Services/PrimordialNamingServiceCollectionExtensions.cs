@@ -1,6 +1,6 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using SimWorld.Core.Primordial;
 using SimWorld.Text;
 using SimWorld.Text.Tracery;

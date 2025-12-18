@@ -1,4 +1,4 @@
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 
 namespace SimWorld.Text;
 

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using SimWorld.Console.Command.Infrastructure;
 using SimWorld.Events.Versioning;
 using Spectre.Console;
@@ -6,39 +7,39 @@ using Spectre.Console.Cli;
 
 namespace SimWorld.Console.Command.Commands;
 
+public sealed class MigrateCommandSettings : CommandSettings
+{
+    [CommandArgument(0, "<WORLD_ID>")]
+    [Description("The world ID to migrate")]
+    public string WorldId { get; set; } = string.Empty;
+
+    [CommandOption("-d|--directory <PATH>")]
+    [Description("Directory containing schema files (default: ./schemas)")]
+    public string SchemasDirectory { get; set; } = "schemas";
+
+    [CommandOption("--dry-run")]
+    [Description("Preview migration without making changes")]
+    public bool DryRun { get; set; }
+
+    [CommandOption("--from <VERSION>")]
+    [Description("Source version (e.g., 1.0.0)")]
+    public string? FromVersion { get; set; }
+
+    [CommandOption("--to <VERSION>")]
+    [Description("Target version (e.g., 2.0.0)")]
+    public string? ToVersion { get; set; }
+
+    [CommandOption("-m|--metadata <PATH>")]
+    [Description("Path to world metadata file")]
+    public string? MetadataPath { get; set; }
+}
+
 /// <summary>
 /// Migrates a world to the latest schema versions.
 /// </summary>
-public sealed class MigrateCommand : Command<MigrateCommand.Settings>
+public sealed class MigrateCommand : Command<MigrateCommandSettings>
 {
-    public sealed class Settings : CommandSettings
-    {
-        [CommandArgument(0, "<WORLD_ID>")]
-        [Description("The world ID to migrate")]
-        public string WorldId { get; set; } = string.Empty;
-
-        [CommandOption("-d|--directory <PATH>")]
-        [Description("Directory containing schema files (default: ./schemas)")]
-        public string SchemasDirectory { get; set; } = "schemas";
-
-        [CommandOption("--dry-run")]
-        [Description("Preview migration without making changes")]
-        public bool DryRun { get; set; }
-
-        [CommandOption("--from <VERSION>")]
-        [Description("Source version (e.g., 1.0.0)")]
-        public string? FromVersion { get; set; }
-
-        [CommandOption("--to <VERSION>")]
-        [Description("Target version (e.g., 2.0.0)")]
-        public string? ToVersion { get; set; }
-
-        [CommandOption("-m|--metadata <PATH>")]
-        [Description("Path to world metadata file")]
-        public string? MetadataPath { get; set; }
-    }
-
-    public override int Execute(CommandContext context, Settings settings)
+    public override int Execute(CommandContext context, MigrateCommandSettings settings)
     {
         using var cliContext = new CliContext();
 
@@ -108,7 +109,17 @@ public sealed class MigrateCommand : Command<MigrateCommand.Settings>
             var metadata = System.Text.Json.JsonSerializer.Deserialize<WorldMetadata>(json);
             return metadata;
         }
-        catch (Exception ex)
+        catch (System.IO.IOException ex)
+        {
+            AnsiConsole.MarkupLine($"[red]Error:[/] Failed to load metadata: {ex.Message}");
+            return null;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            AnsiConsole.MarkupLine($"[red]Error:[/] Failed to load metadata: {ex.Message}");
+            return null;
+        }
+        catch (System.Text.Json.JsonException ex)
         {
             AnsiConsole.MarkupLine($"[red]Error:[/] Failed to load metadata: {ex.Message}");
             return null;
@@ -208,7 +219,7 @@ public sealed class MigrateCommand : Command<MigrateCommand.Settings>
                 plan.EventType,
                 $"v{plan.FromVersion}",
                 $"v{plan.ToVersion}",
-                plan.Steps.Count.ToString(),
+                plan.Steps.Count.ToString(CultureInfo.InvariantCulture),
                 severityDisplay);
         }
 

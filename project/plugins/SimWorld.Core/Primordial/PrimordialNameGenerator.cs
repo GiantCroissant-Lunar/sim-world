@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SimWorld.Abstractions.Primordial;
-using SimWorld.Abstractions.Space;
+using SimWorld.Language.Primordial;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time;
-using SpaceTerrainType = SimWorld.Abstractions.Space.TerrainType;
+using SpaceTerrainType = SimWorld.Spatial.Abstractions.TerrainType;
 
 namespace SimWorld.Core.Primordial;
 

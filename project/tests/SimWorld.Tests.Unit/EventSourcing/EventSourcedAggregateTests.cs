@@ -56,7 +56,7 @@ public sealed class EventSourcedAggregateTests
     }
 
     [Fact]
-    public void RaiseEvent_StagesEventAndAppliesToState()
+    public void StagesEventAndAppliesToState_WhenRaised()
     {
         var aggregate = new TestAggregate("world-001", "agg-001");
         var evt = CreateEvent("world-001", "agg-001", 1);
@@ -71,7 +71,7 @@ public sealed class EventSourcedAggregateTests
     }
 
     [Fact]
-    public async Task RaiseEvent_Throws_WhenEventIsNull()
+    public async Task Throws_WhenRaisedWithNullEvent()
     {
         var aggregate = new TestAggregate("world-001", "agg-001");
 

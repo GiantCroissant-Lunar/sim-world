@@ -1,8 +1,10 @@
 using SimWorld.Language.Abstractions.Models;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
+using Plate.SCG.Resilience.Decorator.Attributes;
 
 namespace SimWorld.Language.Services;
 
+[Resilient("simworld.language.service")]
 public interface IService
 {
     Task<LanguageModel?> GetLanguageByIdAsync(string languageId, CancellationToken ct = default);

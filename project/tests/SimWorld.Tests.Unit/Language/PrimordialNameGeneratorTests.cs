@@ -1,10 +1,10 @@
 using System;
-using SimWorld.Abstractions.Primordial;
-using SimWorld.Abstractions.Space;
+using SimWorld.Language.Primordial;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Core.Primordial;
 using SimWorld.Time;
 using Xunit;
-using SpaceTerrainType = SimWorld.Abstractions.Space.TerrainType;
+using SpaceTerrainType = SimWorld.Spatial.Abstractions.TerrainType;
 
 namespace SimWorld.Tests.Unit.Language;
 
@@ -28,7 +28,7 @@ public sealed class PrimordialNameGeneratorTests
     [Fact]
     public void GenerateTerrainName_MapsMountainToMountainField_WithoutModifiers()
     {
-        var feature = new TerrainStub(SpaceTerrainType.Mountain, new SimWorld.Abstractions.Space.CanonicalLength(1.0), false, false);
+        var feature = new TerrainStub(SpaceTerrainType.Mountain, new SimWorld.Spatial.Abstractions.CanonicalLength(1.0), false, false);
 
         var g1 = CreateGenerator();
         var terrainName = g1.GenerateTerrainName(feature);
@@ -42,7 +42,7 @@ public sealed class PrimordialNameGeneratorTests
     [Fact]
     public void GenerateTerrainName_AppliesHighAndFireModifiers_ForHighVolcanicMountain()
     {
-        var feature = new TerrainStub(SpaceTerrainType.Mountain, new SimWorld.Abstractions.Space.CanonicalLength(10.0), false, true);
+        var feature = new TerrainStub(SpaceTerrainType.Mountain, new SimWorld.Spatial.Abstractions.CanonicalLength(10.0), false, true);
 
         var g1 = CreateGenerator();
         var terrainName = g1.GenerateTerrainName(feature);
@@ -56,7 +56,7 @@ public sealed class PrimordialNameGeneratorTests
     [Fact]
     public void GenerateTerrainName_AppliesLowAndWaterModifiers_ForLowValleyWithRiver()
     {
-        var feature = new TerrainStub(SpaceTerrainType.Valley, new SimWorld.Abstractions.Space.CanonicalLength(-1.0), true, false);
+        var feature = new TerrainStub(SpaceTerrainType.Valley, new SimWorld.Spatial.Abstractions.CanonicalLength(-1.0), true, false);
 
         var g1 = CreateGenerator();
         var terrainName = g1.GenerateTerrainName(feature);
@@ -71,7 +71,7 @@ public sealed class PrimordialNameGeneratorTests
     public void GenerateTerrainName_UsesTerrainFallback_ForUnknownTerrainType()
     {
         var unknownType = (SpaceTerrainType)999;
-        var feature = new TerrainStub(unknownType, new SimWorld.Abstractions.Space.CanonicalLength(1.0), false, false);
+        var feature = new TerrainStub(unknownType, new SimWorld.Spatial.Abstractions.CanonicalLength(1.0), false, false);
 
         var g1 = CreateGenerator();
         var terrainName = g1.GenerateTerrainName(feature);
@@ -141,7 +141,7 @@ public sealed class PrimordialNameGeneratorTests
 
     private sealed record TerrainStub(
         SpaceTerrainType Type,
-        SimWorld.Abstractions.Space.CanonicalLength Elevation,
+        SimWorld.Spatial.Abstractions.CanonicalLength Elevation,
         bool HasRiver,
         bool IsVolcanic);
 }

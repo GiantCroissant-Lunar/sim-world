@@ -1,4 +1,4 @@
-﻿using Plate.TimeDete.Time.Primitives;
+﻿using SimWorld.Time.Primitives;
 namespace SimWorld.Settlement;
 
 /// <summary>

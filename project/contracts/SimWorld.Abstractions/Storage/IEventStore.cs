@@ -25,6 +25,9 @@ public interface IEventStore
     /// <param name="payload">Event-specific payload data.</param>
     /// <param name="tick">Simulation tick when the event occurred.</param>
     /// <param name="causalEventId">Optional identifier of the immediate upstream event that caused this event.</param>
+    /// <param name="causalChainId">Optional identifier of the causal chain this event belongs to.</param>
+    /// <param name="description">Optional human-readable description of the event.</param>
+    /// <param name="significanceScore">Optional significance score for prioritization or summarization.</param>
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>The persisted <see cref="WorldEvent"/> including computed hash information.</returns>
     Task<WorldEvent> AppendAsync(

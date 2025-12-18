@@ -141,7 +141,9 @@ public sealed class MigrationSystem : BaseSystem
         };
 
         var cultureId = migrationInfo.CultureId; // This would come from tracking
-        if (!string.IsNullOrEmpty(cultureId))
+        if (!string.IsNullOrEmpty(cultureId) &&
+            !string.IsNullOrEmpty(migrationInfo.FromRegion) &&
+            !string.IsNullOrEmpty(migrationInfo.TargetRegion))
         {
             await EmitMigrationEndEventAsync(
                 cultureId,
@@ -163,13 +165,13 @@ public sealed class MigrationSystem : BaseSystem
     /// <param name="cultureId">The culture to query.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Collection of active migrations.</returns>
-    public async Task<IReadOnlyList<MigrationInfo>> GetActiveMigrationsAsync(
+    public Task<IReadOnlyList<MigrationInfo>> GetActiveMigrationsAsync(
         string cultureId,
         CancellationToken cancellationToken = default)
     {
         // In a real implementation, this would query a migration tracking store
         // For now, return empty as we don't persist migration state
-        return Array.Empty<MigrationInfo>().AsReadOnly();
+        return Task.FromResult<IReadOnlyList<MigrationInfo>>(Array.Empty<MigrationInfo>());
     }
 
     /// <summary>

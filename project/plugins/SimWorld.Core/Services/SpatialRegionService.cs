@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using SimWorld.Abstractions.Events;
 using SimWorld.Storage.ArangoDB;
@@ -42,7 +42,7 @@ public class SpatialRegionService : ISpatialRegionService
         RegionId? parentId,
         int level,
         Point2 site,
-        List<Point2> vertices,
+        IReadOnlyList<Point2> vertices,
         RegionType regionType,
         CanonicalTick formedTick,
         CancellationToken cancellationToken = default)
@@ -85,7 +85,7 @@ public class SpatialRegionService : ISpatialRegionService
         {
             EventId = Guid.NewGuid().ToString(),
             WorldId = worldId,
-            EventType = Rfc008EventTypes.Spatial.RegionFormed,
+            EventType = Rfc008EventTypes.SpatialDomain.RegionFormed,
             DomainLayer = "Spatial",
             EntityType = "Region",
             EntityId = region.Id.Value,
@@ -175,7 +175,7 @@ public class SpatialRegionService : ISpatialRegionService
         {
             EventId = Guid.NewGuid().ToString(),
             WorldId = parentRegion.WorldId,
-            EventType = Rfc008EventTypes.Spatial.RegionSplit,
+            EventType = Rfc008EventTypes.SpatialDomain.RegionSplit,
             DomainLayer = "Spatial",
             EntityType = "Region",
             EntityId = parentRegion.Id.Value,
@@ -196,7 +196,7 @@ public class SpatialRegionService : ISpatialRegionService
 
     /// <inheritdoc />
     public async Task<MergeResult> MergeRegionsAsync(
-        List<RegionId> regionIds,
+        IReadOnlyList<RegionId> regionIds,
         RegionId resultRegionId,
         string cause,
         CancellationToken cancellationToken = default)
@@ -249,7 +249,7 @@ public class SpatialRegionService : ISpatialRegionService
         {
             EventId = Guid.NewGuid().ToString(),
             WorldId = sourceRegions[0].WorldId,
-            EventType = Rfc008EventTypes.Spatial.RegionMerge,
+            EventType = Rfc008EventTypes.SpatialDomain.RegionMerge,
             DomainLayer = "Spatial",
             EntityType = "Region",
             EntityId = resultRegionId.Value,
@@ -271,7 +271,7 @@ public class SpatialRegionService : ISpatialRegionService
     /// <inheritdoc />
     public async Task<BoundaryChangeResult> ChangeBoundaryAsync(
         string boundaryId,
-        List<Point2> newEdgeVertices,
+        IReadOnlyList<Point2> newEdgeVertices,
         string cause,
         CancellationToken cancellationToken = default)
     {
@@ -302,7 +302,7 @@ public class SpatialRegionService : ISpatialRegionService
         {
             EventId = Guid.NewGuid().ToString(),
             WorldId = existingBoundary.FromRegionId.Value.Split('_')[1], // Extract worldId from regionId
-            EventType = Rfc008EventTypes.Spatial.BoundaryChange,
+            EventType = Rfc008EventTypes.SpatialDomain.BoundaryChange,
             DomainLayer = "Spatial",
             EntityType = "RegionBoundary",
             EntityId = boundaryId,
@@ -325,7 +325,7 @@ public class SpatialRegionService : ISpatialRegionService
     }
 
     /// <inheritdoc />
-    public async Task<List<RegionId>> GetNeighborsAsync(RegionId regionId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<RegionId>> GetNeighborsAsync(RegionId regionId, CancellationToken cancellationToken = default)
     {
         var region = await _regionRepository.GetByIdAsync(regionId.Value, cancellationToken);
         if (region == null)
@@ -337,7 +337,7 @@ public class SpatialRegionService : ISpatialRegionService
     }
 
     /// <inheritdoc />
-    public async Task<List<RegionId>> GetAncestryAsync(RegionId regionId, int maxDepth = 10, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<RegionId>> GetAncestryAsync(RegionId regionId, int maxDepth = 10, CancellationToken cancellationToken = default)
     {
         var ancestry = new List<RegionId>();
         var currentRegionId = regionId;
@@ -358,7 +358,7 @@ public class SpatialRegionService : ISpatialRegionService
     }
 
     /// <inheritdoc />
-    public async Task<List<RegionId>> GetChildrenAsync(RegionId parentRegionId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<RegionId>> GetChildrenAsync(RegionId parentRegionId, CancellationToken cancellationToken = default)
     {
         var region = await _regionRepository.GetByIdAsync(parentRegionId.Value, cancellationToken);
         if (region == null)

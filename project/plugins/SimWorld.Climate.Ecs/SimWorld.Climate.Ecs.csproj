@@ -6,9 +6,11 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\contracts\SimWorld.Ecs\SimWorld.Ecs.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Climate\SimWorld.Climate.csproj" />
+    <ProjectReference Include="$(PlateSharedRoot)dotnet\src\Plate.Resilience.Abstractions\Plate.Resilience.Abstractions.csproj" />
     <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Events\SimWorld.Events.csproj" />
     <ProjectReference Include="..\..\..\..\plugin-archi\dotnet\PluginArchi.Extensibility.Abstractions\PluginArchi.Extensibility.Abstractions.csproj" />

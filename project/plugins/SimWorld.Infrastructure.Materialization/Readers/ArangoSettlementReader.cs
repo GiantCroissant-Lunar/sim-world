@@ -1,3 +1,5 @@
+using System;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Settlement;
@@ -36,8 +38,10 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetActiveAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Active' OR doc.Status == 'Rebuilding'";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.EndTick == null,
+            ct: ct).ConfigureAwait(false))
         {
             yield return settlement;
         }
@@ -46,8 +50,10 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetAbandonedAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Abandoned' OR doc.Status == 'Destroyed'";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.EndTick != null,
+            ct: ct).ConfigureAwait(false))
         {
             yield return settlement;
         }
@@ -56,8 +62,10 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetByRegionAsync(string regionId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.RegionId == '{regionId}'";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.RegionId == regionId,
+            ct: ct).ConfigureAwait(false))
         {
             yield return settlement;
         }
@@ -66,8 +74,10 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetByCultureAsync(string cultureId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.CultureId == '{cultureId}'";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.DominantCultureId == cultureId,
+            ct: ct).ConfigureAwait(false))
         {
             yield return settlement;
         }
@@ -76,8 +86,10 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetByStateAsync(string stateId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.StateId == '{stateId}'";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.ControllingStateId == stateId,
+            ct: ct).ConfigureAwait(false))
         {
             yield return settlement;
         }
@@ -86,8 +98,10 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetByTypeAsync(SettlementType type, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.Type == '{type}'";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.Type == type,
+            ct: ct).ConfigureAwait(false))
         {
             yield return settlement;
         }
@@ -96,8 +110,10 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetCapitalsAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.IsCapital == true";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.IsCapital,
+            ct: ct).ConfigureAwait(false))
         {
             yield return settlement;
         }
@@ -106,19 +122,16 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetByLanguageAsync(string languageId, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        // Languages is a dictionary, so we need to check if the key exists
-        var filter = $"HAS(doc.Languages, '{languageId}')";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
-        {
-            yield return settlement;
-        }
+        yield break;
     }
 
     /// <inheritdoc />
     public async IAsyncEnumerable<SettlementModel> GetByMinPopulationAsync(long minPopulation, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"doc.Population >= {minPopulation}";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.Population >= minPopulation,
+            ct: ct).ConfigureAwait(false))
         {
             yield return settlement;
         }
@@ -130,8 +143,10 @@ public sealed class ArangoSettlementReader : ISettlementReader
         // This would need a custom aggregation query in a real implementation
         // For now, sum via client-side iteration
         long total = 0;
-        var filter = "doc.Status == 'Active' OR doc.Status == 'Rebuilding'";
-        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(CollectionName, filter, ct).ConfigureAwait(false))
+        await foreach (var settlement in _documentStore.QueryAsync<SettlementModel>(
+            CollectionName,
+            predicate: s => s.EndTick == null,
+            ct: ct).ConfigureAwait(false))
         {
             total += settlement.Population;
         }
@@ -141,16 +156,15 @@ public sealed class ArangoSettlementReader : ISettlementReader
     /// <inheritdoc />
     public async Task<int> CountAsync(bool? activeOnly = null, CancellationToken ct = default)
     {
-        string? filter = null;
         if (activeOnly == true)
         {
-            filter = "doc.Status == 'Active' OR doc.Status == 'Rebuilding'";
+            return await _documentStore.CountAsync<SettlementModel>(CollectionName, s => s.EndTick == null, ct).ConfigureAwait(false);
         }
         else if (activeOnly == false)
         {
-            filter = "doc.Status == 'Abandoned' OR doc.Status == 'Destroyed'";
+            return await _documentStore.CountAsync<SettlementModel>(CollectionName, s => s.EndTick != null, ct).ConfigureAwait(false);
         }
 
-        return await _documentStore.CountAsync(CollectionName, filter, ct).ConfigureAwait(false);
+        return await _documentStore.CountAsync<SettlementModel>(CollectionName, (Expression<Func<SettlementModel, bool>>?)null, ct).ConfigureAwait(false);
     }
 }

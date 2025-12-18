@@ -7,6 +7,8 @@ using ArangoDB.Client;
 using SimWorld.Abstractions;
 using SimWorld.Geology.Abstractions;
 
+using GeologyPlate = SimWorld.Geology.Abstractions.Plate;
+
 namespace SimWorld.Storage.ArangoDB.Repositories;
 
 public sealed class GeologyRepository : IGeologyRepository
@@ -18,7 +20,7 @@ public sealed class GeologyRepository : IGeologyRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    public Task SavePlate(Plate plate, CancellationToken cancellationToken = default)
+    public Task SavePlate(GeologyPlate plate, CancellationToken cancellationToken = default)
     {
         if (plate is null) throw new ArgumentNullException(nameof(plate));
 
@@ -50,18 +52,18 @@ public sealed class GeologyRepository : IGeologyRepository
         }, cancellationToken);
     }
 
-    public Task<Plate?> GetPlateById(string id, CancellationToken cancellationToken = default)
+    public Task<GeologyPlate?> GetPlateById(string id, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(id)) throw new ArgumentNullException(nameof(id));
 
-        return Task.Run<Plate?>(() =>
+        return Task.Run<GeologyPlate?>(() =>
         {
             using var db = _context.CreateDatabase();
             var doc = db.Query<ArangoPlateDocument>().FirstOrDefault(p => p.Key == id);
 
             if (doc is null) return null;
 
-            return new Plate
+            return new GeologyPlate
             {
                 Id = doc.Id,
                 WorldId = doc.WorldId,
@@ -75,16 +77,16 @@ public sealed class GeologyRepository : IGeologyRepository
         }, cancellationToken);
     }
 
-    public Task<IEnumerable<Plate>> GetPlatesByWorldId(string worldId, CancellationToken cancellationToken = default)
+    public Task<IEnumerable<GeologyPlate>> GetPlatesByWorldId(string worldId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(worldId)) throw new ArgumentNullException(nameof(worldId));
 
-        return Task.Run<IEnumerable<Plate>>(() =>
+        return Task.Run<IEnumerable<GeologyPlate>>(() =>
         {
             using var db = _context.CreateDatabase();
             var docs = db.Query<ArangoPlateDocument>().Where(p => p.WorldId == worldId).ToList();
 
-            return docs.Select(doc => new Plate
+            return docs.Select(doc => new GeologyPlate
             {
                 Id = doc.Id,
                 WorldId = doc.WorldId,

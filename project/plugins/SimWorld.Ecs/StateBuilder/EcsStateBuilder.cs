@@ -24,6 +24,25 @@ public sealed class EcsStateBuilder : IEcsStateBuilder
 {
     private readonly ILogger<EcsStateBuilder>? _logger;
 
+    private static readonly PhysicalSnapshotData PhysicalSnapshotDataTypeAnchor = new([]);
+    private static readonly PhysicalRegionData PhysicalRegionDataTypeAnchor = new(
+        "__type_anchor__",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0);
+    private static readonly EcoSnapshotData EcoSnapshotDataTypeAnchor = new([]);
+    private static readonly EcoPopulationData EcoPopulationDataTypeAnchor = new(
+        "__type_anchor__",
+        "__type_anchor__",
+        0,
+        0);
+    private static readonly SocioCulturalSnapshotData SocioCulturalSnapshotDataTypeAnchor = new([], []);
+    private static readonly SocioCultureData SocioCultureDataTypeAnchor = new("__type_anchor__", "__type_anchor__");
+    private static readonly SocioSettlementData SocioSettlementDataTypeAnchor = new("__type_anchor__", "__type_anchor__", 0);
+
     /// <summary>
     /// Initializes a new instance of the <see cref="EcsStateBuilder"/> class.
     /// </summary>
@@ -93,6 +112,9 @@ public sealed class EcsStateBuilder : IEcsStateBuilder
 
     private Task DeserializePhysicalSnapshot(PhysicalWorld world, EcsWorldSnapshot snapshot, CancellationToken ct)
     {
+        _ = PhysicalSnapshotDataTypeAnchor;
+        _ = PhysicalRegionDataTypeAnchor;
+
         // Deserialize Physical world entities from snapshot
         var data = JsonSerializer.Deserialize<PhysicalSnapshotData>(snapshot.SerializedData);
         if (data == null) return Task.CompletedTask;
@@ -111,6 +133,9 @@ public sealed class EcsStateBuilder : IEcsStateBuilder
 
     private Task DeserializeEcoSnapshot(EcoWorld world, EcsWorldSnapshot snapshot, CancellationToken ct)
     {
+        _ = EcoSnapshotDataTypeAnchor;
+        _ = EcoPopulationDataTypeAnchor;
+
         var data = JsonSerializer.Deserialize<EcoSnapshotData>(snapshot.SerializedData);
         if (data == null) return Task.CompletedTask;
 
@@ -127,6 +152,10 @@ public sealed class EcsStateBuilder : IEcsStateBuilder
 
     private Task DeserializeSocioCulturalSnapshot(SocioCulturalWorld world, EcsWorldSnapshot snapshot, CancellationToken ct)
     {
+        _ = SocioCulturalSnapshotDataTypeAnchor;
+        _ = SocioCultureDataTypeAnchor;
+        _ = SocioSettlementDataTypeAnchor;
+
         var data = JsonSerializer.Deserialize<SocioCulturalSnapshotData>(snapshot.SerializedData);
         if (data == null) return Task.CompletedTask;
 

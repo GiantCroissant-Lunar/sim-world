@@ -1,5 +1,6 @@
 namespace SimWorld.Climate.Services;
 
+[global::Plate.SCG.Resilience.Decorator.Attributes.Resilient("simworld.climate.service")]
 public interface IService
 {
     Task<SimWorld.Abstractions.Ecs.ClimateData?> GetClimateForRegionAsync(

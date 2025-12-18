@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Geology.Abstractions;
+using GeologyPlate = SimWorld.Geology.Abstractions.Plate;
 
 namespace SimWorld.Geology.Ecs.Geology;
 
@@ -22,7 +23,7 @@ public class TectonicEngine
     /// <summary>
     /// Detects collisions between plates.
     /// </summary>
-    public IEnumerable<string> DetectCollisions(List<Plate> plates)
+    public IEnumerable<string> DetectCollisions(IReadOnlyList<GeologyPlate> plates)
     {
         return new List<string>();
     }

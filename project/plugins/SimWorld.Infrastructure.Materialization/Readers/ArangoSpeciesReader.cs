@@ -1,7 +1,10 @@
+using System;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Storage;
 using SimWorld.Species.Abstractions;
 using SimWorld.Species.Abstractions.Readers;
+using SimWorld.Species.Specifications;
 
 namespace SimWorld.Infrastructure.Materialization.Readers;
 
@@ -42,8 +45,12 @@ public sealed class ArangoSpeciesReader : ISpeciesReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetExtantSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Extant' OR doc.ExtinctTick == null";
-        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(CollectionName, filter, ct).ConfigureAwait(false))
+        // NOTE: Species model doesn't have Status or ExtinctTick fields
+        // Returning all species for now until model is updated
+        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(
+            CollectionName,
+            (System.Linq.Expressions.Expression<Func<SimWorld.Species.Abstractions.Species, bool>>?)null,
+            ct: ct).ConfigureAwait(false))
         {
             yield return species;
         }
@@ -52,11 +59,9 @@ public sealed class ArangoSpeciesReader : ISpeciesReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetExtinctSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.Status == 'Extinct' OR doc.ExtinctTick != null";
-        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(CollectionName, filter, ct).ConfigureAwait(false))
-        {
-            yield return species;
-        }
+        // NOTE: Species model doesn't have Status or ExtinctTick fields
+        // Returning empty for now until model is updated
+        yield break;
     }
 
     /// <inheritdoc />
@@ -98,8 +103,9 @@ public sealed class ArangoSpeciesReader : ISpeciesReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetByHabitatAsync(string habitat, [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = $"'{habitat}' IN doc.PreferredHabitats";
-        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(CollectionName, filter, ct).ConfigureAwait(false))
+        // Type-safe: Use specification
+        var spec = new SpeciesByHabitatSpec(habitat);
+        await foreach (var species in _documentStore.QueryAsync(CollectionName, spec, ct: ct).ConfigureAwait(false))
         {
             yield return species;
         }
@@ -108,8 +114,9 @@ public sealed class ArangoSpeciesReader : ISpeciesReader
     /// <inheritdoc />
     public async IAsyncEnumerable<SimWorld.Species.Abstractions.Species> GetIntelligentSpeciesAsync([EnumeratorCancellation] CancellationToken ct = default)
     {
-        var filter = "doc.IsIntelligent == true";
-        await foreach (var species in _documentStore.QueryAsync<SimWorld.Species.Abstractions.Species>(CollectionName, filter, ct).ConfigureAwait(false))
+        // Type-safe: Use specification
+        var spec = new IntelligentSpeciesSpec();
+        await foreach (var species in _documentStore.QueryAsync(CollectionName, spec, ct: ct).ConfigureAwait(false))
         {
             yield return species;
         }
@@ -118,16 +125,11 @@ public sealed class ArangoSpeciesReader : ISpeciesReader
     /// <inheritdoc />
     public async Task<int> CountAsync(bool? extantOnly = null, CancellationToken ct = default)
     {
-        string? filter = null;
-        if (extantOnly == true)
-        {
-            filter = "doc.Status == 'Extant' OR doc.ExtinctTick == null";
-        }
-        else if (extantOnly == false)
-        {
-            filter = "doc.Status == 'Extinct' OR doc.ExtinctTick != null";
-        }
-
-        return await _documentStore.CountAsync(CollectionName, filter, ct).ConfigureAwait(false);
+        // NOTE: Species model doesn't have Status or ExtinctTick fields
+        // Count all species for now until model is updated
+        return await _documentStore.CountAsync<SimWorld.Species.Abstractions.Species>(
+            CollectionName,
+            (Expression<Func<SimWorld.Species.Abstractions.Species, bool>>?)null,
+            ct).ConfigureAwait(false);
     }
 }

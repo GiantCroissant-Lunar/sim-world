@@ -13,5 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Events\SimWorld.Events.csproj" />
+    <ProjectReference Include="..\..\..\..\time-dete\dotnet\src\TimeDete.Traceability.HashChain\TimeDete.Traceability.HashChain.csproj" />
   </ItemGroup>
 </Project>

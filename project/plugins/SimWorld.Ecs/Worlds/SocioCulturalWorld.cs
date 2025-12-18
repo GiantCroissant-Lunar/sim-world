@@ -55,13 +55,13 @@ public sealed class SocioCulturalWorld : SimWorldBase, ISocioCulturalWorld
     public int TicksPerCycle { get; set; } = 1;
 
     /// <inheritdoc />
-    public override async Task<IReadOnlyList<WorldEvent>> StepAsync(CancellationToken ct = default)
+    public override Task<IReadOnlyList<WorldEvent>> StepAsync(CancellationToken ct = default)
     {
         ThrowIfDisposed();
 
         if (!IsEnabled)
         {
-            return Array.Empty<WorldEvent>();
+            return Task.FromResult<IReadOnlyList<WorldEvent>>(Array.Empty<WorldEvent>());
         }
 
         var events = new List<WorldEvent>();
@@ -78,6 +78,6 @@ public sealed class SocioCulturalWorld : SimWorldBase, ISocioCulturalWorld
 
         _logger?.LogDebug("Socio-cultural world stepped to tick {Tick}", CurrentTick);
 
-        return events;
+        return Task.FromResult<IReadOnlyList<WorldEvent>>(events);
     }
 }

@@ -6,23 +6,23 @@ using Spectre.Console.Cli;
 
 namespace SimWorld.Console.Command.Commands;
 
+public sealed class SchemaValidateCommandSettings : CommandSettings
+{
+    [CommandOption("-d|--directory <PATH>")]
+    [Description("Directory containing schema files (default: ./schemas)")]
+    public string SchemasDirectory { get; set; } = "schemas";
+
+    [CommandOption("--strict")]
+    [Description("Enable strict validation (fail on warnings)")]
+    public bool Strict { get; set; }
+}
+
 /// <summary>
 /// Validates schema files in a directory.
 /// </summary>
-public sealed class SchemaValidateCommand : Command<SchemaValidateCommand.Settings>
+public sealed class SchemaValidateCommand : Command<SchemaValidateCommandSettings>
 {
-    public sealed class Settings : CommandSettings
-    {
-        [CommandOption("-d|--directory <PATH>")]
-        [Description("Directory containing schema files (default: ./schemas)")]
-        public string SchemasDirectory { get; set; } = "schemas";
-
-        [CommandOption("--strict")]
-        [Description("Enable strict validation (fail on warnings)")]
-        public bool Strict { get; set; }
-    }
-
-    public override int Execute(CommandContext context, Settings settings)
+    public override int Execute(CommandContext context, SchemaValidateCommandSettings settings)
     {
         using var cliContext = new CliContext();
 
@@ -117,7 +117,7 @@ public sealed class SchemaValidateCommand : Command<SchemaValidateCommand.Settin
         if (parts.Length < 4) return false;
 
         var versionPart = parts[^3]; // e.g., "v1", "v2"
-        return versionPart.StartsWith("v") &&
+        return versionPart.StartsWith("v", StringComparison.Ordinal) &&
                int.TryParse(versionPart.AsSpan(1), out _);
     }
 
@@ -162,7 +162,11 @@ public sealed class SchemaValidateCommand : Command<SchemaValidateCommand.Settin
         {
             errors.Add(new ValidationIssue(fileName, $"Invalid JSON: {ex.Message}"));
         }
-        catch (Exception ex)
+        catch (System.IO.IOException ex)
+        {
+            errors.Add(new ValidationIssue(fileName, $"Failed to read: {ex.Message}"));
+        }
+        catch (UnauthorizedAccessException ex)
         {
             errors.Add(new ValidationIssue(fileName, $"Failed to read: {ex.Message}"));
         }
@@ -241,7 +245,7 @@ public sealed class SchemaValidateCommand : Command<SchemaValidateCommand.Settin
         if (parts.Length >= 3)
         {
             var versionPart = parts[^3];
-            if (versionPart.StartsWith("v") && int.TryParse(versionPart.AsSpan(1), out var version))
+            if (versionPart.StartsWith("v", StringComparison.Ordinal) && int.TryParse(versionPart.AsSpan(1), out var version))
             {
                 return version;
             }

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using SimWorld.Time.Primitives;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
@@ -31,18 +31,28 @@ public class ArangoPrimordialLexemeRepository : IPrimordialLexemeRepository
         if (lexeme == null)
             throw new ArgumentNullException(nameof(lexeme));
 
-        return new ArangoPrimordialLexemeDocument
+        var document = new ArangoPrimordialLexemeDocument
         {
             Key = lexeme.Id,
             Id = lexeme.Id,
             TrueForm = lexeme.TrueForm,
             Meaning = lexeme.Meaning,
             Phonology = null, // Not stored in current PrimordialLexeme
-            SemanticFields = new List<string> { lexeme.Field.ToString() },
-            ComponentIds = lexeme.CompoundOf?.ToList() ?? new List<string>(),
+            SemanticFields = new() { lexeme.Field.ToString() },
+            ComponentIds = new(),
             CreatedTick = lexeme.CreatedTick,
             CreatedAt = DateTime.UtcNow
         };
+
+        if (lexeme.CompoundOf is not null)
+        {
+            foreach (var componentId in lexeme.CompoundOf)
+            {
+                document.ComponentIds.Add(componentId);
+            }
+        }
+
+        return document;
     }
 
     private static PrimordialLexeme ToDomain(ArangoPrimordialLexemeDocument document)

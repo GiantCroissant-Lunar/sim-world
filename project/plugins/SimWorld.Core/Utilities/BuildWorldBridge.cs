@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 
 namespace SimWorld.Core.Utilities;
 
@@ -21,7 +21,7 @@ public static class BuildWorldBridge
     public record BuildWorldVoronoiCell(
         string HierarchicalId,
         BuildWorldPoint2D Site,
-        List<BuildWorldPoint2D> Vertices,
+        IReadOnlyList<BuildWorldPoint2D> Vertices,
         double Area,
         int Level,
         string? ParentId
@@ -33,7 +33,7 @@ public static class BuildWorldBridge
     public record RegionGeometry(
         string RegionId,
         Point2D<CanonicalLength> Site,
-        List<Point2D<CanonicalLength>> Vertices,
+        IReadOnlyList<Point2D<CanonicalLength>> Vertices,
         CanonicalArea Area,
         int Level,
         string? ParentId
@@ -110,7 +110,7 @@ public static class BuildWorldBridge
     /// <param name="cells">The build-world Voronoi cells.</param>
     /// <param name="worldId">The world ID.</param>
     /// <returns>Collection of region geometries with canonical units.</returns>
-    public static List<RegionGeometry> ToRegionGeometries(
+    public static IReadOnlyList<RegionGeometry> ToRegionGeometries(
         IEnumerable<BuildWorldVoronoiCell> cells,
         string worldId)
     {
@@ -145,7 +145,7 @@ public static class BuildWorldBridge
     /// </summary>
     /// <param name="points">The build-world points.</param>
     /// <returns>Points with canonical units.</returns>
-    public static List<Point2D<CanonicalLength>> ToCanonicalPoints(
+    public static IReadOnlyList<Point2D<CanonicalLength>> ToCanonicalPoints(
         IEnumerable<BuildWorldPoint2D> points)
     {
         if (points == null)

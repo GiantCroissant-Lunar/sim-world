@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,6 +24,13 @@ public sealed class ArangoCultureRepository : ICultureRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
+    private static Collection<T> ToCollection<T>(IEnumerable<T>? values)
+    {
+        return values is null
+            ? new Collection<T>()
+            : new Collection<T>(values.ToList());
+    }
+
     private static ArangoCultureDocument ToDocument(CultureModel culture)
     {
         if (culture is null) throw new ArgumentNullException(nameof(culture));
@@ -36,15 +44,15 @@ public sealed class ArangoCultureRepository : ICultureRepository
             BranchTick = culture.BranchTick,
             LanguageId = culture.LanguageId,
             PrimaryRegionId = culture.PrimaryRegionId,
-            PresentRegionIds = culture.PresentRegionIds?.ToList() ?? new List<string>(),
-            Traits = culture.Traits?.Select(t => new ArangoCulturalTrait
+            PresentRegionIds = ToCollection(culture.PresentRegionIds),
+            Traits = ToCollection(culture.Traits?.Select(t => new ArangoCulturalTrait
             {
                 Id = t.Id,
                 Name = t.Name,
                 Category = t.Category,
                 Strength = t.Strength,
                 Description = t.Description ?? string.Empty
-            }).ToList() ?? new List<ArangoCulturalTrait>(),
+            })),
             Values = new Dictionary<string, double>(culture.Values ?? new Dictionary<string, double>()),
             TechLevel = culture.TechLevel.ToString(),
             Stability = culture.Stability,

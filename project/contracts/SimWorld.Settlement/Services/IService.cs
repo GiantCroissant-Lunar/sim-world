@@ -3,6 +3,7 @@ using SimWorld.Abstractions.Settlement;
 
 namespace SimWorld.Settlement.Services;
 
+[global::Plate.SCG.Resilience.Decorator.Attributes.Resilient("simworld.settlement.service")]
 public interface IService
 {
     Task<SettlementModel?> GetByIdAsync(string settlementId, CancellationToken ct = default);

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using SimWorld.Abstractions;
+using SimWorld.Language.Abstractions;
 using SimWorld.Language.Ecs.Systems;
 
 namespace SimWorld.Language.Ecs;

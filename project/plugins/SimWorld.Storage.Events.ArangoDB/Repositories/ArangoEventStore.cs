@@ -56,6 +56,9 @@ public sealed class ArangoEventStore : IEventStore
         JsonDocument payload,
         long tick,
         string? causalEventId = null,
+        string? causalChainId = null,
+        string? description = null,
+        int? significanceScore = null,
         CancellationToken cancellationToken = default)
     {
         if (worldId is null)
@@ -119,9 +122,9 @@ public sealed class ArangoEventStore : IEventStore
                 PreviousHash = previousHash,
                 Hash = string.Empty,
                 CausalEventId = causalEventId,
-                CausalChainId = null,
-                Description = null,
-                SignificanceScore = null
+                CausalChainId = causalChainId,
+                Description = description,
+                SignificanceScore = significanceScore
             };
 
             var hash = HashComputer.ComputeHash(@event, previousHash);
@@ -264,7 +267,7 @@ public sealed class ArangoEventStore : IEventStore
                 domainLayer: domainLayer,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
 
-            var domainResult = HashChainVerifier.Verify(domainEvents, worldId);
+            var domainResult = HashChainVerifier.Verify(domainEvents, worldId, domainLayer);
             return domainResult.IsValid;
         }
 
@@ -281,7 +284,13 @@ public sealed class ArangoEventStore : IEventStore
                 .ThenBy(e => e.RecordedAt)
                 .ToList();
 
-            var result = HashChainVerifier.Verify(ordered, worldId);
+            var groupDomainLayer = group.Key;
+            if (string.IsNullOrWhiteSpace(groupDomainLayer))
+            {
+                return false;
+            }
+
+            var result = HashChainVerifier.Verify(ordered, worldId, groupDomainLayer);
             if (!result.IsValid)
             {
                 return false;
@@ -406,13 +415,61 @@ public sealed class ArangoEventStore : IEventStore
                     .OrderByDescending(e => e.Tick)
                     .ThenByDescending(e => e.RecordedAt)
                     .First())
-                .Where(e => !string.IsNullOrWhiteSpace(e.Hash))
+                .Where(e => !string.IsNullOrWhiteSpace(e.DomainLayer) && !string.IsNullOrWhiteSpace(e.Hash))
                 .ToDictionary(
                     e => e.DomainLayer,
                     e => e.Hash,
                     StringComparer.Ordinal);
 
             return chainHeads;
+        }, cancellationToken);
+    }
+
+    public Task<IReadOnlyList<DomainHead>> GetDomainHeadsAsync(
+        string worldId,
+        long canonicalTick,
+        CancellationToken cancellationToken = default)
+    {
+        if (worldId is null)
+        {
+            throw new ArgumentNullException(nameof(worldId));
+        }
+
+        if (canonicalTick < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(canonicalTick), "Canonical tick must be non-negative.");
+        }
+
+        return Task.Run<IReadOnlyList<DomainHead>>(() =>
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var events = _database.Query<ArangoWorldEventDocument>()
+                .Where(e => e.WorldId == worldId && e.Tick <= canonicalTick)
+                .ToList();
+
+            if (events.Count == 0)
+            {
+                return (IReadOnlyList<DomainHead>)Array.Empty<DomainHead>();
+            }
+
+            var heads = events
+                .GroupBy(e => e.DomainLayer, StringComparer.Ordinal)
+                .Select(g => g
+                    .OrderByDescending(e => e.Tick)
+                    .ThenByDescending(e => e.RecordedAt)
+                    .First())
+                .Where(e => !string.IsNullOrWhiteSpace(e.DomainLayer) && !string.IsNullOrWhiteSpace(e.Hash))
+                .Select(e => new DomainHead
+                {
+                    DomainLayer = e.DomainLayer,
+                    HeadHash = e.Hash,
+                    HeadTick = e.Tick
+                })
+                .OrderBy(h => h.DomainLayer, StringComparer.Ordinal)
+                .ToList();
+
+            return (IReadOnlyList<DomainHead>)heads;
         }, cancellationToken);
     }
 

@@ -26,7 +26,7 @@ public sealed record MigrationRecord
     /// <summary>
     /// Event types that were migrated.
     /// </summary>
-    public required List<string> MigratedEventTypes { get; init; }
+    public required IReadOnlyList<string> MigratedEventTypes { get; init; }
 
     /// <summary>
     /// Total number of events migrated.

@@ -3,6 +3,7 @@ using SimWorld.Abstractions.Ecs;
 
 namespace SimWorld.Species.Services;
 
+[global::Plate.SCG.Resilience.Decorator.Attributes.Resilient("simworld.species.service")]
 public interface IService
 {
     Task<SpeciesModel?> GetByIdAsync(string speciesId, CancellationToken ct = default);

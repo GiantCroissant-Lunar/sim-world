@@ -80,7 +80,7 @@ public class PhysicalWorldTests
     }
 
     [Fact]
-    public void Reset_SetsTickToZero()
+    public async Task Reset_SetsTickToZero()
     {
         // Arrange
         using var world = new PhysicalWorld("test-world");
@@ -88,7 +88,7 @@ public class PhysicalWorldTests
         // Act - step a few times then reset
         for (int i = 0; i < 5; i++)
         {
-            world.StepAsync().Wait();
+            await world.StepAsync();
         }
         world.Reset();
 

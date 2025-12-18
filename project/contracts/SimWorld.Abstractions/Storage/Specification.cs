@@ -26,15 +26,33 @@ public abstract class Specification<T> : ISpecification<T>
         => new AndSpecification<T>(left, right);
 
     /// <summary>
+    /// Combines two specifications with AND logic.
+    /// </summary>
+    public static ISpecification<T> BitwiseAnd(Specification<T> left, Specification<T> right)
+        => new AndSpecification<T>(left, right);
+
+    /// <summary>
     /// Combines two specifications with OR logic.
     /// </summary>
     public static ISpecification<T> operator |(Specification<T> left, Specification<T> right)
         => new OrSpecification<T>(left, right);
 
     /// <summary>
+    /// Combines two specifications with OR logic.
+    /// </summary>
+    public static ISpecification<T> BitwiseOr(Specification<T> left, Specification<T> right)
+        => new OrSpecification<T>(left, right);
+
+    /// <summary>
     /// Negates a specification.
     /// </summary>
     public static ISpecification<T> operator !(Specification<T> spec)
+        => new NotSpecification<T>(spec);
+
+    /// <summary>
+    /// Negates a specification.
+    /// </summary>
+    public static ISpecification<T> LogicalNot(Specification<T> spec)
         => new NotSpecification<T>(spec);
 }
 

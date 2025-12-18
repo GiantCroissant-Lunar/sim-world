@@ -1,7 +1,7 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using SimWorld.Climate.Abstractions;
 using SimWorld.Culture.Abstractions;
 using SimWorld.Language.Abstractions;

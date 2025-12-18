@@ -9,12 +9,11 @@ using CultureModel = SimWorld.Culture.Abstractions.Culture;
 using SimWorld.Abstractions.Events;
 using SimWorld.Language.Abstractions;
 using SimWorld.Settlement;
-using SimWorld.Abstractions.Settlement;
 using SettlementAggregate = SimWorld.Settlement.Settlement;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using SimWorld.WorldCreation;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using System.Text.Json;
 
 namespace SimWorld.Core.Services.WorldCreation;
@@ -267,14 +266,14 @@ public class CultureSeeder
         return values;
     }
 
-    private static SettlementType ClassifySettlementType(long population)
+    private static SimWorld.Settlement.SettlementType ClassifySettlementType(long population)
     {
         return population switch
         {
-            >= 100_000 => SettlementType.Metropolis,
-            >= 10_000 => SettlementType.City,
-            >= 1_000 => SettlementType.Town,
-            _ => SettlementType.Village
+            >= 100_000 => SimWorld.Settlement.SettlementType.Metropolis,
+            >= 10_000 => SimWorld.Settlement.SettlementType.City,
+            >= 1_000 => SimWorld.Settlement.SettlementType.Town,
+            _ => SimWorld.Settlement.SettlementType.Village
         };
     }
 }

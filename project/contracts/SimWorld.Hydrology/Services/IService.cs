@@ -2,6 +2,7 @@ using SimWorld.Hydrology.Abstractions;
 
 namespace SimWorld.Hydrology.Services;
 
+[global::Plate.SCG.Resilience.Decorator.Attributes.Resilient("simworld.hydrology.service")]
 public interface IService
 {
     Task<RiverSegment?> GetRiverSegmentByIdAsync(string segmentId, CancellationToken ct = default);

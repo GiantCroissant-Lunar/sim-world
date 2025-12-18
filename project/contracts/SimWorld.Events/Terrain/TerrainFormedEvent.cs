@@ -1,5 +1,5 @@
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time;
 
 namespace SimWorld.Events.Terrain;

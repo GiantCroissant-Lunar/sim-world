@@ -6,15 +6,17 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\contracts\SimWorld.Ecs\SimWorld.Ecs.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.Contracts.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Culture\SimWorld.Culture.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Settlement\SimWorld.Settlement.Contracts.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Settlement\SimWorld.Settlement.csproj" />
     <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\SimWorld.Species\SimWorld.Species.csproj" />
     <ProjectReference Include="..\SimWorld.Core\SimWorld.Core.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+    <ProjectReference Include="$(PlateSharedRoot)dotnet\src\Plate.Resilience.Polly\Plate.Resilience.Polly.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Views\InMemoryClimateView.cs" />

@@ -6,31 +6,31 @@ using Spectre.Console.Cli;
 
 namespace SimWorld.Console.Command.Commands;
 
+public sealed class CheckCompatibilityCommandSettings : CommandSettings
+{
+    [CommandArgument(0, "<WORLD_ID>")]
+    [Description("The world ID to check")]
+    public string WorldId { get; set; } = string.Empty;
+
+    [CommandOption("-d|--directory <PATH>")]
+    [Description("Directory containing schema files (default: ./schemas)")]
+    public string SchemasDirectory { get; set; } = "schemas";
+
+    [CommandOption("-m|--metadata <PATH>")]
+    [Description("Path to world metadata file")]
+    public string? MetadataPath { get; set; }
+
+    [CommandOption("--app-version <VERSION>")]
+    [Description("Application version to check against (default: current)")]
+    public string? AppVersion { get; set; }
+}
+
 /// <summary>
 /// Checks world compatibility with current application version.
 /// </summary>
-public sealed class CheckCompatibilityCommand : Command<CheckCompatibilityCommand.Settings>
+public sealed class CheckCompatibilityCommand : Command<CheckCompatibilityCommandSettings>
 {
-    public sealed class Settings : CommandSettings
-    {
-        [CommandArgument(0, "<WORLD_ID>")]
-        [Description("The world ID to check")]
-        public string WorldId { get; set; } = string.Empty;
-
-        [CommandOption("-d|--directory <PATH>")]
-        [Description("Directory containing schema files (default: ./schemas)")]
-        public string SchemasDirectory { get; set; } = "schemas";
-
-        [CommandOption("-m|--metadata <PATH>")]
-        [Description("Path to world metadata file")]
-        public string? MetadataPath { get; set; }
-
-        [CommandOption("--app-version <VERSION>")]
-        [Description("Application version to check against (default: current)")]
-        public string? AppVersion { get; set; }
-    }
-
-    public override int Execute(CommandContext context, Settings settings)
+    public override int Execute(CommandContext context, CheckCompatibilityCommandSettings settings)
     {
         using var cliContext = new CliContext();
 
@@ -85,7 +85,17 @@ public sealed class CheckCompatibilityCommand : Command<CheckCompatibilityComman
             var metadata = System.Text.Json.JsonSerializer.Deserialize<WorldMetadata>(json);
             return metadata;
         }
-        catch (Exception ex)
+        catch (System.IO.IOException ex)
+        {
+            AnsiConsole.MarkupLine($"[red]Error:[/] Failed to load metadata: {ex.Message}");
+            return null;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            AnsiConsole.MarkupLine($"[red]Error:[/] Failed to load metadata: {ex.Message}");
+            return null;
+        }
+        catch (System.Text.Json.JsonException ex)
         {
             AnsiConsole.MarkupLine($"[red]Error:[/] Failed to load metadata: {ex.Message}");
             return null;

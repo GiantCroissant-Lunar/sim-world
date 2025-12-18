@@ -9,16 +9,22 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.EventSourcing;
 using SimWorld.Storage;
+using IEventStore = SimWorld.Storage.IEventStore;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.EventSourcing;
 
 public sealed class SimWorldSessionPatchApplierTests
 {
-    private sealed class InMemoryEventStore : IEventStore
+    private sealed class InMemoryEventStore : IEventStore, IDisposable
     {
         private readonly List<WorldEvent> _events = new();
         private readonly SemaphoreSlim _appendSemaphore = new(1, 1);
+
+        public void Dispose()
+        {
+            _appendSemaphore.Dispose();
+        }
 
         public async Task<WorldEvent> AppendAsync(
             string worldId,
@@ -312,7 +318,7 @@ public sealed class SimWorldSessionPatchApplierTests
     [Fact]
     public async Task ApplyAsync_valid_patch_appends_events_and_heads_match()
     {
-        var store = new InMemoryEventStore();
+        using var store = new InMemoryEventStore();
         var worldId = $"world_patch_{Guid.NewGuid():N}";
 
         using var empty = JsonDocument.Parse("{}");
@@ -408,7 +414,7 @@ public sealed class SimWorldSessionPatchApplierTests
     [Fact]
     public async Task ApplyAsync_fails_when_anchor_heads_do_not_match()
     {
-        var store = new InMemoryEventStore();
+        using var store = new InMemoryEventStore();
         var worldId = $"world_patch_{Guid.NewGuid():N}";
 
         using var empty = JsonDocument.Parse("{}");

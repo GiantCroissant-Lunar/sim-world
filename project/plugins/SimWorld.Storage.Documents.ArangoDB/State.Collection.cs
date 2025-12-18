@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using ArangoDB.Client;
 
 namespace SimWorld.Storage.ArangoDB;
@@ -27,13 +28,13 @@ public sealed class ArangoStateDocument
 
     public string CapitalId { get; set; } = string.Empty;
 
-    public List<string> ControlledRegionIds { get; set; } = new();
+    public Collection<string> ControlledRegionIds { get; set; } = new();
 
-    public List<string> AlliedStateIds { get; set; } = new();
+    public Collection<string> AlliedStateIds { get; set; } = new();
 
-    public List<string> AtWarWithStateIds { get; set; } = new();
+    public Collection<string> AtWarWithStateIds { get; set; } = new();
 
-    public List<string> VassalStateIds { get; set; } = new();
+    public Collection<string> VassalStateIds { get; set; } = new();
 
     public string? SuzerainStateId { get; set; }
 

@@ -3,11 +3,11 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using GeneratedWorldParameters = SimWorld.Abstractions.Generated.WorldParameters;
 using GeneratedCanonicalScale = SimWorld.Abstractions.Generated.CanonicalScale;
-using SpaceCanonicalScale = SimWorld.Abstractions.Space.CanonicalScale;
+using SpaceCanonicalScale = SimWorld.Spatial.Abstractions.CanonicalScale;
 
 namespace SimWorld.Core.Services;
 

@@ -9,6 +9,64 @@ namespace SimWorld.EventSourcing;
 /// </summary>
 public static class HashChainVerifier
 {
+    public static HashChainVerificationResult Verify(IReadOnlyList<WorldEvent> events, string worldId)
+    {
+        if (events is null)
+        {
+            throw new ArgumentNullException(nameof(events));
+        }
+
+        if (worldId is null)
+        {
+            throw new ArgumentNullException(nameof(worldId));
+        }
+
+        if (events.Count == 0)
+        {
+            return new HashChainVerificationResult
+            {
+                WorldId = worldId,
+                IsValid = true,
+                EventsChecked = 0,
+                FirstCorruptedEventId = null,
+                FirstCorruptedEventIndex = null,
+                Message = null
+            };
+        }
+
+        var domainLayer = events[0].DomainLayer;
+        if (string.IsNullOrWhiteSpace(domainLayer))
+        {
+            return new HashChainVerificationResult
+            {
+                WorldId = worldId,
+                IsValid = false,
+                EventsChecked = 0,
+                FirstCorruptedEventId = null,
+                FirstCorruptedEventIndex = null,
+                Message = "Cannot verify hash chain: first event has no domain layer."
+            };
+        }
+
+        for (var i = 1; i < events.Count; i++)
+        {
+            if (!string.Equals(events[i].DomainLayer, domainLayer, StringComparison.Ordinal))
+            {
+                return new HashChainVerificationResult
+                {
+                    WorldId = worldId,
+                    IsValid = false,
+                    EventsChecked = i,
+                    FirstCorruptedEventId = events[i].Id,
+                    FirstCorruptedEventIndex = i,
+                    Message = "Cannot verify hash chain: multiple domain layers detected in input list."
+                };
+            }
+        }
+
+        return Verify(events, worldId, domainLayer);
+    }
+
     /// <summary>
     /// Verifies the hash chain integrity for the specified sequence of events.
     /// </summary>

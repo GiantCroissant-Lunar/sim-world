@@ -3,6 +3,7 @@ using CultureModel = SimWorld.Culture.Abstractions.Culture;
 
 namespace SimWorld.Culture.Services;
 
+[global::Plate.SCG.Resilience.Decorator.Attributes.Resilient("simworld.culture.service")]
 public interface IService
 {
     Task<CultureModel?> GetByIdAsync(string cultureId, CancellationToken ct = default);

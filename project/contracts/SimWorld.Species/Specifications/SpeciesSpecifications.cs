@@ -7,7 +7,7 @@ namespace SimWorld.Species.Specifications;
 /// <summary>
 /// Specification for species in a specific habitat.
 /// </summary>
-public sealed class SpeciesByHabitatSpec : Specification<Species>
+public sealed class SpeciesByHabitatSpec : Specification<Abstractions.Species>
 {
     private readonly string _habitat;
 
@@ -21,14 +21,14 @@ public sealed class SpeciesByHabitatSpec : Specification<Species>
     }
 
     /// <inheritdoc />
-    public override Func<Species, bool> IsSatisfiedBy =>
+    public override Func<Abstractions.Species, bool> IsSatisfiedBy =>
         s => s.PreferredHabitats.Contains(_habitat);
 
     /// <inheritdoc />
     public override object? ToProviderQuery(IQueryCompiler compiler)
     {
         // This uses array containment which may need provider-specific handling
-        Expression<Func<Species, bool>> expr = s => s.PreferredHabitats.Contains(_habitat);
+        Expression<Func<Abstractions.Species, bool>> expr = s => s.PreferredHabitats.Contains(_habitat);
         return compiler.CompileExpression(expr);
     }
 }
@@ -36,16 +36,16 @@ public sealed class SpeciesByHabitatSpec : Specification<Species>
 /// <summary>
 /// Specification for intelligent species.
 /// </summary>
-public sealed class IntelligentSpeciesSpec : Specification<Species>
+public sealed class IntelligentSpeciesSpec : Specification<Abstractions.Species>
 {
     /// <inheritdoc />
-    public override Func<Species, bool> IsSatisfiedBy =>
+    public override Func<Abstractions.Species, bool> IsSatisfiedBy =>
         s => s.IsIntelligent;
 
     /// <inheritdoc />
     public override object? ToProviderQuery(IQueryCompiler compiler)
     {
-        Expression<Func<Species, bool>> expr = s => s.IsIntelligent;
+        Expression<Func<Abstractions.Species, bool>> expr = s => s.IsIntelligent;
         return compiler.CompileExpression(expr);
     }
 }

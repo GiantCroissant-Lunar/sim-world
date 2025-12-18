@@ -11,7 +11,7 @@ namespace SimWorld.Time.Primitives;
 /// project CanonicalTick values into human-readable dates (e.g., "Year 42 of the Third Age").
 /// Tick 0 represents the genesis moment when the world simulation begins.
 /// </remarks>
-/// <param name="Value">The absolute tick value (0 = genesis, positive = simulation time).</param>
+/// <remarks>The absolute tick value (0 = genesis, positive = simulation time).</remarks>
 /// <exception cref="ArgumentOutOfRangeException">Thrown when value is negative.</exception>
 public readonly record struct CanonicalTick : IComparable<CanonicalTick>
 {

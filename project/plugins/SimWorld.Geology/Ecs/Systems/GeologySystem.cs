@@ -8,6 +8,7 @@ using SimWorld.Geology.Abstractions;
 using SimWorld.Geology.Ecs;
 using SimWorld.Geology.Ecs.Geology;
 using SimWorld.EventSourcing;
+using GeologyPlate = SimWorld.Geology.Abstractions.Plate;
 using EventSourcingWorldStateContext = SimWorld.Abstractions.EventSourcing.IWorldStateContext;
 
 namespace SimWorld.Geology.Ecs.Systems;
@@ -92,7 +93,7 @@ public class GeologySystem : IGeologySystem
         }
     }
 
-    private WorldEvent CreatePlateUpliftEvent(World world, Plate plate, float upliftAmount)
+    private WorldEvent CreatePlateUpliftEvent(World world, GeologyPlate plate, float upliftAmount)
     {
         var payload = JsonDocument.Parse(JsonSerializer.Serialize(new
         {

@@ -35,6 +35,7 @@ namespace SimWorld.Storage.Attributes;
 /// }
 /// </code>
 /// </example>
+[Obsolete("Use RepositoryAttribute instead for provider-agnostic storage. ArangoRepositoryAttribute will be removed in v2.0.")]
 [AttributeUsage(AttributeTargets.Interface | AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 public sealed class ArangoRepositoryAttribute : Attribute
 {

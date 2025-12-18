@@ -35,7 +35,16 @@ public sealed class ClimateServicePlugin : ILifecyclePlugin, IService
             return ValueTask.CompletedTask;
         }
 
-        _inner = new Service(climateView);
+        IService service = new Service(climateView);
+        var resilience = context.Services.GetService(typeof(global::Plate.Resilience.IResilienceService)) as global::Plate.Resilience.IResilienceService;
+        var policyProvider = context.Services.GetService(typeof(global::Plate.Resilience.IResiliencePolicyProvider)) as global::Plate.Resilience.IResiliencePolicyProvider;
+
+        if (resilience is not null && policyProvider is not null)
+        {
+            service = new IServiceResilienceDecorator(service, resilience, policyProvider);
+        }
+
+        _inner = service;
         return ValueTask.CompletedTask;
     }
 

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Species.Abstractions;
-using SimWorld.Abstractions.Primordial;
-using SimWorld.Abstractions.Space;
+using SimWorld.Language.Primordial;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Core.Services;
 using SimWorld.Text;
 using SimWorld.Time.Primitives;
@@ -29,7 +29,7 @@ public sealed class PrimordialWorldNamingServiceTests
         var feature = await service.CreateTerrainFeatureAsync(
             worldId,
             id,
-            SimWorld.Abstractions.Space.TerrainType.Mountain,
+            SimWorld.Spatial.Abstractions.TerrainType.Mountain,
             formedTick,
             position2,
             elevation2,
@@ -38,7 +38,7 @@ public sealed class PrimordialWorldNamingServiceTests
             isCoastal: false);
 
         Assert.Equal(id, feature.Id);
-        Assert.Equal(SimWorld.Abstractions.Space.TerrainType.Mountain, feature.Type);
+        Assert.Equal(SimWorld.Spatial.Abstractions.TerrainType.Mountain, feature.Type);
         Assert.Equal(formedTick, feature.FormedTick);
         Assert.Equal(position2, feature.Position);
         Assert.Equal(elevation2, feature.Elevation);

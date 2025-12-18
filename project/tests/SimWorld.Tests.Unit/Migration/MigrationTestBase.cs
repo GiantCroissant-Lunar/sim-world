@@ -46,7 +46,7 @@ public abstract class MigrationTestBase<TMigrator> where TMigrator : IEventMigra
 
         // Assert
         Assert.NotNull(result);
-        Assert.NotNull(result.RootElement);
+        Assert.NotEqual(JsonValueKind.Undefined, result.RootElement.ValueKind);
     }
 
     [Fact]

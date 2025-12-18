@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using SimWorld.Core.Services;
 using Xunit;

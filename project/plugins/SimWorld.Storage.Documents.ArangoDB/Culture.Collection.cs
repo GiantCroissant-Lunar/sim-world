@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using ArangoDB.Client;
 
@@ -26,9 +27,9 @@ public sealed class ArangoCultureDocument
 
     public string PrimaryRegionId { get; set; } = string.Empty;
 
-    public List<string> PresentRegionIds { get; set; } = new();
+    public Collection<string> PresentRegionIds { get; set; } = new();
 
-    public List<ArangoCulturalTrait> Traits { get; set; } = new();
+    public Collection<ArangoCulturalTrait> Traits { get; set; } = new();
 
     public Dictionary<string, double> Values { get; set; } = new();
 

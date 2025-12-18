@@ -6,7 +6,7 @@ using SimWorld.Abstractions;
 using SimWorld.Species.Abstractions;
 using BiologySpecies = SimWorld.Species.Abstractions.Species;
 using SimWorld.Abstractions.Ecs;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 
 namespace SimWorld.Species.Ecs.Systems;
 

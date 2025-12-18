@@ -4,6 +4,7 @@ namespace SimWorld.Abstractions.Events;
 /// Standard event type constants for RFC-020 World Creation Pipeline events.
 /// These define the core world creation and bootstrap operations.
 /// </summary>
+#pragma warning disable CA1034 // Nested types should not be visible
 public static class Rfc020EventTypes
 {
     /// <summary>

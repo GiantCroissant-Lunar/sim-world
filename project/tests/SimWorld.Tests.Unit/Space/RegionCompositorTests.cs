@@ -1,6 +1,6 @@
 using System;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using Xunit;
 

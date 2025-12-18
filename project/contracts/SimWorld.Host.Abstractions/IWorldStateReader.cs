@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Text.Json;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Host.Abstractions.Models;
 
 namespace SimWorld.Host.Abstractions;

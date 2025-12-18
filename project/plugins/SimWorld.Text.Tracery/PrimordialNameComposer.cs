@@ -4,7 +4,7 @@
 
 namespace SimWorld.Text.Tracery;
 
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using TerrainType = SimWorld.Text.TerrainType;
 
 /// <summary>

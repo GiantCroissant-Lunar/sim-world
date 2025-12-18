@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 
 namespace SimWorld.Core.Services;
 

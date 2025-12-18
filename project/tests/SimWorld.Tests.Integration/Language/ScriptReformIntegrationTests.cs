@@ -47,6 +47,8 @@ public sealed class ScriptReformIntegrationTests
 
     private static void EnsureGlyphCollections(ArangoDbContext context)
     {
+        _ = GlyphEvolvesFromEdgeTypeAnchor;
+
         using var db = context.CreateDatabase();
 
         EnsureCollectionExists(db, "glyphs");
@@ -110,43 +112,19 @@ public sealed class ScriptReformIntegrationTests
         };
     }
 
-    [CollectionProperty(CollectionName = "glyph_evolves_from")]
-    private sealed class GlyphEvolvesFromEdge
+    private static ArangoGlyphRepository CreateGlyphRepository(ArangoDbContext context)
     {
-        [DocumentProperty(Identifier = IdentifierType.Key)]
-        public string Key { get; set; } = string.Empty;
-
-        [DocumentProperty(Identifier = IdentifierType.EdgeFrom)]
-        public string From { get; set; } = string.Empty;
-
-        [DocumentProperty(Identifier = IdentifierType.EdgeTo)]
-        public string To { get; set; } = string.Empty;
+        ILanguageModelMapper mapper = new LanguageModelMapper();
+        return new ArangoGlyphRepository(context, mapper);
     }
 
-    [Fact]
-    public async Task ScriptReformSystem_persists_simplified_glyphs_edges_and_event_when_enabled()
+    private static (Glyph Original1, Glyph Original2, Glyph Simplified1, Glyph Simplified2) CreateScenarioGlyphs(
+        string scriptId,
+        string lexemeId1,
+        string lexemeId2)
     {
-        if (!IntegrationEnabled)
-        {
-            return;
-        }
-
-        var options = CreateOptions();
-        using var context = new ArangoDbContext(options);
-        ILanguageModelMapper mapper = new LanguageModelMapper();
-        var glyphRepo = new ArangoGlyphRepository(context, mapper);
-
-        EnsureGlyphCollections(context);
-
-        var scriptId = $"cjk_reform_{Guid.NewGuid():N}";
-        var lexemeId1 = $"lex_{Guid.NewGuid():N}";
-        var lexemeId2 = $"lex_{Guid.NewGuid():N}";
-
         var original1 = CreateGlyph($"glyph_{Guid.NewGuid():N}", lexemeId1, scriptId, 20);
         var original2 = CreateGlyph($"glyph_{Guid.NewGuid():N}", lexemeId2, scriptId, 18);
-
-        await glyphRepo.CreateAsync(original1);
-        await glyphRepo.CreateAsync(original2);
 
         var simplified1 = original1 with
         {
@@ -164,17 +142,40 @@ public sealed class ScriptReformIntegrationTests
             SimplifiedFrom = original2.Id
         };
 
-        var engine = new FakeScriptReformEngine(new[] { simplified1, simplified2 });
+        return (original1, original2, simplified1, simplified2);
+    }
 
+    private static async Task PersistGlyphsAsync(
+        ArangoGlyphRepository glyphRepo,
+        Glyph original1,
+        Glyph original2)
+    {
+        await glyphRepo.CreateAsync(original1);
+        await glyphRepo.CreateAsync(original2);
+    }
+
+    private static FakeScriptReformEngine CreateEngine(Glyph simplified1, Glyph simplified2)
+    {
+        return new FakeScriptReformEngine(new[] { simplified1, simplified2 });
+    }
+
+    private static EventStore CreateEventStore(ArangoDbContext context)
+    {
         var eventRepository = new EventRepository(context);
-        var eventStore = new EventStore(eventRepository);
-        using var world = SimulationWorld.Create();
-        var clock = new CanonicalClock();
+        return new EventStore(eventRepository);
+    }
 
-        var worldId = $"world_reform_{Guid.NewGuid():N}";
-        var languageId = $"lang_cjk_{Guid.NewGuid():N}";
-
-        var system = new ScriptReformSystem(
+    private static ScriptReformSystem CreateSystem(
+        SimulationWorld world,
+        IEventStore eventStore,
+        CanonicalClock clock,
+        ArangoGlyphRepository glyphRepo,
+        IScriptReformEngine engine,
+        string worldId,
+        string languageId,
+        string scriptId)
+    {
+        return new ScriptReformSystem(
             world,
             eventStore,
             clock,
@@ -183,38 +184,43 @@ public sealed class ScriptReformIntegrationTests
             worldId,
             languageId,
             scriptId);
+    }
 
-        await system.UpdateAsync(CancellationToken.None);
+    private static async Task AssertGlyphsAsync(
+        ArangoGlyphRepository glyphRepo,
+        string scriptId,
+        IReadOnlyList<string> expectedIds,
+        CancellationToken cancellationToken)
+    {
+        var glyphs = await glyphRepo.GetByScriptAsync(scriptId, cancellationToken);
+        Assert.Equal(expectedIds.Count, glyphs.Count);
 
-        var glyphs = await glyphRepo.GetByScriptAsync(scriptId, CancellationToken.None);
-        Assert.Equal(4, glyphs.Count);
-
-        var simplifiedIds = new[] { simplified1.Id, simplified2.Id };
-        var baseIds = new[] { original1.Id, original2.Id };
-
-        foreach (var id in simplifiedIds)
+        foreach (var id in expectedIds)
         {
             Assert.Contains(glyphs, g => g.Id == id);
         }
+    }
 
-        foreach (var id in baseIds)
-        {
-            Assert.Contains(glyphs, g => g.Id == id);
-        }
+    private static void AssertEdges(ArangoDbContext context, (string FromId, string ToId) edge1, (string FromId, string ToId) edge2)
+    {
+        using var db = context.CreateDatabase();
 
-        using (var db = context.CreateDatabase())
-        {
-            var from1 = $"glyphs/{simplified1.Id}";
-            var to1 = $"glyphs/{original1.Id}";
-            var from2 = $"glyphs/{simplified2.Id}";
-            var to2 = $"glyphs/{original2.Id}";
+        var edges = db.Query<GlyphEvolvesFromEdge>().ToList();
 
-            var edges = db.Query<GlyphEvolvesFromEdge>().ToList();
+        Assert.Contains(edges, e => e.From == $"glyphs/{edge1.FromId}" && e.To == $"glyphs/{edge1.ToId}");
+        Assert.Contains(edges, e => e.From == $"glyphs/{edge2.FromId}" && e.To == $"glyphs/{edge2.ToId}");
+    }
 
-            Assert.Contains(edges, e => e.From == from1 && e.To == to1);
-            Assert.Contains(edges, e => e.From == from2 && e.To == to2);
-        }
-
+    private static async Task AssertScriptReformEventAsync(
+        IEventStore eventStore,
+        string worldId,
+        string languageId,
+        string scriptId,
+        string simplifiedId1,
+        string simplifiedId2,
+        string ancestorId1,
+        string ancestorId2)
+    {
         var query = new EventQuery
         {
             WorldId = worldId,
@@ -239,11 +245,79 @@ public sealed class ScriptReformIntegrationTests
         Assert.Equal(scriptId, root.GetProperty("scriptId").GetString());
 
         var payloadSimplifiedIds = root.GetProperty("simplifiedGlyphIds").EnumerateArray().Select(e => e.GetString()).ToArray();
-        Assert.Contains(simplified1.Id, payloadSimplifiedIds);
-        Assert.Contains(simplified2.Id, payloadSimplifiedIds);
+        Assert.Contains(simplifiedId1, payloadSimplifiedIds);
+        Assert.Contains(simplifiedId2, payloadSimplifiedIds);
 
         var ancestorIds = root.GetProperty("ancestorGlyphIds").EnumerateArray().Select(e => e.GetString()).ToArray();
-        Assert.Contains(original1.Id, ancestorIds);
-        Assert.Contains(original2.Id, ancestorIds);
+        Assert.Contains(ancestorId1, ancestorIds);
+        Assert.Contains(ancestorId2, ancestorIds);
+    }
+
+    [CollectionProperty(CollectionName = "glyph_evolves_from")]
+    private sealed class GlyphEvolvesFromEdge
+    {
+        [DocumentProperty(Identifier = IdentifierType.Key)]
+        public string Key { get; set; } = string.Empty;
+
+        [DocumentProperty(Identifier = IdentifierType.EdgeFrom)]
+        public string From { get; set; } = string.Empty;
+
+        [DocumentProperty(Identifier = IdentifierType.EdgeTo)]
+        public string To { get; set; } = string.Empty;
+    }
+
+    private static readonly GlyphEvolvesFromEdge GlyphEvolvesFromEdgeTypeAnchor = new();
+
+    [Fact]
+    public async Task ScriptReformSystem_persists_simplified_glyphs_edges_and_event_when_enabled()
+    {
+        if (!IntegrationEnabled)
+        {
+            return;
+        }
+
+        var options = CreateOptions();
+        using var context = new ArangoDbContext(options);
+        var glyphRepo = CreateGlyphRepository(context);
+        EnsureGlyphCollections(context);
+
+        var scriptId = $"cjk_reform_{Guid.NewGuid():N}";
+        var lexemeId1 = $"lex_{Guid.NewGuid():N}";
+        var lexemeId2 = $"lex_{Guid.NewGuid():N}";
+
+        var (original1, original2, simplified1, simplified2) = CreateScenarioGlyphs(scriptId, lexemeId1, lexemeId2);
+
+        await PersistGlyphsAsync(glyphRepo, original1, original2);
+
+        var engine = CreateEngine(simplified1, simplified2);
+
+        var eventStore = CreateEventStore(context);
+        using var world = SimulationWorld.Create();
+        var clock = new CanonicalClock();
+
+        var worldId = $"world_reform_{Guid.NewGuid():N}";
+        var languageId = $"lang_cjk_{Guid.NewGuid():N}";
+
+        var system = CreateSystem(world, eventStore, clock, glyphRepo, engine, worldId, languageId, scriptId);
+
+        await system.UpdateAsync(CancellationToken.None);
+
+        await AssertGlyphsAsync(
+            glyphRepo,
+            scriptId,
+            expectedIds: new[] { original1.Id, original2.Id, simplified1.Id, simplified2.Id },
+            cancellationToken: CancellationToken.None);
+
+        AssertEdges(context, edge1: (simplified1.Id, original1.Id), edge2: (simplified2.Id, original2.Id));
+
+        await AssertScriptReformEventAsync(
+            eventStore,
+            worldId,
+            languageId,
+            scriptId,
+            simplifiedId1: simplified1.Id,
+            simplifiedId2: simplified2.Id,
+            ancestorId1: original1.Id,
+            ancestorId2: original2.Id);
     }
 }

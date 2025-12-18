@@ -58,6 +58,9 @@ public sealed class ChainVerificationServiceTests
             JsonDocument payload,
             long tick,
             string? causalEventId = null,
+            string? causalChainId = null,
+            string? description = null,
+            int? significanceScore = null,
             System.Threading.CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
 
@@ -93,6 +96,12 @@ public sealed class ChainVerificationServiceTests
             string worldId,
             System.Threading.CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>());
+
+        public Task<IReadOnlyList<SimWorld.Storage.DomainHead>> GetDomainHeadsAsync(
+            string worldId,
+            long canonicalTick,
+            System.Threading.CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<SimWorld.Storage.DomainHead>>(Array.Empty<SimWorld.Storage.DomainHead>());
 
         public Task<string> ComputeWorldHashAsync(
             string worldId,

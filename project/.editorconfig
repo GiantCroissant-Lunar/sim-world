@@ -145,6 +145,7 @@ csharp_style_namespace_declarations = file_scoped:warning
 
 # Analyzer Rules
 # Performance analyzers (CA18xx)
+dotnet_diagnostic.CS1591.severity = none
 dotnet_diagnostic.CA1806.severity = warning
 dotnet_diagnostic.CA1810.severity = warning
 dotnet_diagnostic.CA1812.severity = warning

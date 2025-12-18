@@ -151,7 +151,7 @@ public class TerrainKeyframeServiceTests
     }
 
     [Fact]
-    public async Task GetAnchoringConfig_ShouldReturnNone_WhenNoKeyframes()
+    public void GetAnchoringConfig_ShouldReturnNone_WhenNoKeyframes()
     {
         var config = _service.GetAnchoringConfig("empty_world", 1000);
 

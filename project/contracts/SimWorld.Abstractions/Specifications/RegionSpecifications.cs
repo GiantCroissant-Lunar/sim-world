@@ -1,5 +1,5 @@
 using System.Linq.Expressions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Abstractions.Storage;
 
 namespace SimWorld.Abstractions.Specifications;

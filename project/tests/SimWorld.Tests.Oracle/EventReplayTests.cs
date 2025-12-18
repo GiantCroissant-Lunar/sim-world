@@ -38,10 +38,32 @@ public sealed class EventReplayTests : IClassFixture<EventReplayFixture>
                 throw new ArgumentNullException(nameof(query));
             }
 
-            var result = Events
+            IEnumerable<WorldEvent> filtered = Events
                 .Where(e => string.Equals(e.WorldId, query.WorldId, StringComparison.Ordinal))
                 .Where(e => !query.FromTick.HasValue || e.Tick >= query.FromTick.Value)
-                .Where(e => !query.ToTick.HasValue || e.Tick <= query.ToTick.Value)
+                .Where(e => !query.ToTick.HasValue || e.Tick <= query.ToTick.Value);
+
+            if (!string.IsNullOrWhiteSpace(query.DomainLayer))
+            {
+                filtered = filtered.Where(e => string.Equals(e.DomainLayer, query.DomainLayer, StringComparison.Ordinal));
+            }
+
+            if (!string.IsNullOrWhiteSpace(query.EntityType))
+            {
+                filtered = filtered.Where(e => string.Equals(e.EntityType, query.EntityType, StringComparison.Ordinal));
+            }
+
+            if (!string.IsNullOrWhiteSpace(query.EntityId))
+            {
+                filtered = filtered.Where(e => string.Equals(e.EntityId, query.EntityId, StringComparison.Ordinal));
+            }
+
+            if (query.EventTypes is { Count: > 0 })
+            {
+                filtered = filtered.Where(e => query.EventTypes.Contains(e.EventType));
+            }
+
+            var result = filtered
                 .OrderBy(e => e.Tick)
                 .ThenBy(e => e.RecordedAt)
                 .ToList()

@@ -282,7 +282,7 @@ public sealed class EcsStateBuilderTests : IDisposable
     public async Task BuildWorldStateAsync_WithCancellation_ThrowsOperationCanceledException()
     {
         // Arrange
-        var cts = new CancellationTokenSource();
+        using var cts = new CancellationTokenSource();
         cts.Cancel();
 
         var events = CreateEventsStream(new WorldEvent

@@ -1,8 +1,8 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Abstractions;
-using SimWorld.Abstractions.Space;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Spatial.Abstractions;
+using SimWorld.Language.Primordial;
 using SimWorld.Climate.Abstractions;
 using SimWorld.Geology.Abstractions;
 using SimWorld.Hydrology.Abstractions;

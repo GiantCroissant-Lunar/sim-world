@@ -1,13 +1,11 @@
 using System;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Space;
 
 public class Point2Tests
 {
-    private const double Epsilon = 1e-9;
-
     [Fact]
     public void Origin_ReturnsZeroPoint()
     {

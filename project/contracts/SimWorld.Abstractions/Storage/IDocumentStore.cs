@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 namespace SimWorld.Abstractions.Storage;
 
 /// <summary>
@@ -16,14 +18,34 @@ public interface IDocumentStore
     Task<T?> GetAsync<T>(string collection, string id, CancellationToken ct = default) where T : class;
 
     /// <summary>
-    /// Query documents from a collection with an optional filter.
+    /// Query documents using a type-safe predicate expression.
     /// </summary>
     /// <typeparam name="T">Document type.</typeparam>
     /// <param name="collection">Collection name.</param>
-    /// <param name="filter">Optional AQL filter expression (uses 'doc' as the document variable).</param>
+    /// <param name="predicate">Optional predicate expression for filtering.</param>
+    /// <param name="options">Optional query options (sorting, pagination).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Async enumerable of matching documents.</returns>
-    IAsyncEnumerable<T> QueryAsync<T>(string collection, string? filter = null, CancellationToken ct = default) where T : class;
+    IAsyncEnumerable<T> QueryAsync<T>(
+        string collection,
+        Expression<Func<T, bool>>? predicate = null,
+        QueryOptions? options = null,
+        CancellationToken ct = default) where T : class;
+
+    /// <summary>
+    /// Query documents using a specification.
+    /// </summary>
+    /// <typeparam name="T">Document type.</typeparam>
+    /// <param name="collection">Collection name.</param>
+    /// <param name="specification">Specification for filtering.</param>
+    /// <param name="options">Optional query options (sorting, pagination).</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>Async enumerable of matching documents.</returns>
+    IAsyncEnumerable<T> QueryAsync<T>(
+        string collection,
+        ISpecification<T> specification,
+        QueryOptions? options = null,
+        CancellationToken ct = default) where T : class;
 
     /// <summary>
     /// Insert or update a document.
@@ -45,13 +67,30 @@ public interface IDocumentStore
     Task<bool> DeleteAsync(string collection, string id, CancellationToken ct = default);
 
     /// <summary>
-    /// Count documents in a collection with optional filter.
+    /// Count documents using a type-safe predicate expression.
     /// </summary>
+    /// <typeparam name="T">Document type.</typeparam>
     /// <param name="collection">Collection name.</param>
-    /// <param name="filter">Optional AQL filter expression.</param>
+    /// <param name="predicate">Optional predicate expression for filtering.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Count of matching documents.</returns>
-    Task<int> CountAsync(string collection, string? filter = null, CancellationToken ct = default);
+    Task<int> CountAsync<T>(
+        string collection,
+        Expression<Func<T, bool>>? predicate = null,
+        CancellationToken ct = default) where T : class;
+
+    /// <summary>
+    /// Count documents using a specification.
+    /// </summary>
+    /// <typeparam name="T">Document type.</typeparam>
+    /// <param name="collection">Collection name.</param>
+    /// <param name="specification">Specification for filtering.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>Count of matching documents.</returns>
+    Task<int> CountAsync<T>(
+        string collection,
+        ISpecification<T> specification,
+        CancellationToken ct = default) where T : class;
 
     /// <summary>
     /// Check if a document exists.

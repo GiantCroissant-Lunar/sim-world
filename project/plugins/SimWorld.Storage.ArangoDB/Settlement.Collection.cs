@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using ArangoDB.Client;
 
 namespace SimWorld.Storage.ArangoDB;
@@ -39,7 +40,7 @@ public sealed class ArangoSettlementDocument
 
     public bool IsCapital { get; set; }
 
-    public List<ArangoPopulationHistoryEntry> PopulationHistory { get; set; } = new();
+    public Collection<ArangoPopulationHistoryEntry> PopulationHistory { get; set; } = new();
 
     public long CarryingCapacity { get; set; }
 
@@ -47,7 +48,7 @@ public sealed class ArangoSettlementDocument
 
     public double Prosperity { get; set; }
 
-    public List<string> TradeRouteIds { get; set; } = new();
+    public Collection<string> TradeRouteIds { get; set; } = new();
 
     public string? Notes { get; set; }
 }

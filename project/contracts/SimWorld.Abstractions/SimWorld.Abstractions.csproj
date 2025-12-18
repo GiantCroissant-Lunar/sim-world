@@ -12,6 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SimWorld.World\SimWorld.World.csproj" />
+    <ProjectReference Include="..\SimWorld.Spatial\SimWorld.Spatial.csproj" />
     <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
 
@@ -22,6 +24,19 @@
     <Compile Remove="Readers\IWorldStateReader.cs" />
     <Compile Remove="Causality\ICausalityEngine.cs" />
     <Compile Remove="Causality\IConditionEvaluator.cs" />
+    <Compile Remove="Ecs\IClimateView.cs" />
+    <Compile Remove="Ecs\IEcoWorld.cs" />
+    <Compile Remove="Ecs\IEcsStateBuilder.cs" />
+    <Compile Remove="Ecs\IGeologyView.cs" />
+    <Compile Remove="Ecs\IHydrologyView.cs" />
+    <Compile Remove="Ecs\IMultiWorldOrchestrator.cs" />
+    <Compile Remove="Ecs\IPhysicalWorld.cs" />
+    <Compile Remove="Ecs\IRegionTopologyView.cs" />
+    <Compile Remove="Ecs\ISimWorld.cs" />
+    <Compile Remove="Ecs\ISocioCulturalWorld.cs" />
+    <Compile Remove="Ecs\ISpeciesPopulationView.cs" />
+    <Compile Remove="Ecs\ITickMapper.cs" />
+    <Compile Remove="Ecs\IWorldRegistry.cs" />
     <Compile Remove="Ecs\IMultiWorldCausalityEngine.cs" />
   </ItemGroup>
 

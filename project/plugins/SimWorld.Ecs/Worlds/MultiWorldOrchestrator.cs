@@ -196,10 +196,25 @@ public sealed class MultiWorldOrchestrator : IMultiWorldOrchestrator
         {
             stopReason = SimulationStopReason.Cancelled;
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
             _logger?.LogError(ex, "Error during simulation run");
             stopReason = SimulationStopReason.Error;
+        }
+        catch (JsonException ex)
+        {
+            _logger?.LogError(ex, "Error during simulation run");
+            stopReason = SimulationStopReason.Error;
+        }
+        catch (ArgumentException ex)
+        {
+            _logger?.LogError(ex, "Error during simulation run");
+            stopReason = SimulationStopReason.Error;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Error during simulation run");
+            throw;
         }
 
         return new SimulationResult(allEvents, _globalTick, stopReason);

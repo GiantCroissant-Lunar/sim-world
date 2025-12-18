@@ -5,6 +5,7 @@ using SimWorld.Time.Primitives;
 
 namespace SimWorld.Time.Services;
 
+[global::Plate.SCG.Resilience.Decorator.Attributes.Resilient("simworld.time.service")]
 public interface IService
 {
     CanonicalTick CurrentTick { get; }

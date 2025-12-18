@@ -32,5 +32,5 @@ public sealed record WorldMetadata
     /// <summary>
     /// History of migrations applied to this world.
     /// </summary>
-    public required List<MigrationRecord> MigrationHistory { get; init; }
+    public required IReadOnlyList<MigrationRecord> MigrationHistory { get; init; }
 }

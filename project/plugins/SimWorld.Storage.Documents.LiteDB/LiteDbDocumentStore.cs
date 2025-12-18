@@ -7,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using LiteDB;
 using SimWorld.Abstractions.Storage;
-using SimWorld.Storage.Documents.LiteDB.Filter;
 
 namespace SimWorld.Storage.Documents.LiteDB;
 
@@ -216,55 +215,6 @@ public sealed class LiteDbDocumentStore : IDocumentStore, IProviderQuerySupport,
         }
     }
 
-    [Obsolete("Use QueryAsync with Expression<Func<T, bool>> or ISpecification<T> for type-safe queries. This method will be removed in a future version.")]
-    public async IAsyncEnumerable<T> QueryAsync<T>(
-        string collection,
-        string? filter = null,
-        [EnumeratorCancellation] CancellationToken ct = default) where T : class
-    {
-        if (collection is null) throw new ArgumentNullException(nameof(collection));
-
-        List<BsonDocument> docs;
-
-        lock (_lock)
-        {
-            ThrowIfDisposed();
-            ct.ThrowIfCancellationRequested();
-
-            docs = GetCollection(collection).FindAll().ToList();
-        }
-
-        var predicate = LiteDbFilterCompiler.Compile<T>(filter);
-
-        foreach (var doc in docs)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            var entity = _mapper.ToObject<T>(doc);
-            if (entity is null)
-            {
-                continue;
-            }
-
-            bool matched;
-            try
-            {
-                matched = predicate(entity);
-            }
-            catch
-            {
-                matched = false;
-            }
-
-            if (matched)
-            {
-                yield return entity;
-            }
-
-            await Task.Yield();
-        }
-    }
-
     public async IAsyncEnumerable<T> QueryWithProviderAsync<T>(
         string collection,
         object providerQuery,
@@ -453,51 +403,6 @@ public sealed class LiteDbDocumentStore : IDocumentStore, IProviderQuerySupport,
 
             return Task.FromResult(count);
         }
-    }
-
-    [Obsolete("Use CountAsync with Expression<Func<T, bool>> or ISpecification<T> for type-safe queries. This method will be removed in a future version.")]
-    public Task<int> CountAsync(string collection, string? filter = null, CancellationToken ct = default)
-    {
-        if (collection is null) throw new ArgumentNullException(nameof(collection));
-
-        List<BsonDocument> docs;
-        lock (_lock)
-        {
-            ThrowIfDisposed();
-            ct.ThrowIfCancellationRequested();
-
-            docs = GetCollection(collection).FindAll().ToList();
-        }
-
-        if (string.IsNullOrWhiteSpace(filter))
-        {
-            return Task.FromResult(docs.Count);
-        }
-
-        var predicate = LiteDbFilterCompiler.CompileBson(filter);
-        var count = 0;
-
-        foreach (var doc in docs)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            bool matched;
-            try
-            {
-                matched = predicate(doc);
-            }
-            catch
-            {
-                matched = false;
-            }
-
-            if (matched)
-            {
-                count++;
-            }
-        }
-
-        return Task.FromResult(count);
     }
 
     public Task<bool> ExistsAsync(string collection, string id, CancellationToken ct = default)

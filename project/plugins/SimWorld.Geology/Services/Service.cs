@@ -1,8 +1,10 @@
 using SimWorld.Abstractions;
 using SimWorld.Geology.Abstractions;
-using SimWorld.Abstractions.Space;
+using SimWorld.Spatial.Abstractions;
 using SimWorld.Time.Primitives;
 using SimWorld.Geology.Services;
+
+using GeologyPlate = SimWorld.Geology.Abstractions.Plate;
 
 namespace SimWorld.Geology.Services;
 
@@ -17,12 +19,12 @@ public sealed class Service : IService
         _geologySystem = geologySystem ?? throw new ArgumentNullException(nameof(geologySystem));
     }
 
-    public async Task<Plate?> GetPlateByIdAsync(string plateId, CancellationToken ct = default)
+    public async Task<GeologyPlate?> GetPlateByIdAsync(string plateId, CancellationToken ct = default)
     {
         return await _geologyRepository.GetPlateById(plateId, ct);
     }
 
-    public async IAsyncEnumerable<Plate> GetPlatesByWorldAsync(string worldId, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+    public async IAsyncEnumerable<GeologyPlate> GetPlatesByWorldAsync(string worldId, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
     {
         var plates = await _geologyRepository.GetPlatesByWorldId(worldId, ct);
         foreach (var plate in plates)
@@ -89,7 +91,7 @@ public sealed class Service : IService
         return Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
     }
 
-    public async Task<Plate> CreatePlateAsync(
+    public async Task<GeologyPlate> CreatePlateAsync(
         string worldId,
         double centerLat,
         double centerLon,
@@ -100,7 +102,7 @@ public sealed class Service : IService
         IEnumerable<string> boundaryIds,
         CancellationToken ct = default)
     {
-        var plate = new Plate
+        var plate = new GeologyPlate
         {
             Id = $"plate_{Guid.NewGuid():N}",
             WorldId = worldId,

@@ -387,6 +387,10 @@ public sealed class TreatySystem : BaseSystem
     {
         var now = DateTimeOffset.UtcNow;
 
+        var primarySignatoryId = signatoryStates.Count > 0
+            ? signatoryStates[0].Id
+            : throw new InvalidOperationException("Treaty must have at least one signatory.");
+
         var payload = new
         {
             treatyName = treatyName,
@@ -412,7 +416,7 @@ public sealed class TreatySystem : BaseSystem
             EventType = "TreatySigned",
             DomainLayer = "Political",
             EntityType = "State",
-            EntityId = signatoryStates.First().Id, // Primary signatory
+            EntityId = primarySignatoryId, // Primary signatory
             Payload = payloadDoc,
             PreviousHash = null,
             Hash = string.Empty,

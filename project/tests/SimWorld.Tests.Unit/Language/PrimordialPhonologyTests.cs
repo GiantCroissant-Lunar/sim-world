@@ -1,5 +1,5 @@
 using System;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Language;

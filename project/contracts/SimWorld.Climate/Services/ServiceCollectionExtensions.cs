@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PluginArchi.Contracts;
+using Plate.Resilience;
 
 namespace SimWorld.Climate.Services.Extensions;
 
@@ -14,7 +15,17 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SimWorld.Climate.Services.IService>(sp =>
         {
             var registry = sp.GetRequiredService<IRegistry>();
-            return new SimWorld.Climate.Services.ProxyService(registry);
+
+            SimWorld.Climate.Services.IService service = new SimWorld.Climate.Services.ProxyService(registry);
+
+            var resilience = sp.GetService<IResilienceService>();
+            var policyProvider = sp.GetService<IResiliencePolicyProvider>();
+            if (resilience is not null && policyProvider is not null)
+            {
+                service = new SimWorld.Climate.Services.IServiceResilienceDecorator(service, resilience, policyProvider);
+            }
+
+            return service;
         });
 
         return services;

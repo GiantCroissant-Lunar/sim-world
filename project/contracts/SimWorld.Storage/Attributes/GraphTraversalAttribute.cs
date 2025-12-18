@@ -16,6 +16,7 @@ namespace SimWorld.Storage.Attributes;
 /// Task&lt;List&lt;Culture&gt;&gt; GetAncestorsAsync(string cultureId, int maxDepth = 10);
 /// </code>
 /// </example>
+[Obsolete("Use TraversalAttribute instead for provider-agnostic storage. GraphTraversalAttribute will be removed in v2.0.")]
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
 public sealed class GraphTraversalAttribute : Attribute
 {

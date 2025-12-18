@@ -4,6 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AssemblyName>SimWorld.Climate.Contracts</AssemblyName>
   </PropertyGroup>
   <Import Project="..\..\source-generators\ProxyService.Local.props" />
   <ItemGroup>
@@ -11,9 +12,11 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\SimWorld.Ecs\SimWorld.Ecs.csproj" />
     <ProjectReference Include="..\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
     <ProjectReference Include="..\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+    <ProjectReference Include="$(PlateSharedRoot)dotnet\src\Plate.Resilience.Abstractions\Plate.Resilience.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\..\plugin-archi\src\PluginArchi.Contracts\PluginArchi.Contracts.csproj" />
   </ItemGroup>
 </Project>

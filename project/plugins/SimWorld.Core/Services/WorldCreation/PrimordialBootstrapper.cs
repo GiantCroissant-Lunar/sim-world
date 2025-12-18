@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.Events;
 using SimWorld.Language.Abstractions;
-using SimWorld.Abstractions.Primordial;
+using SimWorld.Language.Primordial;
 using SimWorld.WorldCreation;
 using System.Text.Json;
 
