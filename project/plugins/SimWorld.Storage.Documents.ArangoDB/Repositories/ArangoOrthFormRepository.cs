@@ -56,8 +56,6 @@ public sealed class ArangoOrthFormRepository : IOrthFormRepository
     private readonly ArangoDbContext _context;
     private readonly ILanguageModelMapper _mapper;
 
-    private const string CollectionName = ArangoOrthFormDocument.CollectionName;
-
     public ArangoOrthFormRepository(ArangoDbContext context, ILanguageModelMapper mapper)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));

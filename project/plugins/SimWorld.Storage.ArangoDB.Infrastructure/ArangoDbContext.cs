@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using ArangoDB.Client;
 
@@ -12,6 +13,10 @@ public sealed class ArangoDbOptions
     /// <summary>
     /// Gets or sets the base URL of the ArangoDB server, for example "http://localhost:8529".
     /// </summary>
+    [SuppressMessage(
+        "Design",
+        "CA1056:URI-like properties should not be strings",
+        Justification = "Kept as string to support configuration binding and environment variables without custom converters.")]
     public string Url { get; set; } = string.Empty;
 
     /// <summary>
@@ -113,6 +118,10 @@ public sealed class ArangoDbContext : IDisposable, IAsyncDisposable
     /// <c>true</c> if the database was successfully created; otherwise <c>false</c> if creation
     /// did not succeed, for example because the database already exists.
     /// </returns>
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Best-effort database creation; callers interpret false and handle connectivity/permissions separately.")]
     public bool EnsureDatabaseCreated()
     {
         ThrowIfDisposed();

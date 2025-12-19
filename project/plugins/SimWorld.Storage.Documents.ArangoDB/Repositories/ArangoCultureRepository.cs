@@ -17,8 +17,6 @@ public sealed class ArangoCultureRepository : ICultureRepository
 {
     private readonly ArangoDbContext _context;
 
-    private const string CollectionName = "cultures";
-
     public ArangoCultureRepository(ArangoDbContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));

@@ -74,8 +74,6 @@ public sealed class ArangoGlyphRepository : IGlyphRepository
     private readonly ArangoDbContext _context;
     private readonly ILanguageModelMapper _mapper;
 
-    private const string CollectionName = ArangoGlyphDocument.CollectionName;
-
     public ArangoGlyphRepository(ArangoDbContext context, ILanguageModelMapper mapper)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));

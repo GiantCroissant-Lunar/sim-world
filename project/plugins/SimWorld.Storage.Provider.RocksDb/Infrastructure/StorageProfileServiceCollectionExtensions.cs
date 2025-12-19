@@ -239,6 +239,10 @@ public interface IEventStoreFactory
 /// <summary>
 /// Factory for creating embedded (LiteDB) document stores.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class EmbeddedDocumentStoreFactory : IDocumentStoreFactory
 {
     private readonly StorageProfileOptions _options;
@@ -265,6 +269,10 @@ internal sealed class EmbeddedDocumentStoreFactory : IDocumentStoreFactory
 /// <summary>
 /// Factory for creating embedded (LMDB/RocksDB) graph stores.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class EmbeddedGraphStoreFactory : IGraphStoreFactory
 {
     private readonly EmbeddedStoreFactory _embeddedFactory;
@@ -285,6 +293,10 @@ internal sealed class EmbeddedGraphStoreFactory : IGraphStoreFactory
 /// <summary>
 /// Factory for creating embedded (LMDB/RocksDB) event stores.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class EmbeddedEventStoreFactory : IEventStoreFactory
 {
     private readonly EmbeddedStoreFactory _embeddedFactory;
@@ -307,6 +319,10 @@ internal sealed class EmbeddedEventStoreFactory : IEventStoreFactory
 /// <summary>
 /// Factory for creating in-memory document stores.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class InMemoryDocumentStoreFactory : IDocumentStoreFactory
 {
     private readonly ILoggerFactory? _loggerFactory;
@@ -335,6 +351,10 @@ internal sealed class InMemoryDocumentStoreFactory : IDocumentStoreFactory
 /// <summary>
 /// Factory for creating in-memory graph stores.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class InMemoryGraphStoreFactory : IGraphStoreFactory
 {
     private readonly IDocumentStoreFactory _documentStoreFactory;
@@ -364,6 +384,10 @@ internal sealed class InMemoryGraphStoreFactory : IGraphStoreFactory
 /// <summary>
 /// Factory for creating in-memory event stores.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class InMemoryEventStoreFactory : IEventStoreFactory
 {
     private readonly Dictionary<string, IEventStore> _stores = new();
@@ -391,6 +415,10 @@ internal sealed class InMemoryEventStoreFactory : IEventStoreFactory
 /// Factory for creating ArangoDB document stores.
 /// Requires SimWorld.Storage.Documents.ArangoDB package.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class ArangoDocumentStoreFactory : IDocumentStoreFactory
 {
     public IDocumentStore GetDocumentStore(string worldId)
@@ -405,6 +433,10 @@ internal sealed class ArangoDocumentStoreFactory : IDocumentStoreFactory
 /// Factory for creating ArangoDB graph stores.
 /// Requires SimWorld.Storage.Graphs.ArangoDB package.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class ArangoGraphStoreFactory : IGraphStoreFactory
 {
     public IGraphStore GetGraphStore(string worldId, IDocumentStore? documentStore = null)
@@ -419,6 +451,10 @@ internal sealed class ArangoGraphStoreFactory : IGraphStoreFactory
 /// Factory for creating ArangoDB event stores.
 /// Requires SimWorld.Storage.Events.ArangoDB package.
 /// </summary>
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal sealed class ArangoEventStoreFactory : IEventStoreFactory
 {
     public IEventStore GetEventStore(string worldId)

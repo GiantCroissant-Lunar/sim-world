@@ -18,7 +18,7 @@ namespace SimWorld.Storage.ArangoDB.Repositories;
 /// persists <see cref="WorldEvent"/> documents in the <c>events</c> collection using
 /// <see cref="ArangoWorldEventDocument"/> as the stored representation.
 /// </summary>
-public sealed class ArangoEventStore : IEventStore
+public sealed class ArangoEventStore : IEventStore, IDisposable
 {
     private readonly IArangoDatabase _database;
     private readonly SemaphoreSlim _appendSemaphore = new(1, 1);
@@ -586,5 +586,10 @@ public sealed class ArangoEventStore : IEventStore
             Description = document.Description,
             SignificanceScore = document.SignificanceScore
         };
+    }
+
+    public void Dispose()
+    {
+        _appendSemaphore.Dispose();
     }
 }

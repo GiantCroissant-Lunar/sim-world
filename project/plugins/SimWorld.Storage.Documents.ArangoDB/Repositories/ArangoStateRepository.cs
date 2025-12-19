@@ -16,8 +16,6 @@ public sealed class ArangoStateRepository : IStateRepository
 {
     private readonly ArangoDbContext _context;
 
-    private const string CollectionName = "states";
-
     public ArangoStateRepository(ArangoDbContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));

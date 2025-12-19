@@ -1,4 +1,5 @@
 using ArangoDB.Client;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SimWorld.Storage.ArangoDB;
 
@@ -7,6 +8,10 @@ namespace SimWorld.Storage.ArangoDB;
 /// documents in the ArangoDB <c>worlds</c> collection.
 /// </summary>
 [CollectionProperty(CollectionName = "worlds")]
+[SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by ArangoDB client via reflection/serialization.")]
 internal sealed class ArangoWorldDocument
 {
     /// <summary>

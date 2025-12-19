@@ -17,8 +17,6 @@ public sealed class ArangoSettlementRepository : DomainISettlementRepository
 {
     private readonly ArangoDbContext _context;
 
-    private const string CollectionName = "settlements";
-
     public ArangoSettlementRepository(ArangoDbContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));

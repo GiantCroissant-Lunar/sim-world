@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using SimWorld.Abstractions.Storage;
@@ -123,10 +124,11 @@ public class QuestDbTimeSeriesStore : ITimeSeriesStore
 
     private static string FormatValue(object value) => value switch
     {
-        double d => d.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        float f => f.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        long l => l.ToString(),
-        int i => i.ToString(),
+        double d => d.ToString(CultureInfo.InvariantCulture),
+        float f => f.ToString(CultureInfo.InvariantCulture),
+        decimal m => m.ToString(CultureInfo.InvariantCulture),
+        long l => l.ToString(CultureInfo.InvariantCulture),
+        int i => i.ToString(CultureInfo.InvariantCulture),
         bool b => b ? "true" : "false",
         string s => $"'{s.Replace("'", "''")}'",
         _ => $"'{value}'"

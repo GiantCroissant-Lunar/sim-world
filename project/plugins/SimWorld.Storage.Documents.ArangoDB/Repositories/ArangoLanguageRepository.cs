@@ -69,8 +69,6 @@ public sealed class ArangoLanguageRepository : ILanguageRepository
     private readonly ArangoDbContext _context;
     private readonly ILanguageModelMapper _mapper;
 
-    private const string CollectionName = ArangoLanguageDocument.LanguagesCollectionName;
-
     public ArangoLanguageRepository(ArangoDbContext context, ILanguageModelMapper mapper)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));

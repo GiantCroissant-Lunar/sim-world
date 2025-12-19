@@ -66,8 +66,6 @@ public sealed class ArangoLexemeRepository : ILexemeRepository
     private readonly ArangoDbContext _context;
     private readonly ILanguageModelMapper _mapper;
 
-    private const string CollectionName = ArangoLexemeDocument.CollectionName;
-
     public ArangoLexemeRepository(ArangoDbContext context, ILanguageModelMapper mapper)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
