@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Geology.Abstractions;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.WorldCreation;
 

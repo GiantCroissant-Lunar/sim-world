@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using NJsonSchema;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Time.Runtime;
 

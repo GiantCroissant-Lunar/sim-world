@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Language.Abstractions.Models;
 

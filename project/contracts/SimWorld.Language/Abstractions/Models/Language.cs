@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using SimWorld.Time.Primitives;
+using System.Diagnostics.CodeAnalysis;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Language.Abstractions.Models;
 
@@ -41,6 +42,7 @@ public sealed record SyllableTemplate
 /// <summary>
 /// Domain model for a language with phoneme inventory and metadata.
 /// </summary>
+[SuppressMessage("Naming", "CA1724:Type names should not match namespaces", Justification = "Domain model name is intentional.")]
 public sealed record Language
 {
     /// <summary>

@@ -1,6 +1,6 @@
 using SimWorld.Events.Materialization.Models;
 using SimWorld.Events.Versioning;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Events.Materialization;
 

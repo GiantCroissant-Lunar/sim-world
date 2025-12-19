@@ -12,7 +12,6 @@
     <ProjectReference Include="..\..\plugins\SimWorld.Core\SimWorld.Core.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Infrastructure.Materialization\SimWorld.Infrastructure.Materialization.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Ecs\SimWorld.Ecs.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

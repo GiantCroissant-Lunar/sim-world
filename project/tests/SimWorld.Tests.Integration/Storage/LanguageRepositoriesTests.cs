@@ -5,7 +5,7 @@ using ArangoDB.Client;
 using SimWorld.Language.Abstractions;
 using SimWorld.Language.Abstractions.Models;
 using SimWorld.Language.Abstractions.Mapping;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Storage.ArangoDB;
 using SimWorld.Storage.ArangoDB.Repositories;
 using Xunit;

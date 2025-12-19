@@ -2,11 +2,16 @@ using System.Collections.Generic;
 using ArangoDB.Client;
 using SimWorld.Geology.Abstractions;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SimWorld.Storage.ArangoDB;
 
 [CollectionProperty(CollectionName = "plates")]
+[SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by ArangoDB client via reflection/serialization.")]
 internal sealed class ArangoPlateDocument
 {
     [DocumentProperty(Identifier = IdentifierType.Key)]

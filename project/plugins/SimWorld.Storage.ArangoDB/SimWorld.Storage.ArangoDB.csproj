@@ -17,7 +17,6 @@
     <ProjectReference Include="..\..\contracts\SimWorld.Time\SimWorld.Time.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Settlement\SimWorld.Settlement.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ArangoDB.Client" />

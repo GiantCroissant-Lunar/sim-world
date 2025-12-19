@@ -7,7 +7,7 @@ using SimWorld.Abstractions.Events;
 using SimWorld.Geology.Abstractions;
 using SimWorld.Language.Primordial;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Species.Abstractions;
 using SimWorld.Culture.Abstractions;
 using SimWorld.Language.Abstractions;

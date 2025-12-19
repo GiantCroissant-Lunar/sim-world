@@ -12,7 +12,6 @@
     <ProjectReference Include="..\SimWorld.Spatial\SimWorld.Spatial.csproj" />
     <ProjectReference Include="..\SimWorld.Species\SimWorld.Species.csproj" />
     <ProjectReference Include="..\SimWorld.Time\SimWorld.Time.csproj" />
-    <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
     <ProjectReference Include="..\SimWorld.Geology\SimWorld.Geology.csproj" />
   </ItemGroup>
 </Project>

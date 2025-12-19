@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Language.Abstractions.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Events.Materialization;
 
 namespace SimWorld.Projectors;

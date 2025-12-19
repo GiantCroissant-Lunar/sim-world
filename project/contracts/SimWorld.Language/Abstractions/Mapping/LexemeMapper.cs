@@ -4,7 +4,7 @@
 
 using Riok.Mapperly.Abstractions;
 using SimWorld.Language.Abstractions.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using Generated = SimWorld.Abstractions.Generated;
 
 namespace SimWorld.Language.Abstractions.Mapping;
@@ -28,6 +28,8 @@ public partial class LexemeMapper
     /// </summary>
     /// <param name="model">The domain model to map.</param>
     /// <returns>The DTO.</returns>
+    [MapperIgnoreSource(nameof(Lexeme.IsAbstractPhonologyValid))]
+    [MapperIgnoreSource(nameof(Lexeme.IsCompound))]
     public partial Generated.LexemeDto ToDto(Lexeme model);
 
     // ===== Custom Mappings =====

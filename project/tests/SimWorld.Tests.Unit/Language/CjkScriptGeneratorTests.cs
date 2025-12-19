@@ -1,9 +1,9 @@
 using System;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Language.Abstractions.Models;
 using SimWorld.Core.Services;
 using Xunit;
-using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using AbstractionsCanonicalTick = Plate.TimeDete.Time.Primitives.CanonicalTick;
 
 namespace SimWorld.Tests.Unit.Language;
 

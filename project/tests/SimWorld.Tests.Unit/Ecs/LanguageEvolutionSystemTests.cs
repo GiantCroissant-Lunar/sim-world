@@ -1,12 +1,12 @@
 using System;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Ecs;
 using SimWorld.Time;
-using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using AbstractionsCanonicalTick = Plate.TimeDete.Time.Primitives.CanonicalTick;
 using SimWorld.Language.Abstractions.Models;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 using Xunit;

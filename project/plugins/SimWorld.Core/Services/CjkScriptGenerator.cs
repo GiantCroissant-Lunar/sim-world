@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using SimWorld.Language.Abstractions;
 using SimWorld.Language.Abstractions.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Core.Services;
 

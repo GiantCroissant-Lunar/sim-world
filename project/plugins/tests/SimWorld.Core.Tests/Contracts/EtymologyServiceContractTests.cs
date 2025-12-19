@@ -8,7 +8,7 @@ using SimWorld.Abstractions.Storage;
 using SimWorld.Core.Services;
 using SimWorld.Language.Abstractions;
 using SimWorld.Language.Abstractions.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Core.Tests.Contracts;

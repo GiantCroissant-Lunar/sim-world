@@ -1,13 +1,13 @@
 using System;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Abstractions;
 using SimWorld.Time;
 using SimWorld.Time.Runtime;
-using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
-using TimeCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using AbstractionsCanonicalTick = Plate.TimeDete.Time.Primitives.CanonicalTick;
+using TimeCanonicalTick = Plate.TimeDete.Time.Primitives.CanonicalTick;
 
 namespace SimWorld.Core.Services;
 

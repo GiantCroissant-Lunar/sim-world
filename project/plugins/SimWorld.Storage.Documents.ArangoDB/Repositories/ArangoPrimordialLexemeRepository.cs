@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ArangoDB.Client;
 using SimWorld.Language.Primordial;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Storage.ArangoDB.Repositories;
 
@@ -15,7 +15,6 @@ namespace SimWorld.Storage.ArangoDB.Repositories;
 public class ArangoPrimordialLexemeRepository : IPrimordialLexemeRepository
 {
     private readonly ArangoDbContext _context;
-    private const string CollectionName = "primordial_lexemes";
 
     /// <summary>
     /// Initializes a new ArangoPrimordialLexemeRepository.

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Geology.Abstractions;
 

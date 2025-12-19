@@ -1,6 +1,6 @@
 using ArangoDB.Client;
 using SimWorld.Climate.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Storage.ArangoDB;
 

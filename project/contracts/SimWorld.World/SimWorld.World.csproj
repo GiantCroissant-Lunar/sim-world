@@ -8,6 +8,5 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SimWorld.Spatial\SimWorld.Spatial.csproj" />
-    <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
 </Project>

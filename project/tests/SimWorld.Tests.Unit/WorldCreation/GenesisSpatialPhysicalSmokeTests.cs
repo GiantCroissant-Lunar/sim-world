@@ -11,7 +11,7 @@ using SimWorld.Culture.Abstractions;
 using SimWorld.Language.Abstractions;
 using SimWorld.Language.Primordial;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Core.Services;
 using SimWorld.Core.Services.WorldCreation;
 using SimWorld.Text;

@@ -6,7 +6,7 @@
 
 using Riok.Mapperly.Abstractions;
 using SimWorld.Language.Abstractions.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using Generated = SimWorld.Abstractions.Generated;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
@@ -33,6 +33,7 @@ public partial class LanguageMapper
     /// <param name="model">The domain model to map.</param>
     /// <returns>The DTO.</returns>
     [MapProperty(nameof(LanguageModel.SyllableTemplates), nameof(Generated.LanguageDto.SyllableTemplates))]
+    [MapperIgnoreSource(nameof(LanguageModel.IsProtoLanguage))]
     public partial Generated.LanguageDto ToDto(LanguageModel model);
 
     // ===== Custom Mappings =====

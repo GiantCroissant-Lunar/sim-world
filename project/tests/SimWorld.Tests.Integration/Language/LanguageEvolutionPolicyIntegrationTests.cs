@@ -1,5 +1,5 @@
 using System;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -21,7 +21,7 @@ using SimWorld.Storage.ArangoDB.Repositories;
 using SimWorld.Time;
 using SimWorld.Time.Runtime;
 using Xunit;
-using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using AbstractionsCanonicalTick = Plate.TimeDete.Time.Primitives.CanonicalTick;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Tests.Integration.Language;

@@ -5,7 +5,7 @@ using SimWorld.Species.Abstractions;
 using SimWorld.Abstractions.Causality;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Core.Causality;
 using ISpeciesReader = SimWorld.Species.Abstractions.Readers.ISpeciesReader;
 using Xunit;

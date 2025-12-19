@@ -1,5 +1,5 @@
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Time;
 using SimWorld.Ecs;
 using SimWorld.Eventsourcing;

@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using SimWorld.Abstractions.Readers;
 using SimWorld.Abstractions.Storage;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Spatial.Abstractions;
 using SimWorld.Abstractions;
 using ISpeciesReader = SimWorld.Species.Abstractions.Readers.ISpeciesReader;

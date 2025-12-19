@@ -6,7 +6,7 @@
 
 using Riok.Mapperly.Abstractions;
 using SimWorld.Language.Abstractions.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using Generated = SimWorld.Abstractions.Generated;
 
 namespace SimWorld.Language.Abstractions.Mapping;

@@ -1,5 +1,5 @@
 using System;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -11,7 +11,7 @@ using SimWorld.Ecs;
 using SimWorld.Time;
 using SimWorld.Core.Services;
 using Xunit;
-using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using AbstractionsCanonicalTick = Plate.TimeDete.Time.Primitives.CanonicalTick;
 
 namespace SimWorld.Tests.Unit.Ecs;
 

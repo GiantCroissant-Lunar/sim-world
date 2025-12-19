@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using SimWorld.Abstractions.Storage;
 using SimWorld.Core.Services;
 using SimWorld.Language.Abstractions.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Language;

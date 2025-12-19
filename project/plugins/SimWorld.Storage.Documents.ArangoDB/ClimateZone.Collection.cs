@@ -1,10 +1,15 @@
 using ArangoDB.Client;
 using SimWorld.Climate.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SimWorld.Storage.ArangoDB;
 
 [CollectionProperty(CollectionName = "climate_zones")]
+[SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by ArangoDB client via reflection/serialization.")]
 internal sealed class ArangoClimateZoneDocument
 {
     [DocumentProperty(Identifier = IdentifierType.Key)]

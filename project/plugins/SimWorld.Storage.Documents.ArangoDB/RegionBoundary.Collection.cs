@@ -1,6 +1,7 @@
 using ArangoDB.Client;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SimWorld.Storage.ArangoDB;
 
@@ -8,6 +9,10 @@ namespace SimWorld.Storage.ArangoDB;
 /// ArangoDB document for RegionBoundary entities.
 /// </summary>
 [CollectionProperty(CollectionName = "region_borders")]
+[SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by ArangoDB client via reflection/serialization.")]
 internal sealed class ArangoRegionBoundaryDocument
 {
     /// <summary>

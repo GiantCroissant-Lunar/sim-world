@@ -1,7 +1,7 @@
 using System;
 using SimWorld.Abstractions;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Tests.Unit.Space;

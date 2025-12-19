@@ -1,5 +1,5 @@
 using System;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Time;
 using Xunit;
 

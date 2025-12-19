@@ -1,5 +1,5 @@
 using System;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,7 +7,7 @@ using SimWorld.Spatial.Abstractions;
 using SimWorld.Core.Utilities;
 using SimWorld.Language.Primordial;
 using SpaceTerrainType = SimWorld.Spatial.Abstractions.TerrainType;
-using AbstractionsCanonicalTick = SimWorld.Time.Primitives.CanonicalTick;
+using AbstractionsCanonicalTick = Plate.TimeDete.Time.Primitives.CanonicalTick;
 using PrimordialSpeciesType = SimWorld.Language.Primordial.SpeciesType;
 using SpeciesEntity = SimWorld.Species.Abstractions.Species;
 using SpeciesCharacteristics = SimWorld.Species.Abstractions.SpeciesCharacteristics;

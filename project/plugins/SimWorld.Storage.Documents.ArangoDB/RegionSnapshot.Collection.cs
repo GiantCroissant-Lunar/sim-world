@@ -1,6 +1,7 @@
 using ArangoDB.Client;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
+using System.Diagnostics.CodeAnalysis;
 
 namespace SimWorld.Storage.ArangoDB;
 
@@ -9,6 +10,10 @@ namespace SimWorld.Storage.ArangoDB;
 /// This implements the region_snapshots collection specified in RFC-008 §3.3.
 /// </summary>
 [CollectionProperty(CollectionName = "region_snapshots")]
+[SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by ArangoDB client via reflection/serialization.")]
 internal sealed class ArangoRegionSnapshotDocument
 {
     /// <summary>

@@ -12,6 +12,5 @@
     <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.csproj" />
     <ProjectReference Include="..\SimWorld.EventSourcing\SimWorld.EventSourcing.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Events\SimWorld.Events.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
 </Project>

@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using SimWorld.Events.Materialization.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 
 namespace SimWorld.Events.Materialization;
 

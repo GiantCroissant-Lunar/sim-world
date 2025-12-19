@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using SimWorld.Language.Abstractions;
 using SimWorld.Language.Abstractions.Models;
 using SimWorld.Core.Services;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using Xunit;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 

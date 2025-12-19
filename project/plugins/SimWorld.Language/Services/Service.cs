@@ -1,6 +1,6 @@
 using SimWorld.Language.Abstractions;
 using SimWorld.Language.Abstractions.Models;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
 
 namespace SimWorld.Language.Services;

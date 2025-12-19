@@ -12,6 +12,5 @@
     <ProjectReference Include="..\..\contracts\SimWorld.Events\SimWorld.Events.csproj" />
     <ProjectReference Include="..\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
     <ProjectReference Include="..\SimWorld.Core\SimWorld.Core.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
 </Project>

@@ -13,7 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="..\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
     <ProjectReference Include="..\SimWorld.Time\SimWorld.Time.csproj" />
-    <ProjectReference Include="..\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
     <ProjectReference Include="..\SimWorld.WebGpu\SimWorld.WebGpu.csproj" />
     <ProjectReference Include="..\..\..\..\plugin-archi\src\PluginArchi.Contracts\PluginArchi.Contracts.csproj" />
   </ItemGroup>

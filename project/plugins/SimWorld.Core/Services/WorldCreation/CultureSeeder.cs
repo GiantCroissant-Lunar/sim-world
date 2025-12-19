@@ -11,7 +11,7 @@ using SimWorld.Language.Abstractions;
 using SimWorld.Settlement;
 using SettlementAggregate = SimWorld.Settlement.Settlement;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.WorldCreation;
 using SimWorld.Language.Primordial;
 using System.Text.Json;

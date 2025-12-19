@@ -1,5 +1,5 @@
 using SimWorld.Events.Materialization;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Events.Materialization.Models;
 using SimWorld.Events.Versioning;
 using SimWorld.EventSourcing.Migration;

@@ -11,7 +11,7 @@ using SimWorld.Climate.Ecs.Views;
 using SimWorld.Climate.Projectors;
 using SimWorld.Events.Materialization;
 using SimWorld.Time;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using Xunit;
 
 namespace SimWorld.Climate.Tests;

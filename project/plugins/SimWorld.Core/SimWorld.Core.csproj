@@ -24,7 +24,6 @@
     <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB\SimWorld.Storage.ArangoDB.csproj" />
     <ProjectReference Include="..\..\plugins\SimWorld.Text.Tracery\SimWorld.Text.Tracery.csproj" />
     <ProjectReference Include="..\..\..\..\spade-port\dotnet\src\Spade.Advanced\Spade.Advanced.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\contracts\SimWorld.Abstractions\Readers\ILanguageReader.cs"

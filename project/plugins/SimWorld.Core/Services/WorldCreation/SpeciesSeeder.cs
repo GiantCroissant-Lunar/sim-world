@@ -8,7 +8,7 @@ using SimWorld.Species.Abstractions;
 using SimWorld.Abstractions.Events;
 using SimWorld.Language.Primordial;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.WorldCreation;
 using System.Text.Json;
 

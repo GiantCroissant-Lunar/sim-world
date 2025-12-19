@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using SimWorld.Species.Abstractions;
 using SimWorld.Language.Primordial;
 using SimWorld.Spatial.Abstractions;
-using SimWorld.Time.Primitives;
+using Plate.TimeDete.Time.Primitives;
 using SimWorld.Core.Services;
 using SimWorld.Core.Utilities;
 using SimWorld.Text;
