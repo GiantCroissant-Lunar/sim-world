@@ -296,6 +296,15 @@ dotnet_diagnostic.CA1724.severity = warning
 dotnet_diagnostic.CA1725.severity = warning
 dotnet_diagnostic.CA1726.severity = warning
 
+[**/tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none
+
+[plugins/SimWorld.Storage.Documents.ArangoDB/IArangoSnapshotDatabase.cs]
+dotnet_diagnostic.CS1574.severity = none
+
+[plugins/SimWorld.Hydrology/Ecs/HydrologyEcsServiceCollectionExtensions.cs]
+dotnet_diagnostic.CS1574.severity = none
+
 # Globalization analyzers
 dotnet_diagnostic.CA1300.severity = warning
 dotnet_diagnostic.CA1301.severity = warning
