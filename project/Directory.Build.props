@@ -6,10 +6,15 @@
     <!-- Common C# compilation settings for all projects under ./project -->
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>
     <PlateSharedRoot>$(MSBuildThisFileDirectory)..\..\plate-shared\</PlateSharedRoot>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TimeDeteRoot>$(MSBuildThisFileDirectory)..\..\time-dete\</TimeDeteRoot>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,5 +26,10 @@
 
     <ProjectReference Include="$(PlateSharedRoot)dotnet\src\Plate.Resilience.Abstractions\Plate.Resilience.Abstractions.csproj"
                       Condition="'$(TargetFramework)' != 'netstandard2.0'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(TimeDeteRoot)dotnet\src\TimeDete.Time.Primitives\TimeDete.Time.Primitives.csproj" />
+    <ProjectReference Include="$(TimeDeteRoot)dotnet\src\TimeDete.Time\TimeDete.Time.csproj" />
   </ItemGroup>
 </Project>
