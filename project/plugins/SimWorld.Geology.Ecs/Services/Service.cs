@@ -1,4 +1,4 @@
-﻿using SimWorld.Abstractions;
+using SimWorld.Abstractions;
 using SimWorld.Geology.Abstractions;
 using GeologyPlate = SimWorld.Geology.Abstractions.Plate;
 using SimWorld.Spatial.Abstractions;

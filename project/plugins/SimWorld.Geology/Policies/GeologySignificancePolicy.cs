@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using SimWorld.Abstractions;
 using SimWorld.Abstractions.EventSourcing;
@@ -72,6 +73,10 @@ public class GeologySignificancePolicy : ISignificancePolicy
         }
     }
 
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "Significance evaluation must be resilient to malformed payloads; default behavior is to emit.")]
     private bool EvaluateVolcanicEruption(AbstractionsWorldEvent candidate)
     {
         try

@@ -37,21 +37,21 @@ public class GpuHeightfieldKeyframeStore : IHeightfieldKeyframeStore
     }
 
     /// <inheritdoc />
-    public async Task<KeyframeBuffer> GetKeyframeBufferAsync(string keyframeId, CancellationToken cancellationToken = default)
+    public Task<KeyframeBuffer> GetKeyframeBufferAsync(string keyframeId, CancellationToken cancellationToken = default)
     {
         if (_loadedKeyframes.TryGetValue(keyframeId, out var info))
         {
-            return new KeyframeBuffer
+            return Task.FromResult(new KeyframeBuffer
             {
                 BufferId = info.BufferId,
                 Width = info.Width,
                 Height = info.Height,
                 IsGpuResident = true
-            };
+            });
         }
 
-        throw new InvalidOperationException(
-            $"Keyframe buffer not loaded: {keyframeId}. Call StoreKeyframeDataAsync first.");
+        return Task.FromException<KeyframeBuffer>(new InvalidOperationException(
+            $"Keyframe buffer not loaded: {keyframeId}. Call StoreKeyframeDataAsync first."));
     }
 
     /// <inheritdoc />

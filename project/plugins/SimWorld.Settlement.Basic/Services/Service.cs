@@ -1,9 +1,10 @@
 using SimWorld.Settlement.Services;
 using SimWorld.Abstractions.Readers;
-using SettlementModel = SimWorld.Settlement.SettlementSummary;
-using SimWorld.Settlement;
+using SettlementModel = SimWorld.Abstractions.Settlement.SettlementSummary;
 using DomainSettlement = SimWorld.Settlement.Settlement;
 using SimWorld.Ecs.Systems.Settlement;
+using AbstractionsPopulationHistoryEntry = SimWorld.Abstractions.Settlement.PopulationHistoryEntry;
+using AbstractionsSettlementType = SimWorld.Abstractions.Settlement.SettlementType;
 
 namespace SimWorld.Settlement.Services;
 
@@ -53,9 +54,9 @@ public sealed class Service : IService
         return _settlementReader.GetByStateAsync(stateId, ct);
     }
 
-    public IAsyncEnumerable<SettlementModel> GetByTypeAsync(SettlementType type, CancellationToken ct = default)
+    public IAsyncEnumerable<SettlementModel> GetByTypeAsync(global::SimWorld.Settlement.SettlementType type, CancellationToken ct = default)
     {
-        return _settlementReader.GetByTypeAsync(type, ct);
+        return _settlementReader.GetByTypeAsync((AbstractionsSettlementType)type, ct);
     }
 
     public IAsyncEnumerable<SettlementModel> GetCapitalsAsync(CancellationToken ct = default)
@@ -85,7 +86,7 @@ public sealed class Service : IService
 
     public async Task<SettlementModel> FoundSettlementAsync(
         string settlementName,
-        SettlementType settlementType,
+        global::SimWorld.Settlement.SettlementType settlementType,
         string regionId,
         string dominantCultureId,
         double latitude,
@@ -207,7 +208,7 @@ public sealed class Service : IService
         {
             Id = settlement.Id,
             Name = settlement.Name,
-            Type = settlement.Type,
+            Type = (AbstractionsSettlementType)settlement.Type,
             RegionId = settlement.RegionId,
             DominantCultureId = settlement.DominantCultureId,
             ControllingStateId = settlement.ControllingStateId,
@@ -218,7 +219,14 @@ public sealed class Service : IService
             FoundedTick = settlement.FoundedTick,
             EndTick = settlement.EndTick,
             IsCapital = settlement.IsCapital,
-            PopulationHistory = settlement.PopulationHistory,
+            PopulationHistory = settlement.PopulationHistory
+                .Select(e => new AbstractionsPopulationHistoryEntry
+                {
+                    Tick = e.Tick,
+                    Population = e.Population,
+                    Reason = e.Reason
+                })
+                .ToList(),
             CarryingCapacity = settlement.CarryingCapacity,
             GrowthRate = settlement.GrowthRate,
             Prosperity = settlement.Prosperity,

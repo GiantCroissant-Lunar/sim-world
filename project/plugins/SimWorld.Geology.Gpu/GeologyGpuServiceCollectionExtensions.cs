@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using SimWorld.Geology.Abstractions;
 using SimWorld.WebGpu.Core;
@@ -50,6 +51,10 @@ internal class GeologyShaderRegistrar : IGeologyShaderRegistrar
     }
 }
 
+[SuppressMessage(
+    "Performance",
+    "CA1812:Avoid uninstantiated internal classes",
+    Justification = "Instantiated by DI; may appear unused to static analysis.")]
 internal class GeologyShaderRegistrarHostedService : Microsoft.Extensions.Hosting.IHostedService
 {
     private readonly IGeologyShaderRegistrar _registrar;

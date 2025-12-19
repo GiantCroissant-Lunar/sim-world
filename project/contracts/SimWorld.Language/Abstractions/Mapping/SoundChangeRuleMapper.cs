@@ -29,6 +29,8 @@ public partial class SoundChangeRuleMapper
     /// </summary>
     /// <param name="model">The domain model to map.</param>
     /// <returns>The DTO.</returns>
+    [MapperIgnoreSource(nameof(SoundChangeRule.Notation))]
+    [MapperIgnoreSource(nameof(SoundChangeRule.IsCertain))]
     public partial Generated.SoundChangeRuleDto ToDto(SoundChangeRule model);
 
     // SoundChangeRule has no custom types, Mapperly auto-maps all properties.

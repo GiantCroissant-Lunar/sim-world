@@ -1,4 +1,4 @@
-﻿using SimWorld.Language.Abstractions;
+using SimWorld.Language.Abstractions;
 using SimWorld.Language.Abstractions.Models;
 using Plate.TimeDete.Time.Primitives;
 using LanguageModel = SimWorld.Language.Abstractions.Models.Language;
