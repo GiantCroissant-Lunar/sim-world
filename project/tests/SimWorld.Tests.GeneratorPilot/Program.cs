@@ -11,6 +11,6 @@ class Program
         Console.WriteLine("If this compiles, the generator is working!");
 
         // Try to use the generated repository (will fail if generator didn't run)
-        // var repo = new TestRepository(null!);
+        _ = typeof(TestRepositoryLiteDb);
     }
 }

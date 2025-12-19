@@ -7,16 +7,19 @@
     <!-- RFC-023: Emit generated source for inspection -->
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)GeneratedFiles</CompilerGeneratedFilesOutputPath>
+    <UnifyStorageBackends>LiteDb</UnifyStorageBackends>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\contracts\SimWorld.Storage\SimWorld.Storage.csproj" />
-    <ProjectReference Include="..\..\plugins\SimWorld.Storage.ArangoDB.Infrastructure\SimWorld.Storage.ArangoDB.Infrastructure.csproj" />
+    <CompilerVisibleProperty Include="UnifyStorageBackends" />
+    <CompilerVisibleProperty Include="UnifyStorageMissingFeaturePolicy" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="ArangoDB.Client" />
+    <ProjectReference Include="..\..\..\..\unify-storage\dotnet\src\UnifyStorage.Abstractions\UnifyStorage.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\unify-storage\dotnet\src\UnifyStorage.Attributes\UnifyStorage.Attributes.csproj" />
+    <ProjectReference Include="..\..\..\..\unify-storage\dotnet\src\UnifyStorage.Runtime.LiteDb\UnifyStorage.Runtime.LiteDb.csproj" />
   </ItemGroup>
   <!-- RFC-023: Source generator reference -->
   <ItemGroup>
-    <Analyzer Include="..\..\source-generators\SimWorld.Storage.Generators\bin\Debug\netstandard2.0\SimWorld.Storage.Generators.dll" />
+    <ProjectReference Include="..\..\..\..\unify-storage\dotnet\src\UnifyStorage.Generators\UnifyStorage.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>
