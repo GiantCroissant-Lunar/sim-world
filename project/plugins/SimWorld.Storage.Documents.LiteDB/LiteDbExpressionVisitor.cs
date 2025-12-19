@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Text;
 using LiteDB;
@@ -28,7 +29,15 @@ internal sealed class LiteDbExpressionVisitor : ExpressionVisitor
         {
             return BsonExpression.Create(visitor._bsonExpression.ToString());
         }
-        catch
+        catch (LiteException)
+        {
+            return null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+        catch (FormatException)
         {
             return null;
         }
@@ -140,9 +149,17 @@ internal sealed class LiteDbExpressionVisitor : ExpressionVisitor
         {
             _bsonExpression.Append(value);
         }
-        else if (value is float || value is double || value is decimal)
+        else if (value is float f)
         {
-            _bsonExpression.Append(Convert.ToDouble(value).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            _bsonExpression.Append(f.ToString(CultureInfo.InvariantCulture));
+        }
+        else if (value is double d)
+        {
+            _bsonExpression.Append(d.ToString(CultureInfo.InvariantCulture));
+        }
+        else if (value is decimal m)
+        {
+            _bsonExpression.Append(m.ToString(CultureInfo.InvariantCulture));
         }
         else if (value is Enum enumValue)
         {

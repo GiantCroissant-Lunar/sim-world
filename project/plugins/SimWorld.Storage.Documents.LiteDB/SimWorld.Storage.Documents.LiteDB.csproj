@@ -4,16 +4,28 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <UnifyStorageBackends>LiteDb</UnifyStorageBackends>
   </PropertyGroup>
 
   <ItemGroup>
+    <CompilerVisibleProperty Include="UnifyStorageBackends" />
+    <CompilerVisibleProperty Include="UnifyStorageMissingFeaturePolicy" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\contracts\SimWorld.Abstractions\SimWorld.Abstractions.csproj" />
+    <ProjectReference Include="..\..\contracts\SimWorld.Language\SimWorld.Language.csproj" />
     <ProjectReference Include="..\..\contracts\SimWorld.Storage\SimWorld.Storage.csproj" />
-    <ProjectReference Include="..\..\contracts\SimWorld.Time.Primitives\SimWorld.Time.Primitives.csproj" />
+    <ProjectReference Include="..\..\..\..\unify-storage\dotnet\src\UnifyStorage.Abstractions\UnifyStorage.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\unify-storage\dotnet\src\UnifyStorage.Attributes\UnifyStorage.Attributes.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="LiteDB" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\unify-storage\dotnet\src\UnifyStorage.Generators\UnifyStorage.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>
